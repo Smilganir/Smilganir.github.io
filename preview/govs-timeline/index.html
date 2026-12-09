@@ -51,14 +51,14 @@ const C={men:'#5b7fa6',wom:'#e0629f',l:'#d64545',r:'#3f7fd9',c:'#9a6bd1'};
 const B={left:C.l,right:C.r,center:C.c};
 const T=s=>{const d=new Date(s);return d.getUTCFullYear()+(d.getUTCMonth()*30+d.getUTCDate())/365};
 const NOW='2026-12-09';
-const X0=1949,X1=2028,L=40,W=1190,xs=t=>L+(t-X0)/(X1-X0)*W;
+const X0=1949,X1=2030,L=40,W=1190,xs=t=>L+(t-X0)/(X1-X0)*W;
 const sc=5,BASE=250;
 const svg=document.getElementById('tl');let h='';
 for(const v of [10,20,30,40]){h+=`<line x1="${L}" x2="${L+W}" y1="${BASE-v*sc}" y2="${BASE-v*sc}" stroke="#243049"/><text x="${L-6}" y="${BASE-v*sc+3}" text-anchor="end">${v}</text>`}
 D.g.forEach((g,i)=>{const s=T(g.s),e=T(g.e||NOW),x=xs(s),w=Math.max(xs(e)-x-1,2);const hm=g.m*sc,hw=g.w*sc;
  h+=`<g class="bar" data-i="${i}"><rect x="${x}" y="${BASE-hm-hw}" width="${w}" height="${hm}" fill="${C.men}"/><rect x="${x}" y="${BASE-hw}" width="${w}" height="${hw}" fill="${C.wom}"/>
  <rect x="${x}" y="${BASE+3}" width="${w}" height="6" fill="${B[g.b]}"/><rect x="${x}" y="${BASE-g.t*sc-4}" width="${w}" height="${g.t*sc+16}" fill="transparent"/>`;
- if(w>13)h+=`<text x="${x+w/2}" y="${BASE-g.t*sc-4}" text-anchor="middle" style="fill:#c5d2ea">${g.w}/${g.t}</text>`;
+ if(w>24)h+=`<text x="${x+w/2}" y="${BASE-g.t*sc-4}" text-anchor="middle" style="fill:#c5d2ea">${g.w}/${g.t}</text>`;
  h+='</g>';
  // PM faces staggered
  const row=i%2,pid=g.pm[0],ph=D.p[pid];
@@ -68,7 +68,7 @@ D.g.forEach((g,i)=>{const s=T(g.s),e=T(g.e||NOW),x=xs(s),w=Math.max(xs(e)-x-1,2)
  h+=`<text x="${cx}" y="${cy+36}" text-anchor="middle" style="font-size:8px">${g.n}</text>`;
 });
 // gov 38 pending
-{const x=xs(2026.95);h+=`<rect x="${x}" y="${BASE-30*sc*0.5}" width="${xs(2028)-x-1}" height="${30*sc*0.5}" fill="none" stroke="#8493ad" stroke-dasharray="3 3"/><text x="${x+(xs(2028)-x)/2}" y="${BASE-80}" text-anchor="middle">38?</text>`}
+{const x=xs(2026.95);h+=`<rect x="${x}" y="${BASE-30*sc*0.5}" width="${xs(2030)-x-1}" height="${30*sc*0.5}" fill="none" stroke="#8493ad" stroke-dasharray="3 3"/><text x="${x+(xs(2030)-x)/2}" y="${BASE-80}" text-anchor="middle">ממשלה 38?</text>`}
 // years
 for(let y=1950;y<=2020;y+=10)h+=`<line x1="${xs(y)}" x2="${xs(y)}" y1="${BASE}" y2="${BASE+4}" stroke="#8493ad"/>`;
 // knesset ribbon
