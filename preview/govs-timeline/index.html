@@ -34,13 +34,13 @@ a{color:#8ab4ff}
 </style></head><body><div class="wrap">
 <span class="draft">טיוטה לתצוגה מקדימה בלבד, לא באוויר</span>
 <h1>ממשלות ישראל: כמה שרים, כמה נשים, ומי עמד בראשן</h1>
-<p class="sub">גובה העמודה: מספר האנשים שכיהנו כשרים בממשלה. רוחב העמודה: משך הממשלה. לחצו על ממשלה כדי לראות את השרים שלה במפה.</p>
+<p class="sub">גובה העמודה: מספר האנשים שכיהנו כשרים בממשלה, והאחוז מעליה הוא חלקן של הנשים. לכל ממשלה עמודה באותו רוחב. לחצו על ממשלה כדי לראות את השרים שלה במפה.</p>
 <div class="card">
 <div class="leg"><span><i style="background:var(--men)"></i>גברים</span><span><i style="background:var(--wom)"></i>נשים</span>
 <span><i style="background:var(--l)"></i>גוש שמאל-מרכז (הערכה)</span><span><i style="background:var(--c)"></i>אחדות/מרכז (הערכה)</span><span><i style="background:var(--r)"></i>גוש ימין (הערכה)</span><span><i style="background:var(--ar)"></i>שר ערבי</span></div>
 <div class="tot" id="tot"></div>
-<div class="tl"><svg id="tl" width="1240" height="430" viewBox="0 0 1240 430"></svg></div>
-<div class="note">הציר רץ משמאל לימין. פס הצבע מתחת לעמודות: סיווג גוש (הערכה ראשונית, לא מאומתת). הטבעת המקווקווה: ממשלה 38 טרם הוקמה.</div>
+<div class="tl"><svg id="tl" width="1230" height="230" viewBox="0 0 1230 230"></svg></div>
+<div class="note">הציר רץ משמאל לימין, ממשלה 1 עד 38. הקו הצבעוני עם הפנים: ראש הממשלה והגוש שלו: סיווג גוש (הערכה ראשונית, לא מאומתת). הטבעת המקווקווה: ממשלה 38 טרם הוקמה.</div>
 </div>
 <div class="card"><div id="info"></div><div id="map"></div>
 <p class="note">מוצגים השרים (כולל ראש הממשלה במרכז) שכיהנו בממשלה בכל תקופה שהיא; הילה בצבע המגדר. תמונות: Wikimedia Commons, <a href="credits.html">קרדיטים ורישיונות</a>.</p></div>
@@ -51,31 +51,32 @@ const C={men:'#5b7fa6',wom:'#e0629f',l:'#d64545',r:'#3f7fd9',c:'#9a6bd1'};
 const B={left:C.l,right:C.r,center:C.c};
 const T=s=>{const d=new Date(s);return d.getUTCFullYear()+(d.getUTCMonth()*30+d.getUTCDate())/365};
 const NOW='2026-12-09';
-const X0=1949,X1=2030,L=40,W=1190,xs=t=>L+(t-X0)/(X1-X0)*W;
-const sc=5,BASE=250;
+const NG=D.g.length,LM=34,WW=1190,cw=WW/NG,sc=1.45,BASE=96,H=232;
 const svg=document.getElementById('tl');let h='';
-for(const v of [10,20,30,40]){h+=`<line x1="${L}" x2="${L+W}" y1="${BASE-v*sc}" y2="${BASE-v*sc}" stroke="#243049"/><text x="${L-6}" y="${BASE-v*sc+3}" text-anchor="end">${v}</text>`}
-D.g.forEach((g,i)=>{const s=g.prov?2026.95:T(g.s),e=g.prov?2030:T(g.e||NOW),x=xs(s),w=Math.max(xs(e)-x-1,2);const hm=g.m*sc,hw=g.w*sc;
- h+=`<g class="bar" data-i="${i}" ${g.prov?'opacity=".6" stroke="#ffd48a" stroke-dasharray="3 3"':""}><rect x="${x}" y="${BASE-hm-hw}" width="${w}" height="${hm}" fill="${C.men}"/><rect x="${x}" y="${BASE-hw}" width="${w}" height="${hw}" fill="${C.wom}"/>
- <rect x="${x}" y="${BASE+3}" width="${w}" height="6" fill="${B[g.b]}"/><rect x="${x}" y="${BASE-g.t*sc-4}" width="${w}" height="${g.t*sc+16}" fill="transparent"/>`;
- if(w>24)h+=`<text x="${x+w/2}" y="${BASE-g.t*sc-4}" text-anchor="middle" style="fill:#c5d2ea">${g.w}/${g.t}</text>`;
- h+='</g>';
- // PM faces staggered
- const row=i%2,pid=g.pm[0],ph=D.p[pid];
- const cx=x+w/2,cy=BASE+22+row*30;
- if(ph&&ph[2])h+=`<image href="img/${ph[2]}.webp" x="${cx-11}" y="${cy-4}" width="22" height="27" preserveAspectRatio="xMidYMax"/>`;
- else h+=`<circle cx="${cx}" cy="${cy+10}" r="8" fill="#26334d"/>`;
- h+=`<text x="${cx}" y="${cy+36}" text-anchor="middle" style="font-size:8px">${g.n}</text>`;
+const gx=i=>LM+i*cw;
+[0,50,100].forEach(v=>0);
+D.g.forEach((g,i)=>{const x=gx(i),bw=cw*0.62,bx=x+(cw-bw)/2,hm=g.m*sc,hw=g.w*sc,pct=Math.round(100*g.w/g.t);
+ h+=`<g class="bar" data-i="${i}" ${g.prov?'opacity=".6" stroke="#ffd48a" stroke-dasharray="3 3"':''}><title>ממשלה ${g.n}: ${g.t} שרים, ${g.w} נשים (${pct}%)</title>
+ <rect x="${x}" y="0" width="${cw}" height="${H}" fill="transparent" stroke="none"/>
+ <rect x="${bx}" y="${BASE-hm-hw}" width="${bw}" height="${hm}" fill="${C.men}"/><rect x="${bx}" y="${BASE-hw}" width="${bw}" height="${Math.max(hw,g.w?1.5:0)}" fill="${C.wom}"/>
+ <text x="${x+cw/2}" y="${BASE-g.t*sc-5}" text-anchor="middle" style="fill:${C.wom};font-size:${cw<28?8:9.5}px;stroke:none">${pct}%</text>
+ <text x="${x+cw/2}" y="${BASE+13}" text-anchor="middle" style="font-size:10px;fill:#c5d2ea;stroke:none">${g.n}</text></g>`;
 });
-// years
-for(let y=1950;y<=2020;y+=10)h+=`<line x1="${xs(y)}" x2="${xs(y)}" y1="${BASE}" y2="${BASE+4}" stroke="#8493ad"/>`;
-// knesset ribbon
-const KY=BASE+105;
-D.k.forEach((k,i)=>{const s=T(k),e=i+1<D.k.length?T(D.k[i+1]):X1;h+=`<rect x="${xs(s)}" y="${KY}" width="${Math.max(xs(e)-xs(s)-1,1)}" height="16" fill="${i%2?'#1c2942':'#24344f'}"/><text x="${xs(s)+Math.max(xs(e)-xs(s)-1,1)/2}" y="${KY+12}" text-anchor="middle" style="fill:#c5d2ea">${i+1}</text>`});
-h+=`<text x="${L}" y="${KY-4}">הכנסת (מספר)</text><text x="${L}" y="${KY+42}" style="font-size:11px">${[1950,1960,1970,1980,1990,2000,2010,2020].map(y=>'').join('')}</text>`;
-for(let y=1950;y<=2020;y+=10)h+=`<text x="${xs(y)}" y="${KY+36}" text-anchor="middle" style="font-size:11px">${y}</text>`;
-h+=`<text x="${L}" y="${BASE+17}" style="font-size:9px">גוש</text><text x="${L-2}" y="${BASE+72}" style="font-size:9px"></text><text x="${L+120}" y="${BASE+100}" style="font-size:10px">ראש הממשלה (מספר הממשלה מתחת לפנים)</text>`;
-svg.innerHTML=h;svg.setAttribute('height',KY+46);svg.setAttribute('viewBox',`0 0 1240 ${KY+46}`);
+// bloc line + faces
+const LY=BASE+34;
+D.g.forEach((g,i)=>{h+=`<rect x="${gx(i)}" y="${LY-1.5}" width="${cw+0.5}" height="3" fill="${B[g.b]}" ${g.prov?'opacity=".6"':''}/>`});
+D.g.forEach((g,i)=>{const ph=D.p[g.pm[0]],cx=gx(i)+cw/2,r=Math.min(cw/2-1.5,13);
+ h+=`<g class="face"><clipPath id="cp${i}"><circle cx="${cx}" cy="${LY}" r="${r}"/></clipPath><circle cx="${cx}" cy="${LY}" r="${r}" fill="#26334d"/>`;
+ if(ph&&ph[2])h+=`<image href="img/${ph[2]}.webp" x="${cx-r*1.15}" y="${LY-r}" width="${r*2.3}" height="${r*2.3*1.25}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cp${i})"/>`;
+ h+=`<circle cx="${cx}" cy="${LY}" r="${r}" fill="none" stroke="${B[g.b]}" stroke-width="1.6"/></g>`});
+// year ticks (start year every ~6 governments) and Knesset ribbon
+const KY=LY+22;
+h+=`<text x="2" y="${BASE+13}" style="font-size:9px">ממשלה</text><text x="2" y="${LY+3}" style="font-size:9px">רה"מ</text><text x="2" y="${KY+11}" style="font-size:9px">כנסת</text>`;
+const kn=D.g.map(g=>{const t=g.prov?'2026-12-10':g.s;let k=0;D.k.forEach((s,j)=>{if(s<=t)k=j+1});return k});
+let a=0;for(let i=1;i<=NG;i++){if(i==NG||kn[i]!=kn[a]){h+=`<rect x="${gx(a)+0.5}" y="${KY}" width="${(i-a)*cw-1}" height="15" fill="${kn[a]%2?'#1c2942':'#24344f'}"/><text x="${gx(a)+(i-a)*cw/2}" y="${KY+11}" text-anchor="middle" style="fill:#c5d2ea;font-size:9.5px">${kn[a]}</text>`;a=i}}
+const YY=KY+30;
+D.g.forEach((g,i)=>{if(i%4==0||g.prov){const y=g.prov?2026:+g.s.slice(0,4);h+=`<text x="${gx(i)+cw/2}" y="${YY}" text-anchor="middle" style="font-size:10px">${y}</text>`}});
+svg.innerHTML=h;svg.setAttribute('width',LM+WW+6);svg.setAttribute('height',YY+6);svg.setAttribute('viewBox',`0 0 ${LM+WW+6} ${YY+6}`);
 // totals
 const ppl=new Set,wf=new Set;D.g.filter(g=>!g.prov).forEach(g=>g.mi.forEach(m=>{ppl.add(m[0]);if(D.p[m[0]][1]=='F')wf.add(m[0])}));
 document.getElementById('tot').innerHTML=`<span>סה"כ אנשים ששירתו כשרים: <b>${ppl.size}</b></span><span>נשים: <b style="color:${C.wom}">${wf.size}</b></span><span>גברים: <b style="color:#8fb0d6">${ppl.size-wf.size}</b></span><span>37 ממשלות רשמיות, 25 כנסות (1949-2026). ממשלה 38 לא נספרת כאן עד אישורה.</span>`;
@@ -84,9 +85,8 @@ const map=document.getElementById('map'),info=document.getElementById('info');le
 function ini(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('')}
 function show(i){
  const g=D.g[i];document.querySelectorAll('.sel').forEach(e=>e.remove());
- const b=svg.querySelector(`.bar[data-i="${i}"] rect`);
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
- r.setAttribute('class','sel');r.setAttribute('x',b.getAttribute('x')-1);r.setAttribute('y',BASE-g.t*sc-1);r.setAttribute('width',+b.getAttribute('width')+2);r.setAttribute('height',g.t*sc+11);svg.appendChild(r);
+ r.setAttribute('class','sel');r.setAttribute('x',gx(i)+0.5);r.setAttribute('y',BASE-g.t*sc-18);r.setAttribute('width',cw-1);r.setAttribute('height',BASE+38+18+g.t*sc-BASE);svg.appendChild(r);
  const yr=s=>s.slice(0,4);
  const pmn=g.pm.map(id=>D.p[id][0]).join(' ו');
  info.innerHTML=(g.prov?'<div class="draft" style="margin-bottom:6px">זמני ולא רשמי: לפי הרכב שפורסם ב-9.12.2026 (ynet, כאן, i24, בבלי), טרם אושר במליאה. סימון כתום = לא ודאי.</div><br>':'')+`<b>ממשלה ${g.n}</b> · ${g.prov?'2026–':yr(g.s)+'–'+(g.e?yr(g.e):'היום')} · ראש הממשלה: ${pmn}<div class="tot"><span>שרים: <b>${g.t}</b></span><span>נשים: <b style="color:${C.wom}">${g.w}</b> (${Math.round(100*g.w/g.t)}%)</span><span>גברים: <b style="color:#8fb0d6">${g.m}</b></span></div>`;
