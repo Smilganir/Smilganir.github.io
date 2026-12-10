@@ -65,10 +65,10 @@ D.g.forEach((g,i)=>{const x=gx(i),bw=cw*0.62,bx=x+(cw-bw)/2,hm=g.m*sc,hw=g.w*sc,
 // bloc line + faces
 const LY=BASE+34;
 D.g.forEach((g,i)=>{h+=`<rect x="${gx(i)}" y="${LY-1.5}" width="${cw+0.5}" height="3" fill="${B[g.b]}" ${g.prov?'opacity=".6"':''}/>`});
-D.g.forEach((g,i)=>{const ph=D.p[g.pm[0]],cx=gx(i)+cw/2,r=Math.min(cw/2-1.5,13);
- h+=`<g class="face"><clipPath id="cp${i}"><circle cx="${cx}" cy="${LY}" r="${r}"/></clipPath><circle cx="${cx}" cy="${LY}" r="${r}" fill="#26334d"/>`;
- if(ph&&ph[2])h+=`<image href="img/${ph[2]}.webp" x="${cx-r*1.15}" y="${LY-r}" width="${r*2.3}" height="${r*2.3*1.25}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cp${i})"/>`;
- h+=`<circle cx="${cx}" cy="${LY}" r="${r}" fill="none" stroke="${B[g.b]}" stroke-width="1.6"/></g>`});
+{let a=0;for(let i=1;i<=NG;i++){if(i==NG||D.g[i].pm[0]!==D.g[a].pm[0]){const g=D.g[a],ph=D.p[g.pm[0]],n=i-a,cx=gx(a)+n*cw/2,r=Math.min(cw/2-1.5,13);
+ const k=a;h+=`<g class="face"><clipPath id="cp${k}"><circle cx="${cx}" cy="${LY}" r="${r}"/></clipPath><circle cx="${cx}" cy="${LY}" r="${r}" fill="#26334d"/>`;
+ if(ph&&ph[2])h+=`<image href="img/${ph[2]}.webp" x="${cx-r*1.15}" y="${LY-r}" width="${r*2.3}" height="${r*2.3*1.25}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cp${k})"/>`;
+ h+=`<circle cx="${cx}" cy="${LY}" r="${r}" fill="none" stroke="${B[g.b]}" stroke-width="1.6"/><title>${ph?ph[0]:''}: ממשלות ${D.g[a].n}${n>1?'-'+D.g[i-1].n:''}</title></g>`;a=i}}}
 // year ticks (start year every ~6 governments) and Knesset ribbon
 const KY=LY+22;
 h+=`<text x="2" y="${BASE+13}" style="font-size:9px">ממשלה</text><text x="2" y="${LY+3}" style="font-size:9px">רה"מ</text><text x="2" y="${KY+11}" style="font-size:9px">כנסת</text>`;
