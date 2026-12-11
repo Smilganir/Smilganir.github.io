@@ -503,11 +503,28 @@ const govPhotoSource=document.getElementById('gov-tip-photo-source');
 const cabinetArchive='https://smilganir.github.io/viz/israel-governments/';
 const govPhotoSources={38:{url:'https://passportnews.co.il/article/213399',credit:'אבי אוחיון / לע״מ'}};
 let govTipFrom=null;
+const cabinetSeenKey='govs-timeline-seen-cabinet-photos.v1';
+const seenCabinetPhotos=new Set();
+try{for(const n of JSON.parse(sessionStorage.getItem(cabinetSeenKey)||'[]')){if(Number.isInteger(n))seenCabinetPhotos.add(n);}}catch{}
+function markCabinetPhotoSeen(g,bar){
+ seenCabinetPhotos.add(g.n);
+ try{sessionStorage.setItem(cabinetSeenKey,JSON.stringify([...seenCabinetPhotos]));}catch{}
+ markCabinetSelectionOnly(g,bar);
+}
+function markCabinetSelectionOnly(g,bar){
+ bar.removeAttribute('aria-haspopup');
+ bar.setAttribute('aria-label',cabinetSelectLabel(g.n));
+}
+const cabinetSelectLabel=n=>`בחירת ממשלה ${n}`;
+for(const [i,g] of D.g.entries())if(cabinetPhotos[g.n]&&seenCabinetPhotos.has(g.n))markCabinetSelectionOnly(g,svg.querySelector(`.bar[data-i="${i}"]`));
 function revealGovernment(bar){
  clearStackTip();statSelection=null;chooseGov(+bar.dataset.i);
  const g=D.g[selG];
  if(g.prov)return;
- const p=cabinetPhotos[g.n];govTipFrom=bar;
+ const p=cabinetPhotos[g.n];
+ if(p&&seenCabinetPhotos.has(g.n))return;
+ if(p)markCabinetPhotoSeen(g,bar);
+ govTipFrom=bar;
  document.getElementById('gov-tip-name').textContent=`ממשלה ${g.n} | ${g.pm.map(id=>D.p[id][0]).join(' ו')}`;
  const source=govPhotoSources[g.n];
  govStatus.hidden=!!p;govFigure.hidden=!p;govCredits.hidden=!p&&!source;
@@ -518,7 +535,7 @@ function revealGovernment(bar){
  else{govPhoto.removeAttribute('src');govStatus.textContent=source?'התצלום המסורתי בבית הנשיא לאחר ההשבעה, 10.12.2026.':g.n===35?'הצילום המסורתי בבית הנשיא לא נערך בעת הכינון ב-2020. לא נמצא תצלום קבוצתי מאומת להצגה.':'לא נמצא תצלום קבוצתי שהמקור והרישיון שלו אומתו להצגה כאן.';}
  if(!govTip.open)govTip.showModal();
 }
-govPhoto.addEventListener('error',()=>{if(govPhoto.hasAttribute('src')){govFigure.hidden=true;govStatus.hidden=false;govStatus.textContent='התצלום לא נטען. אפשר לנסות שוב או לפתוח את הקרדיטים.'}});
+govPhoto.addEventListener('error',()=>{if(govPhoto.hasAttribute('src')){govFigure.hidden=true;govStatus.hidden=false;govStatus.textContent='התצלום לא נטען. אפשר לפתוח את הקרדיטים.'}});
 govTip.addEventListener('click',e=>{if(e.target!==govTip)return;const b=govTip.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)govTip.close()});
 govTip.addEventListener('close',()=>govTipFrom?.focus({preventScroll:true}));
 const stackTip=document.getElementById('stack-tip');let stackAnchor=null;
