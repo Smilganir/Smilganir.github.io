@@ -2,3 +2,4 @@
 exclude:
   - preview/turnout-list-rows
   - preview/kalpi-none-hide
+  - preview/k26-parity-check
