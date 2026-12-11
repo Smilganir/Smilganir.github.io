@@ -34,23 +34,28 @@ function draw(){
  const W=Math.max(Math.floor(host.clientWidth),252),compact=W<550,L=34,R=12;
  const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=select.value===''?data.cats.map((_,i)=>i):[+select.value];
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
- const divider=laneY[lanes.at(-1)]+12, top=divider+8, bottom=top+(compact?57:68), H=bottom+18, y=v=>+(bottom-v*(bottom-top)/1000).toFixed(2);
+ const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=5000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
  const events=filtered(), labels=eventLabels(events,x,L,W-R);
  const rules=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="3" y2="${bottom}"/>`).join('')+Object.values(laneY).map(v=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${v}" y2="${v}"/>`).join('')+`<line class="hist-rule" x1="${L}" x2="${W-R}" y1="${divider}" y2="${divider}"/>`;
  const marks=events.map(e=>{const X=x(day(e.d)),Y=laneY[e.c],r=compact?3.4:4.7,label=labels.get(e.i);return `<g class="hist-mark" role="button" tabindex="0" data-event="${e.i}" aria-label="${safe(e.t)}: ${date(e.d)}"><title>${safe(e.t)} · ${date(e.d)}</title><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="${catColors[e.c]}" pointer-events="none"/>${label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
- const tickValues=compact?[0,500,1000]:[0,250,500,750,1000];
+ const tickValues=[0,1000,2000,3000,4000,5000];
  const yTicks=tickValues.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${format.format(v)}</text>`).join('');
  const years=compact?[1950,1968,1986,2004,2022]:[1950,1959,1968,1977,1986,1995,2004,2013,2022];
  const xTicks=years.map(v=>`<text x="${x(day(`${v}-01-01`))}" y="${H-5}" text-anchor="middle">${v}</text>`).join('');
- const points=data.civilian.map(([a,v],i)=>{const partial=a===2026, txt=`${a}: ${format.format(v)}${partial?' · שנה חלקית':''}`;return `<circle class="hist-point" data-point="${i}" tabindex="0" role="button" aria-label="${txt}" cx="${x(yr(a))}" cy="${y(v)}" r="${partial?3.1:compact?1.7:2.2}" ${partial?'stroke="var(--hist-burgundy)" fill="var(--card)"':'fill="var(--hist-burgundy)"'}><title>${txt}</title></circle>`}).join('');
- const path=data.civilian.map(([a,v],i)=>`${i?'L':'M'}${x(yr(a))} ${y(v)}`).join(' ');
- host.innerHTML=`<svg class="hist-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="אירועים מרכזיים ואזרחים הרוגים מפעולות איבה לפי שנה"><rect class="hist-selected-period" aria-hidden="true"/>${rules}${yTicks}${marks}<g id="hist-casualty" aria-label="אזרחים הרוגים מפעולות איבה"><path class="hist-line" d="${path}"/>${points}</g>${xTicks}</svg><p class="hist-series-note">הקו הבורדו: חללי פעולות איבה אזרחיים לפי שנת פטירה · 2026 חלקית</p>`;
+ const series=[['civilian','אזרחים','חללי פעולות איבה אזרחיים','--hist-burgundy',data.btl],['memorial','חללי מערכות ישראל','חללי מערכות ישראל','--hist-memorial',data.memorialSource]];
+ const display=series.map(([key,label,desc,color])=>{
+  const values=data[key];const path=values.map(([a,v],i)=>`${i?'L':'M'}${x(yr(a))} ${y(v)}`).join(' ');
+  const points=values.map(([a,v],i)=>{const partial=a===2026,txt=`${label}, ${a}: ${format.format(v)}${partial?' · שנה חלקית':''}`;return `<circle class="hist-point" data-point="${i}" data-series="${key}" tabindex="0" role="button" aria-label="${txt}" cx="${x(yr(a))}" cy="${y(v)}" r="${partial?3.1:compact?1.8:2.3}" ${partial?`stroke="var(${color})" fill="var(--card)"`:`fill="var(${color})"`}><title>${txt}</title></circle>`}).join('');
+  return `<g class="hist-deaths-series" data-series-line="${key}" aria-label="${desc}"><path class="hist-line" style="--series:var(${color})" d="${path}"/>${points}</g>`;
+ }).join('');
+ const headingY=divider+17, legend=[['אזרחים','--hist-burgundy',L],['חללי מערכות ישראל','--hist-memorial',L+55]].map(([label,color,left])=>`<line class="hist-swatch" stroke="var(${color})" x1="${left}" x2="${left+11}" y1="${headingY-3}" y2="${headingY-3}"/><text class="hist-key" x="${left+16}" y="${headingY}">${label}</text>`).join('');
+ host.innerHTML=`<svg class="hist-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="אירועים מרכזיים והרוגים לפי שנה"><rect class="hist-selected-period" aria-hidden="true"/>${rules}${yTicks}${marks}<g id="hist-casualty" aria-label="הרוגים לפי שנה"><text class="hist-casualty-title" x="${W-R}" y="${headingY}" text-anchor="end">הרוגים</text>${legend}${display}</g>${xTicks}</svg><p class="hist-series-note">חללי מערכות ישראל כוללים גם מוות לא מבצעי · 2026 חלקית בשני המקורות</p>`;
  bounds={x,top:3,bottom};syncPeriod();
 }
 function selectPoint(e){
  const el=e.target.closest('[data-event],[data-point]');if(!el)return;
  if(el.hasAttribute('data-event')){const a=data.events[+el.dataset.event];setTip(a.t,`${date(a.d)} · ${data.cats[a.c]}`,a.note,a.u,a.extra);if(eventList.contains(el))tip.scrollIntoView({block:'nearest'});}
- else {const [a,v]=data.civilian[+el.dataset.point];setTip('אזרחים הרוגים מפעולות איבה',String(a),`${format.format(v)} חללים לפי שנת פטירה${a===2026?' · שנה חלקית':''}`,data.btl);}
+ else {const m=el.dataset.series==='memorial',[a,v]=data[el.dataset.series][+el.dataset.point];const partial=a===2026?(m?' · עד 16.4.2026':' · שנה חלקית'):'';setTip(m?'חללי מערכות ישראל':'חללי פעולות איבה אזרחיים',String(a),`${format.format(v)} חללים לפי שנת פטירה${partial}${m?' · כולל מוות לא מבצעי':''}`,m?data.memorialSource:data.btl,m?data.memorialScope:null);}
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
 select.addEventListener('change',()=>{renderList();draw();setTip(null)});
