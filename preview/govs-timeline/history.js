@@ -21,9 +21,23 @@ const govLines=(x,y1,y2)=>D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))
 const ticks=(x,W,y,compact)=>Array.from({length:compact?5:9},(_,i)=>1950+i*(compact?18:9)).map(t=>`<text x="${x(day(`${t}-01-01`))}" y="${y}" text-anchor="middle">${t}</text>`).join('');
 const marker=(i)=>`<span class="hist-dot" style="--dot:${catColors[i]}"></span>`;
 root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<span>${marker(i)}${safe(c)}</span>`).join('');
+const ruler=document.createElement('canvas').getContext('2d');
+function eventLabels(events,x,left,right){
+ const labels=new Map(),font=getComputedStyle(host);ruler.font=`10px ${font.fontFamily}`;
+ for(const cat of data.cats.keys()){
+  const lane=events.filter(e=>e.c===cat).map(e=>({...e,X:x(day(e.d))})).sort((a,b)=>a.X-b.X||a.i-b.i);
+  const used=lane.map(e=>[e.X-8,e.X+8]);
+  const candidates=lane.flatMap(e=>[...new Set([e.s,e.t].filter(Boolean))].flatMap(text=>{
+   const w=Math.ceil(ruler.measureText(text).width)+5;
+   return [[e.X+10,e.X+10+w],[e.X-10-w,e.X-10]].filter(([a,b])=>a>=left&&b<=right&&!used.some(([lo,hi])=>lo<b&&hi>a)).map(([a,b])=>({i:e.i,text,a,b,w,abbr:text!==e.t}));
+  })).sort((a,b)=>a.w-b.w||a.i-b.i||Number(a.abbr)-Number(b.abbr)||b.a-a.a);
+  for(const {i,text,a,b} of candidates){if(labels.has(i)||used.some(([lo,hi])=>lo<b+2&&hi>a-2))continue;labels.set(i,{text,x:(a+b)/2});used.push([a-2,b+2]);}
+ }
+ return labels;
+}
 function draw(){const W=Math.max(Math.floor(host.clientWidth),276),compact=W<550,L=44,R=10,x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(2);
- let rows=data.cats.map((_,i)=>17+i*21),height=154;
- const evSvg=`<svg class="hist-svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" aria-label="אירועים מרכזיים לפי תאריך">${govLines(x,4,132)}${rows.map(y=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/>`).join('')}${ticks(x,W,149,compact)}${filtered().map(e=>{const X=x(day(e.d)),Y=rows[e.c],r=compact?3.7:5.3;return `<g class="hist-mark" role="button" tabindex="0" data-event="${e.i}" aria-label="${safe(e.t)}: ${date(e.d)}"><title>${safe(e.t)} · ${date(e.d)}</title><circle cx="${X}" cy="${Y}" r="9" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="${catColors[e.c]}" pointer-events="none"/></g>`}).join('')}</svg>`;
+ let rows=data.cats.map((_,i)=>17+i*21),height=154;const events=filtered(),labels=eventLabels(events,x,L,W-R);
+ const evSvg=`<svg class="hist-svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" aria-label="אירועים מרכזיים לפי תאריך">${govLines(x,4,132)}${rows.map(y=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/>`).join('')}${ticks(x,W,149,compact)}${events.map(e=>{const X=x(day(e.d)),Y=rows[e.c],r=compact?3.7:5.3,label=labels.get(e.i);return `<g class="hist-mark" role="button" tabindex="0" data-event="${e.i}" aria-label="${safe(e.t)}: ${date(e.d)}"><title>${safe(e.t)} · ${date(e.d)}</title><circle cx="${X}" cy="${Y}" r="9" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="${catColors[e.c]}" pointer-events="none"/>${label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('')}</svg>`;
  let html=`<section class="hist-mini hist-events"><h3>אירועים מרכזיים</h3>${evSvg}</section>`;
  for(const [j,c] of measures.entries()){const H=118,top=8,bottom=H-21, y=v=>+(bottom-(v-c.range[0])/(c.range[1]-c.range[0])*(bottom-top)).toFixed(2),px=t=>x(yr(t)),mult=c.pct?100:1;
  let content=govLines(x,top,bottom);
