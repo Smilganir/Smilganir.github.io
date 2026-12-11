@@ -163,7 +163,12 @@ a{color:var(--link)}
 @media(max-width:700px){#theme-toggle{min-height:38px}}
 
 /* Compact opening roster: ordinary portraits share one size, PM portraits one larger size. */
-.gov-grid{--cols:7;--reg:64px;--lead-w:76px;--lead-h:89px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start;gap:3px 5px;max-width:780px;margin:4px auto 8px}
+.gov-grid{--cols:7;--reg:64px;--lead-w:76px;--lead-h:89px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start;gap:3px 5px;max-width:780px;margin:4px auto 8px;position:relative;isolation:isolate}
+/* Chamber photo supplied by Nir, behind the opening-roster portraits. Light and dark are his two exact files; the images carry their own alpha treatment. */
+.gov-grid::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 -7px;background:url(chamber-light.png) center center / contain no-repeat;border-radius:12px}
+html[data-theme="dark"] .gov-grid::before{background-image:url(chamber-dark.png)}
+html:not([data-theme="dark"]) .gov-grid .mn .nm,html:not([data-theme="dark"]) .gov-grid .mn .du{text-shadow:0 0 2px var(--pop),0 0 4px var(--pop),0 1px 2px var(--pop)}
+@media(max-width:700px){.gov-grid::before{inset:0 -4px;background-size:auto 83%;background-position:50% 50%}}
 .gov-grid.dual-pm{--cols:6}.gov-grid .mn{max-width:106px;justify-self:center;padding-block:2px}.gov-grid .mn.pm{grid-row:1;grid-column:4}.gov-grid.dual-pm .mn.pm:first-child{grid-column:3}.gov-grid.dual-pm .mn.pm:nth-child(2){grid-column:4}
 .gov-grid .mn .ph{width:var(--reg);height:var(--reg)}.gov-grid .mn.pm .ph{width:var(--lead-w);height:var(--lead-h)}
 .gov-grid .mn .nm,.gov-grid .mn .du{min-height:0}.gov-grid .mn .tag{inset-inline-end:-2px}.gov-grid .mn .tag.new-mk{inset-inline-start:-3px;inset-inline-end:auto}
