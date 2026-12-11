@@ -147,6 +147,11 @@ a{color:var(--link)}
 :root[data-theme="dark"] #person-tip,:root[data-theme="dark"] #stack-tip{box-shadow:0 8px 28px #0008}
 #close-stack-tip{color:var(--tx)}
 .page-tools{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.page-actions{display:inline-flex;align-items:center;gap:8px}
+.lang-switch{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--form-border);background:var(--form)}
+.lang-switch a,.lang-switch span[aria-current]{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;line-height:1.2;text-decoration:none;color:var(--tx)}
+.lang-switch span[aria-current]{background:var(--button-on);color:#fff}
+.lang-switch a:hover{background:var(--hover)}
 #theme-toggle{min-height:36px;display:inline-flex;gap:5px;white-space:nowrap;align-items:center;background:var(--form);color:var(--tx);border:1px solid var(--form-border);border-radius:7px;padding:4px 8px;cursor:pointer;font:inherit;font-size:12px}
 #theme-toggle svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #theme-toggle[hidden]{display:none}
@@ -214,7 +219,7 @@ a{color:var(--link)}
  #shared-timeline .hist-heading-row,#shared-timeline .hist-list-wrap,#shared-timeline .hist-detail,#shared-timeline .hist-footer{position:sticky;left:0;width:var(--shared-visible,100%);margin-left:0;margin-right:auto;box-sizing:border-box;direction:rtl}
 }
 </style></head><body><div class="wrap">
-<div class="page-tools"><span class="draft">טיוטה לתצוגה מקדימה בלבד, לא באוויר</span><button id="theme-toggle" type="button" aria-pressed="false" hidden><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 12A7 7 0 0 1 8 3a7 7 0 1 0 9 9Z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m0-12.8L15 5M5 15l-1.4 1.4"/></svg>מצב כהה</button></div>
+<div class="page-tools"><span class="draft">טיוטה לתצוגה מקדימה בלבד, לא באוויר</span><span class="page-actions"><span class="lang-switch" dir="ltr" role="group" aria-label="שפה / Language"><a href="en/" hreflang="en" lang="en">EN</a><span aria-current="page">עב</span></span><button id="theme-toggle" type="button" aria-pressed="false" hidden><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 12A7 7 0 0 1 8 3a7 7 0 1 0 9 9Z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m0-12.8L15 5M5 15l-1.4 1.4"/></svg>מצב כהה</button></span></div>
 <h1>ממשלות ישראל לדורותיהן</h1>
 <p class="page-subtitle">השרים והשרות, הרכב הגושים והאירועים המרכזיים מאז קום המדינה.</p>
 <div class="card">

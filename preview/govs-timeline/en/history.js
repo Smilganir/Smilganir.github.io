@@ -1,0 +1,78 @@
+(()=>{
+const root=document.querySelector('#historical-context'),data=JSON.parse(document.querySelector('#history-data').textContent),format=new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}),dateFmt=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'});
+const day=s=>Date.parse(s+'T00:00:00Z'), yr=y=>day(`${y}-07-01`), date=s=>dateFmt.format(day(s)), start=day('1948-01-01'),end=day('2027-01-01');
+const firstDeathsYear=1950;for(const key of ['civilian','memorial'])data[key]=data[key].filter(([y])=>y>=firstDeathsYear);
+const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-detail'), eventList=root.querySelector('.hist-event-list');
+const catColors=['var(--hist-state)','var(--hist-agreement)','var(--hist-soc)','var(--hist-pol)','var(--hist-disaster)','var(--hist-war)'];
+const setTip=(title,meta,body,url,extra)=>{tip.replaceChildren();tip.hidden=!title;for(const [tag,text] of [['b',title],['small',meta],['p',body]]){if(text){const n=document.createElement(tag);n.textContent=text;tip.append(n)}}for(const [link,label] of [[url,'Source'],[extra,'Additional source']]){if(!link)continue;const a=document.createElement('a');a.href=link;a.textContent=label;a.target='_blank';a.rel='noopener';tip.append(a)}};
+const events=data.events.map((e,i)=>({...e,i}));
+function renderList(){eventList.replaceChildren();[...events].reverse().forEach(e=>{const li=document.createElement('li'),b=document.createElement('button'),time=document.createElement('time');b.type='button';b.dataset.event=e.i;b.setAttribute('aria-expanded',String(e.i===openEvent));b.textContent=e.t;time.dateTime=e.d;time.textContent=date(e.d);li.append(time,b);eventList.append(li)})}
+const marker=(i)=>`<span class="hist-dot" style="--dot:${catColors[i]}"></span>`;
+root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<span>${marker(i)}${safe(c)}</span>`).join('');
+const ruler=document.createElement('canvas').getContext('2d');
+function eventLabels(events,x,left,right){
+ const labels=new Map(),font=getComputedStyle(host);ruler.font=`10px ${font.fontFamily}`;
+ for(const cat of data.cats.keys()){
+  const lane=events.filter(e=>e.c===cat).map(e=>({...e,X:x(day(e.d))})).sort((a,b)=>a.X-b.X||a.i-b.i);
+  const used=lane.map(e=>[e.X-8,e.X+8]);
+  const candidates=lane.flatMap(e=>[...new Set([e.s,e.t].filter(Boolean))].flatMap(text=>{
+   const w=Math.ceil(ruler.measureText(text).width)+5;
+   return [[e.X+10,e.X+10+w],[e.X-10-w,e.X-10]].filter(([a,b])=>a>=left&&b<=right&&!used.some(([lo,hi])=>lo<b&&hi>a)).map(([a,b])=>({i:e.i,text,a,b,w,abbr:text!==e.t}));
+  })).sort((a,b)=>a.w-b.w||a.i-b.i||Number(a.abbr)-Number(b.abbr)||b.a-a.a);
+  for(const {i,text,a,b} of candidates){if(labels.has(i)||used.some(([lo,hi])=>lo<b+2&&hi>a-2))continue;labels.set(i,{text,x:(a+b)/2});used.push([a-2,b+2]);}
+ }
+ return labels;
+}
+const period=document.querySelector('.hist-selected'), utcDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'});
+let bounds=null, openEvent=null;
+function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));}
+function syncPeriod(){
+ if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),lo=x(day(g.s)),hi=x(Math.max(day(g.s),Math.min(end,day(finish))));
+ const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(0,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
+ period.textContent=`Government ${g.n} · ${date(g.s)} to ${g.e?date(g.e):'today'}`;
+}
+let headingOffset=0;
+function placeSharedHeading(heading){heading?.setAttribute('transform',`translate(${sharedTimeline.scrollLeft+headingOffset},0)`);}
+function draw(){
+ const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
+ sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
+ const W=shared?LM+WW+6:Math.max(Math.floor(host.clientWidth),252),compact=shared||W<550,L=34,R=shared?6:12;
+ // The stream gives every government one slot; put dates proportionally inside their government slot.
+ const turns=shared?[start,...D.g.map(g=>day(g.s)),end]:null;
+ const pos=shared?[1,...D.g.map((_,i)=>gx(i)),gx(NG)]:null;
+ const sharedX=t=>{let i=turns.findIndex(d=>d>t)-1;if(t>=end)i=turns.length-2;else if(i<0)i=0;return pos[i]+(t-turns[i])/(turns[i+1]-turns[i])*(pos[i+1]-pos[i]);};
+ const x=t=>+(shared?sharedX(t):(L+(t-start)/(end-start)*(W-L-R))).toFixed(3), lanes=data.cats.map((_,i)=>i);
+ const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
+ const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
+ const labels=eventLabels(events,x,L,W-R);
+ const rules=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="3" y2="${bottom}"/>`).join('')+Object.values(laneY).map(v=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${v}" y2="${v}"/>`).join('')+`<line class="hist-rule" x1="${L}" x2="${W-R}" y1="${divider}" y2="${divider}"/>`;
+ const marks=events.map(e=>{const X=x(day(e.d)),Y=laneY[e.c],r=compact?3.4:4.7,label=labels.get(e.i);return `<g class="hist-mark" style="--hist-event-color:${catColors[e.c]}" role="button" tabindex="0" data-event="${e.i}" aria-expanded="${e.i===openEvent}" data-chart-tip="${safe(e.t)} · ${date(e.d)}" aria-label="${safe(e.t)}: ${date(e.d)}"><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="var(--hist-event-color)" pointer-events="none"/>${label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
+ const tickValues=compact?[0,1000,2000,3000]:[0,500,1000,1500,2000,2500,3000];
+ const yTicks=tickValues.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${format.format(v)}</text>`).join('');
+ const years=compact?[1950,1968,1986,2004,2023]:[1950,1959,1968,1977,1986,1995,2004,2013,2023];
+ const xTicks=years.map(v=>`<text class="${v===2023?'hist-2023-tick':''}" x="${x(yr(v))}" y="${H-5}" text-anchor="${compact&&v===2023?'end':'middle'}">${v}</text>`).join('');
+ const memorial=new Map(data.memorial);
+ const display=data.civilian.map(([a,c],i)=>{
+  const m=memorial.get(a); if(m==null)return '';
+  const lo=x(day(`${a}-01-01`)),hi=x(day(`${a+1}-01-01`)), span=hi-lo, pad=span*.13, left=lo+pad, width=span-2*pad;
+  const txt=`${a}: ${format.format(c)} civilian deaths from hostile acts, ${format.format(m)} security-force deaths${a===2026?' · partial year':''}`;
+  return `<g class="hist-year-stack" data-stack-year="${a}"><rect class="hist-bar" data-series="civilian" data-value="${c}" x="${left}" y="${y(c)}" width="${width}" height="${bottom-y(c)}" fill="var(--hist-burgundy)"/><rect class="hist-bar hist-memorial-bar" data-series="memorial" data-value="${m}" x="${left}" y="${y(c+m)}" width="${width}" height="${y(c)-y(c+m)}" fill="var(--hist-memorial)"/><rect class="hist-year-hit" data-point="${i}" data-chart-tip="${safe(txt)}" data-deaths-year="${a}" data-civilian="${c}" data-memorial="${m}" x="${lo}" y="${top}" width="${span}" height="${bottom-top}" fill="transparent" tabindex="0" role="button" aria-label="${txt}"><title>${txt}</title></rect></g>`;
+ }).join('');
+ const headingY=divider+16, legend=[['Civilians','--hist-burgundy',71],['Security-force deaths','--hist-memorial',129]].map(([label,color,right])=>`<rect class="${color==='--hist-memorial'?'hist-memorial-swatch':''}" x="${right-9}" y="${headingY-7}" width="9" height="8" fill="var(${color})"/><text class="hist-swatch-text" direction="ltr" x="${right+3}" y="${headingY}" text-anchor="start">${label}</text>`).join('');
+ host.innerHTML=`<svg class="hist-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="Key events and deaths by year"><rect class="hist-selected-period" aria-hidden="true"/>${rules}${yTicks}${marks}<g id="hist-casualty" aria-label="Deaths by year"><g class="hist-casualty-heading"><text class="hist-casualty-title" x="0" y="${headingY}" direction="ltr" text-anchor="start">Deaths</text>${legend}<text class="hist-omission-note" direction="ltr" x="250" y="${headingY}" text-anchor="start">* <tspan direction="ltr" unicode-bidi="embed">1948–1949</tspan> omitted</text></g>${display}</g>${xTicks}</svg>`;
+ const heading=host.querySelector('.hist-casualty-heading'),legendLeft=Math.min(...[...heading.querySelectorAll('.hist-swatch-text')].map(el=>el.getBBox().x));const note=heading.querySelector('.hist-omission-note');note.setAttribute('text-anchor','start');note.setAttribute('x',240);const headingWidth=shared?visibleWidth:W;if(heading.getBBox().width>headingWidth-10){heading.classList.add('hist-heading-compact');let cursor=0;for(const el of [...heading.children].sort((a,b)=>a.getBBox().x-b.getBBox().x)){const r=el.getBBox();el.setAttribute('x',+el.getAttribute('x')+cursor-r.x);cursor+=r.width+(el.tagName==='rect'?4:2);}}const box=heading.getBBox(); headingOffset=(headingWidth-box.width)/2-box.x;
+ if(shared)placeSharedHeading(heading);else heading.setAttribute('transform',`translate(${headingOffset},0)`);
+ bounds={x,top:3,bottom};syncPeriod();
+}
+function selectPoint(e){
+ const el=e.target.closest('[data-event],[data-point]');if(!el)return;host.querySelectorAll('.is-active').forEach(x=>x.classList.remove('is-active'));el.closest('.hist-year-stack')?.classList.add('is-active');
+ if(el.hasAttribute('data-event')){const id=+el.dataset.event,a=data.events[id],wasOpen=openEvent===id;clearChartHover();mutedEventHover=el.matches('.hist-mark')?el:null;setEventExpanded(wasOpen?null:id);if(wasOpen){setTip(null);return;}setTip(a.t,`${date(a.d)} · ${data.cats[a.c]}`,a.note,a.u,a.extra);if(eventList.contains(el))tip.scrollIntoView({block:'nearest'});}
+ else {setEventExpanded(null);const [a,c]=data.civilian[+el.dataset.point];const m=data.memorial.find(([year])=>year===a)?.[1];setTip('Deaths by year',String(a),`Civilians: ${format.format(c)} · security-force deaths: ${format.format(m)} (includes non-operational deaths)${a===2026?' · 2026 partial (security-force deaths through Apr 16, 2026)':''}`,data.btl,data.memorialSource);const body=tip.querySelector('p');if(body){body.replaceChildren();for(const [k,name,n] of [['civilian','civilian deaths',c],['memorial','security-force deaths',m]]){const item=document.createElement('span'),sw=document.createElement('i');item.className=`death-tip-item ${k}`;item.append(sw,`${name}: ${format.format(n)}${k==='memorial'?' (includes non-operational deaths)':''}`);body.append(item);}if(a===2026)body.append('2026 partial (security-force deaths through Apr 16, 2026)');}const links=tip.querySelectorAll('a');if(links.length===2){links[0].textContent='Source: National Insurance';links[1].textContent='Source: Israel’s fallen security forces database';}}
+
+}
+root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
+document.addEventListener('gov-period-change',syncPeriod);renderList();draw();let lastWidth=sharedTimeline.clientWidth;
+new ResizeObserver(()=>{if(sharedTimeline.clientWidth===lastWidth)return;lastWidth=sharedTimeline.clientWidth;draw()}).observe(sharedTimeline);
+sharedPortrait.addEventListener('change',()=>{draw();panTimeline(selG)});
+sharedTimeline.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
+})();
