@@ -7,7 +7,7 @@ const catColors=['var(--hist-state)','var(--hist-agreement)','var(--hist-soc)','
 data.cats.forEach((c,i)=>select.add(new Option(c,i)));
 const setTip=(title,meta,body,url,extra)=>{tip.replaceChildren();tip.hidden=!title;for(const [tag,text] of [['b',title],['small',meta],['p',body]]){if(text){const n=document.createElement(tag);n.textContent=text;tip.append(n)}}for(const [link,label] of [[url,'למקור'],[extra,'למקור משלים']]){if(!link)continue;const a=document.createElement('a');a.href=link;a.textContent=label;a.target='_blank';a.rel='noopener';tip.append(a)}};
 const filtered=()=>data.events.map((e,i)=>({...e,i})).filter(e=>select.value===''||+select.value===e.c);
-function renderList(){eventList.replaceChildren();[...filtered()].reverse().forEach(e=>{const li=document.createElement('li'),b=document.createElement('button'),time=document.createElement('time');b.type='button';b.dataset.event=e.i;b.textContent=e.t;time.dateTime=e.d;time.textContent=date(e.d);li.append(time,b);eventList.append(li)})}
+function renderList(){eventList.replaceChildren();[...filtered()].reverse().forEach(e=>{const li=document.createElement('li'),b=document.createElement('button'),time=document.createElement('time');b.type='button';b.dataset.event=e.i;b.setAttribute('aria-expanded',String(e.i===openEvent));b.textContent=e.t;time.dateTime=e.d;time.textContent=date(e.d);li.append(time,b);eventList.append(li)})}
 const marker=(i)=>`<span class="hist-dot" style="--dot:${catColors[i]}"></span>`;
 root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<span>${marker(i)}${safe(c)}</span>`).join('');
 const ruler=document.createElement('canvas').getContext('2d');
@@ -25,7 +25,8 @@ function eventLabels(events,x,left,right){
  return labels;
 }
 const period=document.querySelector('.hist-selected'), utcDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'});
-let bounds=null;
+let bounds=null, openEvent=null;
+function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));}
 function syncPeriod(){
  if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),lo=x(day(g.s)),hi=x(Math.max(day(g.s),Math.min(end,day(finish))));
  const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(0,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
@@ -38,7 +39,7 @@ function draw(){
  const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
  const events=filtered(), labels=eventLabels(events,x,L,W-R);
  const rules=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="3" y2="${bottom}"/>`).join('')+Object.values(laneY).map(v=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${v}" y2="${v}"/>`).join('')+`<line class="hist-rule" x1="${L}" x2="${W-R}" y1="${divider}" y2="${divider}"/>`;
- const marks=events.map(e=>{const X=x(day(e.d)),Y=laneY[e.c],r=compact?3.4:4.7,label=labels.get(e.i);return `<g class="hist-mark" style="--hist-event-color:${catColors[e.c]}" role="button" tabindex="0" data-event="${e.i}" data-chart-tip="${safe(e.t)} · ${date(e.d)}" aria-label="${safe(e.t)}: ${date(e.d)}"><title>${safe(e.t)} · ${date(e.d)}</title><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="var(--hist-event-color)" pointer-events="none"/>${label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
+ const marks=events.map(e=>{const X=x(day(e.d)),Y=laneY[e.c],r=compact?3.4:4.7,label=labels.get(e.i);return `<g class="hist-mark" style="--hist-event-color:${catColors[e.c]}" role="button" tabindex="0" data-event="${e.i}" aria-expanded="${e.i===openEvent}" data-chart-tip="${safe(e.t)} · ${date(e.d)}" aria-label="${safe(e.t)}: ${date(e.d)}"><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><path d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="var(--hist-event-color)" pointer-events="none"/>${label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
  const tickValues=compact?[0,1000,2000,3000]:[0,500,1000,1500,2000,2500,3000];
  const yTicks=tickValues.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${format.format(v)}</text>`).join('');
  const years=compact?[1950,1968,1986,2004,2023]:[1950,1959,1968,1977,1986,1995,2004,2013,2023];
@@ -57,12 +58,12 @@ function draw(){
 }
 function selectPoint(e){
  const el=e.target.closest('[data-event],[data-point]');if(!el)return;host.querySelectorAll('.is-active').forEach(x=>x.classList.remove('is-active'));el.closest('.hist-year-stack')?.classList.add('is-active');
- if(el.hasAttribute('data-event')){const a=data.events[+el.dataset.event];setTip(a.t,`${date(a.d)} · ${data.cats[a.c]}`,a.note,a.u,a.extra);if(eventList.contains(el))tip.scrollIntoView({block:'nearest'});}
- else {const [a,c]=data.civilian[+el.dataset.point];const m=data.memorial.find(([year])=>year===a)?.[1];setTip('הרוגים לפי שנת פטירה',String(a),`אזרחים: ${format.format(c)} · חללי מערכות ישראל: ${format.format(m)} (כולל מוות לא מבצעי)${a===2026?' · 2026 חלקית (חללי מערכות ישראל עד 16.4.2026)':''}`,data.btl,data.memorialSource);const body=tip.querySelector('p');if(body){body.replaceChildren();for(const [k,name,n] of [['civilian','חללים אזרחיים',c],['memorial','חללי מערכות ישראל',m]]){const item=document.createElement('span'),sw=document.createElement('i');item.className=`death-tip-item ${k}`;item.append(sw,`${name}: ${format.format(n)}${k==='memorial'?' (כולל מוות לא מבצעי)':''}`);body.append(item);}if(a===2026)body.append('2026 חלקית (חללי מערכות ישראל עד 16.4.2026)');}const links=tip.querySelectorAll('a');if(links.length===2){links[0].textContent='מקור: ביטוח לאומי';links[1].textContent='מקור: חללי מערכות ישראל';}}
+ if(el.hasAttribute('data-event')){const id=+el.dataset.event,a=data.events[id],wasOpen=openEvent===id;clearChartHover();mutedEventHover=el.matches('.hist-mark')?el:null;setEventExpanded(wasOpen?null:id);if(wasOpen){setTip(null);return;}setTip(a.t,`${date(a.d)} · ${data.cats[a.c]}`,a.note,a.u,a.extra);if(eventList.contains(el))tip.scrollIntoView({block:'nearest'});}
+ else {setEventExpanded(null);const [a,c]=data.civilian[+el.dataset.point];const m=data.memorial.find(([year])=>year===a)?.[1];setTip('הרוגים לפי שנת פטירה',String(a),`אזרחים: ${format.format(c)} · חללי מערכות ישראל: ${format.format(m)} (כולל מוות לא מבצעי)${a===2026?' · 2026 חלקית (חללי מערכות ישראל עד 16.4.2026)':''}`,data.btl,data.memorialSource);const body=tip.querySelector('p');if(body){body.replaceChildren();for(const [k,name,n] of [['civilian','חללים אזרחיים',c],['memorial','חללי מערכות ישראל',m]]){const item=document.createElement('span'),sw=document.createElement('i');item.className=`death-tip-item ${k}`;item.append(sw,`${name}: ${format.format(n)}${k==='memorial'?' (כולל מוות לא מבצעי)':''}`);body.append(item);}if(a===2026)body.append('2026 חלקית (חללי מערכות ישראל עד 16.4.2026)');}const links=tip.querySelectorAll('a');if(links.length===2){links[0].textContent='מקור: ביטוח לאומי';links[1].textContent='מקור: חללי מערכות ישראל';}}
 
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
-select.addEventListener('change',()=>{renderList();draw();setTip(null)});
+select.addEventListener('change',()=>{setEventExpanded(null);mutedEventHover=null;clearChartHover();renderList();draw();setTip(null)});
 document.addEventListener('gov-period-change',syncPeriod);renderList();draw();let lastWidth=host.clientWidth;
 new ResizeObserver(()=>{if(host.clientWidth===lastWidth)return;lastWidth=host.clientWidth;draw()}).observe(host);
 })();
