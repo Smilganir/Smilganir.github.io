@@ -390,7 +390,7 @@ function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function roleText(m,pm){const du=m[1]||'';return pm?(du&&du.startsWith('ראש הממשלה')?du:'ראש הממשלה'+(du?' · '+du:'')):du}
 function card(m,g,pm,kind,label,gridPortrait=false){const p=D.p[m[0]],blocKey=blocOf(g,m),bloc=pm&&blocKey==='right'?C.r:(B2[blocKey]||B2.none),key=`${g.n}|${m[0]}|${kind}`;
  const imgId=pm?p[2]:p[5];
- const picture=imgId?`<img alt="" width="144" height="144" ${pm?'fetchpriority="high"':'decoding="async"'} src="${gridPortrait?'pm-grid':pm?'img':'heads'}/${safe(imgId)}${gridPortrait&&m[0]===2198?'-photo':''}.webp">`:`<span class="ini" aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
+ const picture=imgId?`<img alt="" width="144" height="144" ${pm?'fetchpriority="high"':'decoding="async"'} src="${gridPortrait?'pm-grid':pm?'img':'heads'}/${safe(imgId)}${gridPortrait&&m[0]===2198?'-photo':''}.webp${m[0]===30677?'?v=20261212-crop':''}">`:`<span class="ini" aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
  const du=label??roleText(m,pm), est=!!m[8]||Boolean(partyMoved(g,m)), late=kind==='d'&&!m[5];
  const d=kind==='m'?fieldData(g,m[0]):Object.fromEntries(D.detail[key]?.fields||[]);
  const served=militaryKey(d['שירות צבאי/לאומי'])==='army', newMk=newMkKey(d['חדש בכנסת'])==='new';
@@ -441,7 +441,7 @@ function openTip(btn,pin=false){
  const normal=fields.filter(([k,v])=>!factKey(k)&&!['מגזר','קטגוריית שירות היסטורי'].includes(k)&&(k!=='השכלה'||hasFact(v))).sort((a,b)=>keyOrder(a[0])-keyOrder(b[0]));
  const more=normal.length||ageDisplay?`<dl>${ageDisplay}${normal.map(([k,v])=>`<dt>${safe(k)}</dt><dd>${safe(v)}${linksFor(k)}</dd>`).join('')}</dl>`:'';
  const imgId=m[2]?p[2]:p[5];
- const photo=imgId?`<img src="${m[2]?'pm-grid':'heads'}/${safe(imgId)}${m[2]&&m[0]===2198?'-photo':''}.webp" alt="">`:`<span aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
+ const photo=imgId?`<img src="${m[2]?'pm-grid':'heads'}/${safe(imgId)}${m[2]&&m[0]===2198?'-photo':''}.webp${m[0]===30677?'?v=20261212-crop':''}" alt="">`:`<span aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
  const caption=`ממשלה ${g.n} · ${p[1]==='F'?'אישה':p[1]==='M'?'גבר':'מגדר לא מתועד'}`;
  const roleDates=data.roles?.length||dRoles.length?`<div class="tip-work"><p class="tip-work-title">תפקידים ותקופות כהונה</p>${data.roles?.length?all:''}${dRoles.length?`<p><b>כהונה גם כסגן/ית שר</b></p><ul>${rows(dRoles)}</ul>`:''}</div>`:'';
  tipBody.innerHTML=`<header class="tip-hero"><div class="tip-primary"><h3 id="tip-name">${safe(p[0])}</h3><p class="tip-kicker">${caption}</p><p class="tip-party">${party}</p><p class="tip-role">${safe(roleText(m,m[2]))}</p></div><div class="tip-portrait">${photo}</div></header>${sourceNote}${!m[5]?'<p class="note">מינוי כסגן/ית שר לאחר ההרכב הראשון</p>':''}${roleDates}${more}${facts}${imgId?'<p class="tip-kicker"><a href="credits.html" target="_blank" rel="noopener noreferrer">קרדיטים לתמונות</a></p>':''}`;
