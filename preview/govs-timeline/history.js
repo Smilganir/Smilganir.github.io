@@ -31,9 +31,17 @@ function syncPeriod(){
  const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(0,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
  period.textContent=`ממשלה ${g.n} · ${date(g.s)} עד ${g.e?date(g.e):'היום'}`;
 }
+let headingOffset=0;
+function placeSharedHeading(heading){heading?.setAttribute('transform',`translate(${sharedTimeline.scrollLeft+headingOffset},0)`);}
 function draw(){
- const W=Math.max(Math.floor(host.clientWidth),252),compact=W<550,L=34,R=12;
- const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=data.cats.map((_,i)=>i);
+ const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
+ sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
+ const W=shared?LM+WW+6:Math.max(Math.floor(host.clientWidth),252),compact=shared||W<550,L=34,R=shared?6:12;
+ // The stream gives every government one slot; put dates proportionally inside their government slot.
+ const turns=shared?[start,...D.g.map(g=>day(g.s)),end]:null;
+ const pos=shared?[1,...D.g.map((_,i)=>gx(i)),gx(NG)]:null;
+ const sharedX=t=>{let i=turns.findIndex(d=>d>t)-1;if(t>=end)i=turns.length-2;else if(i<0)i=0;return pos[i]+(t-turns[i])/(turns[i+1]-turns[i])*(pos[i+1]-pos[i]);};
+ const x=t=>+(shared?sharedX(t):(L+(t-start)/(end-start)*(W-L-R))).toFixed(3), lanes=data.cats.map((_,i)=>i);
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
  const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
  const labels=eventLabels(events,x,L,W-R);
@@ -52,7 +60,8 @@ function draw(){
  }).join('');
  const headingY=divider+16, legend=[['חללי מערכות ישראל','--hist-memorial',152],['אזרחים','--hist-burgundy',53]].map(([label,color,right])=>`<rect class="${color==='--hist-memorial'?'hist-memorial-swatch':''}" x="${right-9}" y="${headingY-7}" width="9" height="8" fill="var(${color})"/><text class="hist-swatch-text" direction="rtl" x="${right-13}" y="${headingY}" text-anchor="start">${label}</text>`).join('');
  host.innerHTML=`<svg class="hist-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="אירועים מרכזיים והרוגים לפי שנה"><rect class="hist-selected-period" aria-hidden="true"/>${rules}${yTicks}${marks}<g id="hist-casualty" aria-label="הרוגים לפי שנה"><g class="hist-casualty-heading"><text class="hist-casualty-title" x="168" y="${headingY}" direction="rtl" text-anchor="end">הרוגים</text>${legend}<text class="hist-omission-note" direction="rtl" x="0" y="${headingY}" text-anchor="end">* <tspan direction="ltr" unicode-bidi="embed">1948–1949</tspan> לא מוצגות</text></g>${display}</g>${xTicks}</svg>`;
- const heading=host.querySelector('.hist-casualty-heading'),legendLeft=Math.min(...[...heading.querySelectorAll('.hist-swatch-text')].map(el=>el.getBBox().x));const note=heading.querySelector('.hist-omission-note');note.setAttribute('text-anchor','start');note.setAttribute('x',legendLeft-10);if(heading.getBBox().width>W-10){heading.classList.add('hist-heading-compact');let cursor=0;for(const el of [...heading.children].sort((a,b)=>a.getBBox().x-b.getBBox().x)){const r=el.getBBox();el.setAttribute('x',+el.getAttribute('x')+cursor-r.x);cursor+=r.width+(el.tagName==='rect'?7:3);}}const box=heading.getBBox(); heading.setAttribute('transform',`translate(${(W-box.width)/2-box.x},0)`);
+ const heading=host.querySelector('.hist-casualty-heading'),legendLeft=Math.min(...[...heading.querySelectorAll('.hist-swatch-text')].map(el=>el.getBBox().x));const note=heading.querySelector('.hist-omission-note');note.setAttribute('text-anchor','start');note.setAttribute('x',legendLeft-10);const headingWidth=shared?visibleWidth:W;if(heading.getBBox().width>headingWidth-10){heading.classList.add('hist-heading-compact');let cursor=0;for(const el of [...heading.children].sort((a,b)=>a.getBBox().x-b.getBBox().x)){const r=el.getBBox();el.setAttribute('x',+el.getAttribute('x')+cursor-r.x);cursor+=r.width+(el.tagName==='rect'?7:3);}}const box=heading.getBBox(); headingOffset=(headingWidth-box.width)/2-box.x;
+ if(shared)placeSharedHeading(heading);else heading.setAttribute('transform',`translate(${headingOffset},0)`);
  bounds={x,top:3,bottom};syncPeriod();
 }
 function selectPoint(e){
@@ -62,6 +71,8 @@ function selectPoint(e){
 
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
-document.addEventListener('gov-period-change',syncPeriod);renderList();draw();let lastWidth=host.clientWidth;
-new ResizeObserver(()=>{if(host.clientWidth===lastWidth)return;lastWidth=host.clientWidth;draw()}).observe(host);
+document.addEventListener('gov-period-change',syncPeriod);renderList();draw();let lastWidth=sharedTimeline.clientWidth;
+new ResizeObserver(()=>{if(sharedTimeline.clientWidth===lastWidth)return;lastWidth=sharedTimeline.clientWidth;draw()}).observe(sharedTimeline);
+sharedPortrait.addEventListener('change',()=>{draw();panTimeline(selG)});
+sharedTimeline.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
 })();
