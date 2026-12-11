@@ -50,8 +50,8 @@ svg text{fill:var(--mut);font-size:10px}
 .mn .du{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--mut);font-size:9.5px;line-height:1.16;min-height:2.3em;overflow:hidden}
 .mn .tag{position:absolute;top:-3px;inset-inline-end:-4px;background:#5b6b86;color:#fff;font-size:8px;border-radius:6px;padding:0 4px;z-index:1}
 .mn .tag.wom{background:var(--wom)}
-.mn .tag.new-mk{top:-3px;inset-inline-start:-6px;inset-inline-end:auto;background:#ffdb59;color:#17120b;border:1px solid #b38b27;white-space:nowrap;font-weight:700;line-height:1.2}
-.mn .tag.served-idf{inset-inline-end:-4px;inset-inline-start:auto;top:12px;background:#fbf6ef;border:1px solid #a99c87;padding:1px;border-radius:3px;display:grid;place-items:center}
+.mn .tag.new-mk{top:-3px;inset-inline-start:-6px;inset-inline-end:auto;background:var(--new-mk);color:#17120b;border:1px solid #b38b27;white-space:nowrap;font-weight:700;line-height:1.2}
+.mn .tag.served-idf{inset-inline-end:-4px;inset-inline-start:auto;top:12px;background:#fbf6ef;border:1px solid var(--military);padding:1px;border-radius:3px;display:grid;place-items:center}
 .mn .ph .served-idf img,.mn.pm .ph .served-idf img{width:14px;height:14px;display:block;object-fit:contain}
 .mn .tag.new-mk~.tag.unc{top:12px}
 @media(max-width:700px){.mn .ph .served-idf img,.mn.pm .ph .served-idf img{width:12px;height:12px}.mn .tag.new-mk{font-size:7.5px;inset-inline-start:-4px;top:8px}}
@@ -149,8 +149,8 @@ a{color:var(--link)}
 @media(max-width:900px){.roster-intro{grid-template-columns:minmax(0,1fr)}.roster-intro #info,.roster-notes{grid-column:1}.roster-notes{justify-self:center}}
 @media(max-width:700px){.roster-intro{grid-template-columns:1fr;gap:2px}.roster-notes,.roster-intro #info{grid-column:1}.roster-notes{justify-self:center;max-width:100%}.roster-notes li:not([hidden]){margin:1px 0}}
 
-:root{color-scheme:light;--detail:#5f5954;--detail-2:#5f5751;--period:#5c5651;--line:#ddd3cc;--line-soft:#e3d8d0;--line-panel:#ded3cc;--line-focus:#7d7670;--hover:#eee7df;--face:#e9e1d9;--initial:#e8dfd6;--initial-text:#605955;--pop:#fffaf4;--pop-border:#c7b8ac;--form:#fffaf5;--form-border:#bdb0a6;--button:#e0d6d0;--button-border:#c9beb6;--select-border:#cabad0;--link:#3568a8;--donut:#fbf6f1;--track:#e8dfd9;--match:#e4eaf0;--match-border:#afc0d2;--slice:#eceff0;--chip-edge:#e5d9cf;--active-outline:#32251f;--civilian-edge:#d7cac0;--photo:#f0e9e0;--desc-edge:#e8dfd5;--metric-edge:#e0d5cd;--denom-edge:#e9ded5;--chart-text:#3a3a3a;--selection:#2b2b2b;--kn-odd:#d9cfc8;--kn-even:#c9beb6;--chart-face:#ddd4cf;--women-text:#d63384;--all-served-text:#8493ad;--men-text:#8fb0d6;--no-age:#aaa5a0;--focus:#3568a8;--button-on:#5c83ac;}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#18191d;--card:#22242b;--tx:#f0eae5;--mut:#bdb6b2;--detail:#cbc5c1;--detail-2:#cbc5c1;--period:#c2bab6;--line:#484950;--line-soft:#41434d;--line-panel:#484950;--line-focus:#b3acba;--hover:#303440;--face:#353740;--initial:#393b44;--initial-text:#e2d9cf;--pop:#2c2e37;--pop-border:#62646f;--form:#2e3038;--form-border:#747682;--button:#2b2e37;--button-border:#686b78;--select-border:#747682;--link:#afcefb;--donut:#282b33;--track:#3d404d;--match:#2f4257;--match-border:#7c9ebf;--slice:#34475c;--chip-edge:#525461;--active-outline:#f1e9e1;--civilian-edge:#5e5b65;--photo:#27282e;--desc-edge:#494a54;--metric-edge:#494a54;--denom-edge:#494a54;--chart-text:#e6dfda;--selection:#e6dfda;--kn-odd:#363943;--kn-even:#414552;--chart-face:#454853;--women-text:#ff91c3;--all-served-text:#b9c8e5;--men-text:#a2c4ef;--focus:#a6ccff;--button-on:#365e86;}
+:root{color-scheme:light;--detail:#5f5954;--detail-2:#5f5751;--period:#5c5651;--line:#ddd3cc;--line-soft:#e3d8d0;--line-panel:#ded3cc;--line-focus:#7d7670;--hover:#eee7df;--face:#e9e1d9;--initial:#e8dfd6;--initial-text:#605955;--pop:#fffaf4;--pop-border:#c7b8ac;--form:#fffaf5;--form-border:#bdb0a6;--button:#e0d6d0;--button-border:#c9beb6;--select-border:#cabad0;--link:#3568a8;--donut:#fbf6f1;--track:#e8dfd9;--match:#e4eaf0;--match-border:#afc0d2;--slice:#eceff0;--chip-edge:#e5d9cf;--active-outline:#32251f;--civilian-edge:#d7cac0;--photo:#f0e9e0;--desc-edge:#e8dfd5;--metric-edge:#e0d5cd;--denom-edge:#e9ded5;--chart-text:#3a3a3a;--selection:#2b2b2b;--kn-odd:#d9cfc8;--kn-even:#c9beb6;--chart-face:#ddd4cf;--women-text:#d63384;--all-served-text:#8493ad;--men-text:#8fb0d6;--no-age:#aaa5a0;--new-mk:#ffdb59;--military:#82703c;--mil-axis:#715c28;--mil-officer:#998650;--mil-regular:#82703c;--mil-other:#bfae99;--mk-axis:#715c28;--focus:#3568a8;--button-on:#5c83ac;}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#18191d;--card:#22242b;--tx:#f0eae5;--mut:#bdb6b2;--detail:#cbc5c1;--detail-2:#cbc5c1;--period:#c2bab6;--line:#484950;--line-soft:#41434d;--line-panel:#484950;--line-focus:#b3acba;--hover:#303440;--face:#353740;--initial:#393b44;--initial-text:#e2d9cf;--pop:#2c2e37;--pop-border:#62646f;--form:#2e3038;--form-border:#747682;--button:#2b2e37;--button-border:#686b78;--select-border:#747682;--link:#afcefb;--donut:#282b33;--track:#3d404d;--match:#2f4257;--match-border:#7c9ebf;--slice:#34475c;--chip-edge:#525461;--active-outline:#f1e9e1;--civilian-edge:#5e5b65;--photo:#27282e;--desc-edge:#494a54;--metric-edge:#494a54;--denom-edge:#494a54;--chart-text:#e6dfda;--selection:#e6dfda;--kn-odd:#363943;--kn-even:#414552;--chart-face:#454853;--women-text:#ff91c3;--all-served-text:#b9c8e5;--men-text:#a2c4ef;--focus:#a6ccff;--military:#d8bc73;--mil-axis:#edcf87;--mil-officer:#e2c778;--mil-regular:#bda05f;--mil-other:#ad9981;--mk-axis:var(--new-mk);--button-on:#365e86;}
 
 :root[data-theme="dark"] .draft{background:#42351f;color:#f6d489}
 :root[data-theme="dark"] .gov-tip::backdrop{background:#08090cb5}
@@ -232,8 +232,8 @@ D.g.forEach((g,i)=>{const x=gx(i);
  <rect x="${x}" y="0" width="${cw}" height="${H}" fill="transparent" stroke="none"/>
  <text x="${x+cw/2}" y="${BASE+13}" text-anchor="middle" style="font-size:10px;fill:var(--chart-text);stroke:none">${g.n}</text></g>`;
 });
-const militaryMode={army:['שירתו בצבא','#5b7fa6'],other:['לא שירתו בצבא','#c5aa8e'],unknown:['אין מידע','#aaa5a0']};
-const newMkMode={new:['חדשים','#5b7fa6'],veteran:['ותיקים','#a5bdd2'],nonmk:['לא היו ח״כים','#c5aa8e'],unknown:['אין מידע','#aaa5a0']};
+const militaryMode={army:['שירתו בצבא','var(--military)'],other:['לא שירתו בצבא','#c5aa8e'],unknown:['אין מידע','#aaa5a0']};
+const newMkMode={new:['חדשים','var(--new-mk)'],veteran:['ותיקים','#a5bdd2'],nonmk:['לא היו ח״כים','#c5aa8e'],unknown:['אין מידע','#aaa5a0']};
 const percentageMode=()=>['g','a','k'].includes(MODE);
 const fieldData=(g,id)=>Object.fromEntries(D.detail[`${g.n}|${id}|m`]?.fields||[]);
 const militaryKey=value=>['סדיר','קצין'].includes(value)?'army':['לא שירתו','שירות לאומי'].includes(value)?'other':'unknown';
@@ -261,7 +261,7 @@ function drawStacks(){
   const first=MODE==='g'?'F':MODE==='a'?'army':'new';
   const lbl=percentageMode()?Math.round(ratio(st.find(([k])=>k===first)?.[1]||0,tot))+'%':g.t;
   const topY=percentageMode()?BASE-NORMH:y;
-  s+=`<text x="${x+cw/2}" y="${topY-5}" text-anchor="middle" style="fill:${MODE=='g'?'var(--women-text)':'var(--chart-text)'};font-size:${cw<28?8:9.5}px;stroke:none">${lbl}</text></g>`;
+  s+=`<text x="${x+cw/2}" y="${topY-5}" text-anchor="middle" style="fill:${MODE==='g'?'var(--women-text)':MODE==='a'?'var(--mil-axis)':MODE==='k'?'var(--mk-axis)':'var(--chart-text)'};font-size:${cw<28?8:9.5}px;stroke:none">${lbl}</text></g>`;
  });
  document.getElementById('stk').innerHTML=s;
 }
@@ -537,16 +537,17 @@ function donut(title,id,rows,groups,hue,coverage='',unknown){
  const den=values.reduce((a,x)=>a+x.n,0),num=values[0].n;
  if(!den)return mf(title,statsEmpty()+coverage,id);
  let offset=0;
- const palette=id==='service'?[hue,militaryMode.other[1],militaryMode.unknown[1]]:id==='entrant'?[hue,newMkMode.veteran[1],newMkMode.nonmk[1],newMkMode.unknown[1]]:[hue,'#c5bcb6'];
+ const palette=id==='service'?[militaryMode.army[1],militaryMode.other[1],militaryMode.unknown[1]]:id==='entrant'?[newMkMode.new[1],newMkMode.veteran[1],newMkMode.nonmk[1],newMkMode.unknown[1]]:[hue,'#c5bcb6'];
  const arcs=values.map(({token,n},i)=>{if(!n)return '';const length=ratio(n,den),start=offset;offset+=length;return `<circle cx="42" cy="42" r="35" pathLength="100" fill="none" stroke="${palette[i]}" stroke-width="10" stroke-dasharray="${length} ${100-length}" stroke-dashoffset="${-start}" transform="rotate(-90 42 42)" data-stat-filter="${token}"/>`;}).join('');
  const valuesList=values.filter(x=>x.n).map(({token,label,n})=>sliceButton(token,`${label}: ${n} מתוך ${den}`,`${id==='service'||id==='entrant'?`<i class="metric-swatch" style="--swatch:${palette[values.findIndex(x=>x.token===token)]}" aria-hidden="true"></i>`:''}${safe(label)} <bdi>${n}</bdi>`,'metric-chip')).join('');
  return mf(title,`<div class="metric-ring"><svg viewBox="0 0 84 84" aria-hidden="true">${arcs}</svg><bdi>${Math.round(ratio(num,den))}%</bdi></div><div class="metric-choices">${valuesList}</div><p><b>${num} מתוך ${den}</b></p>${coverage}`,id);
 }
 function statBars(title,id,rows,field,domain,summary=''){
+ const tones={קצין:'var(--mil-officer)',סדיר:'var(--mil-regular)','לא שירתו':'var(--mil-other)','שירות לאומי':'var(--mil-other)'};
  const good=r=>domain.includes(r[field]);const vals=rows.filter(good).map(x=>x[field]);
  const counts=statClasses(domain,vals);
  const missing=recordSlice(id+'-unknown',title+': אין מידע',rows,r=>!good(r));
- const bars=counts.map(([k,n])=>{const token=recordSlice(id+'-'+domain.indexOf(k),k,rows,r=>r[field]===k,r=>!good(r));return sliceButton(token,`${k}: ${n} מתוך ${vals.length}`,`<span>${k}</span><span class="metric-bar-track" aria-hidden="true"><i style="width:${ratio(n,vals.length)}%"></i></span><bdi>${n}</bdi>`,'metric-bar')}).join('');
+ const bars=counts.map(([k,n])=>{const token=recordSlice(id+'-'+domain.indexOf(k),k,rows,r=>r[field]===k,r=>!good(r));return sliceButton(token,`${k}: ${n} מתוך ${vals.length}`,`<span>${k}</span><span class="metric-bar-track" aria-hidden="true"><i style="width:${ratio(n,vals.length)}%${id==='service'?`;background:${tones[k]}`:''}"></i></span><bdi>${n}</bdi>`,'metric-bar')}).join('');
  return mf(title,summary+(vals.length?`<div class="metric-bars">${bars}</div>`:statsEmpty())+covered(vals.length,rows.length,missing),id==='service'?'service-detail':id);
 }
 function statsTenure(rows){
