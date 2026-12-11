@@ -1,0 +1,4 @@
+# Retain archived election previews in Git without publishing their duplicate data.
+exclude:
+  - preview/turnout-list-rows
+  - preview/kalpi-none-hide
