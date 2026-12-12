@@ -26,12 +26,18 @@ function eventLabels(events,x,left,right){
  return labels;
 }
 const period=document.querySelector('.hist-selected'), utcDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'});
+const termCivilian=root.querySelector('.hist-term-civilian');
+termCivilian.querySelector('a').addEventListener('click',event=>{event.preventDefault();const method=document.getElementById('gov-header-method');method.open=true;method.scrollIntoView({block:'start'});method.querySelector('summary').focus({preventScroll:true});});
 let bounds=null, openEvent=null;
 function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));}
 function syncPeriod(){
  if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),[lo,span]=periodSpan(g);
  const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',span);rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
- period.textContent=`Government ${g.n} · ${date(g.s)} to ${g.e?date(g.e):'today'}`;
+ period.textContent=`Government ${g.n} · ${date(g.s)} to ${g.e?date(g.e)+' (exclusive)':'today'}`;
+ const [count,partial]=D.headerStats[g.n].civilian;
+ termCivilian.dataset.coverage=count===null?'none':partial?'partial':'observed';
+ const termText=count===null?'Civilian deaths from hostile acts during this term: no data':`${count.toLocaleString('en-GB')}${partial?'*':''} civilian deaths from hostile acts during this term`;
+ if(termCivilian.firstElementChild.textContent!==termText)termCivilian.firstElementChild.textContent=termText;
 }
 let headingOffset=0;
 function placeSharedHeading(heading){heading?.setAttribute('transform',`translate(${sharedTimeline.scrollLeft+headingOffset},0)`);}
