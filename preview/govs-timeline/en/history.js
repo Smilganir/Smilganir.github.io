@@ -29,8 +29,8 @@ const period=document.querySelector('.hist-selected'), utcDay=new Intl.DateTimeF
 let bounds=null, openEvent=null;
 function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));}
 function syncPeriod(){
- if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),lo=x(day(g.s)),hi=x(Math.max(day(g.s),Math.min(end,day(finish))));
- const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(2,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
+ if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),[lo,span]=periodSpan(g);
+ const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',span);rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
  period.textContent=`Government ${g.n} · ${date(g.s)} to ${g.e?date(g.e):'today'}`;
 }
 let headingOffset=0;
@@ -39,7 +39,6 @@ function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
  sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
  const W=LM+WW+6,compact=shared||W<550,L=34,R=6;
- // The stream gives every government one slot; put dates proportionally inside their government slot.
  const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=data.cats.map((_,i)=>i);
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
  const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);

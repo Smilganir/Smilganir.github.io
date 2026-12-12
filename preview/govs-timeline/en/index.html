@@ -18,8 +18,8 @@ h1{font-size:22px;margin:4px 0}.page-subtitle{font-size:13px;line-height:1.4;col
 .leg .timeline-legend-metric{display:contents}.leg .timeline-legend-metric[hidden]{display:none}
 .leg.has-bloc{display:flex;gap:4px 12px}.timeline-legend-bloc{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 12px}
 .leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
-.tl{direction:ltr;overflow-x:auto}.hist-panels{overflow-x:auto;direction:ltr;margin-inline-start:-14px}
-#tl{display:block;width:100%;min-width:1230px;height:auto;margin-inline:auto}
+.tl{direction:ltr;overflow-x:auto}.hist-panels{overflow-x:auto;direction:ltr;margin-inline:-14px}
+#tl{display:block;width:1230px;min-width:1230px;height:auto;margin-inline:0}
 svg text{fill:var(--mut);font-size:10px}
 .bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar:hover rect,.bar[aria-current="true"] rect{stroke:var(--active-outline);stroke-width:1.4}.bar[aria-current="true"] text{font-weight:750}.bar text{pointer-events:none}
 .sel{stroke:var(--selection);stroke-width:1.5;fill:none;pointer-events:none}
@@ -212,12 +212,11 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 #chart-hover-tip{position:fixed;z-index:11;max-width:min(300px,calc(100vw - 16px));padding:5px 9px;border:1px solid var(--pop-border);border-radius:6px;background:var(--pop);color:var(--tx);font-size:12px;line-height:1.4;box-shadow:0 2px 7px #0002;pointer-events:none;text-align:left}#chart-hover-tip[hidden]{display:none}.death-tip-item{display:flex;gap:5px;align-items:center}.death-tip-item i{width:9px;height:9px;border-radius:1px;background:var(--tip-swatch);border:1px solid var(--tip-edge,transparent)}.death-tip-item.civilian{--tip-swatch:#b52c59}.death-tip-item.memorial{--tip-swatch:#283519}:root[data-theme=dark] .death-tip-item.civilian{--tip-swatch:#f387aa}:root[data-theme=dark] .death-tip-item.memorial{--tip-edge:#afb69b}#tl .face{cursor:help;pointer-events:auto}.hist-year-stack.is-active .hist-year-hit{stroke:var(--mut);stroke-width:.6px}.hist-year-stack.is-active .hist-year-hit:focus-visible{stroke:var(--tx)}
 .hist-shared-scale{display:none}
 @media(max-width:700px) and (orientation:portrait){
- .hist-shared-scale{display:block;flex-basis:100%;margin:0;color:var(--mut);font-size:10px}
 @media(max-width:700px){#tl{width:1580px;height:auto}#shared-timeline .hist-svg{width:1580px;height:auto}.mn .tag{font-size:10px}.mn .tag.new-mk{font-size:10px}#intro-q{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--form-border);background:var(--form);color:var(--mut);cursor:pointer;font-size:13px}.page-subtitle{display:none}.page-subtitle.intro-open{display:block}}
  #shared-timeline{direction:ltr;display:block;position:relative;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
- #shared-timeline .tl{overflow:visible;min-width:1230px}
- #shared-timeline #historical-context{direction:ltr;width:1230px;min-width:0;margin-inline:0;padding-inline:0}
- #shared-timeline .hist-panels{direction:ltr;width:1230px;margin-inline:0}
+ #shared-timeline .tl{overflow:visible;min-width:1580px}
+ #shared-timeline #historical-context{direction:ltr;width:1580px;min-width:0;margin-inline:0;padding-inline:0}
+ #shared-timeline .hist-panels{direction:ltr;width:1580px;margin-inline:0;overflow:visible}
  #shared-timeline .hist-svg{max-width:none}
  #shared-timeline .hist-heading-row,#shared-timeline .hist-list-wrap,#shared-timeline .hist-detail,#shared-timeline .hist-footer{position:sticky;left:0;width:var(--shared-visible,100%);margin-left:0;margin-right:auto;box-sizing:border-box;direction:ltr}
 }
@@ -282,6 +281,8 @@ const t0ms=Date.parse('1948-01-01T00:00:00Z'),t1ms=Date.parse('2027-01-01T00:00:
 const dayMs=s=>Date.parse(s+'T00:00:00Z');
 const yearX=s=>LM+(dayMs(s)-t0ms)/(t1ms-t0ms)*WW;
 const gx=i=>yearX(D.g[i].s);
+const periodToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).format(new Date());
+function periodSpan(g){const lo=yearX(g.s),hi=Math.min(LM+WW,yearX(g.e||periodToday));return [lo,Math.max(0.75,hi-lo)];}
 const cwi=i=>(i+1<NG?gx(i+1):LM+WW)-gx(i);
 [0,50,100].forEach(v=>0);
 const chipRight=[-Infinity,-Infinity];let chipRow2=false;
@@ -379,7 +380,10 @@ D.g.forEach((g,i)=>{h+=`<rect class="pm-bloc-strip" data-gov="${g.n}" data-bloc=
 // year ticks (start year every ~6 governments) and Knesset ribbon
 h+=`<text x="2" y="${GY+14}" style="font-size:8px">Govt.</text><text x="2" y="${LY+3}" style="font-size:9px">PM</text><text x="2" y="${KY+14}" style="font-size:8px">Knesset</text>`;
 const kn=D.g.map(g=>{const t=g.prov?'2026-12-10':g.s;let k=0;D.k.forEach((s,j)=>{if(s<=t)k=j+1});return k});
-let a=0;for(let i=1;i<=NG;i++){if(i==NG||kn[i]!=kn[a]){h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="Filter to Knesset ${kn[a]}" data-kn="${kn[a]}"><rect x="${Math.min(gx(a)+0.5,LM+WW-Math.max(14,(i==NG?LM+WW:gx(i))-gx(a)-1)-0.5)}" y="${KY}" width="${Math.max(14,(i==NG?LM+WW:gx(i))-gx(a)-1)}" rx="3" height="21" fill="${kn[a]%2?'var(--kn-odd)':'var(--kn-even)'}"/><text x="${Math.min(gx(a)+0.5,LM+WW-Math.max(14,(i==NG?LM+WW:gx(i))-gx(a)-1)-0.5)+Math.max(14,(i==NG?LM+WW:gx(i))-gx(a)-1)/2}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${kn[a]}</text></g>`;a=i}}
+const knGroups=[];
+for(let a=0,i=1;i<=NG;i++){if(i===NG||kn[i]!==kn[a]){knGroups.push({a,left:gx(a)+0.5});a=i;}}
+for(let i=knGroups.length-1,edge=LM+WW;i>=0;i--){const g=knGroups[i];g.left=Math.min(g.left,edge-15);edge=g.left;}
+for(const [{a,left},i] of knGroups.map((group,i)=>[group,i])){const width=(knGroups[i+1]?.left??LM+WW)-left-1;h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="Filter to Knesset ${kn[a]}" data-kn="${kn[a]}"><rect x="${left}" y="${KY}" width="${width}" rx="3" height="21" fill="${kn[a]%2?'var(--kn-odd)':'var(--kn-even)'}"/><text x="${left+width/2}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${kn[a]}</text></g>`;}
 const tickY=chipRow2?YY+23:YY;
 [1950,1960,1970,1980,1990,2000,2010,2020].forEach(y=>{h+=`<text x="${yearX(y+'-01-01')}" y="${tickY}" text-anchor="middle" style="font-size:10px">${y}</text>`});
 svg.innerHTML=h;svg.setAttribute('width',LM+WW+6);
@@ -404,8 +408,8 @@ function gridRoster(g,opening){
 function show(i){
  const g=D.g[i];document.querySelectorAll('.sel').forEach(e=>e.remove());
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
- const top=2, bottom=(chipRow2?YY+23:YY)+4;
- r.setAttribute('class','sel');const sw=Math.max(4,cwi(i)-1);r.setAttribute('x',gx(i)+cwi(i)/2-sw/2);r.setAttribute('y',top);r.setAttribute('width',sw);r.setAttribute('height',bottom-top);
+ const top=2, bottom=KY-2;
+ r.setAttribute('class','sel');const [sx,sw]=periodSpan(g);r.setAttribute('x',sx);r.setAttribute('y',top);r.setAttribute('width',sw);r.setAttribute('height',bottom-top);
  // Put the outline behind the PM portraits (some portraits span multiple governments).
  svg.insertBefore(r,svg.querySelector('.face'));
  const yr=s=>s.slice(0,4);
@@ -591,6 +595,10 @@ function syncTimeline(){
 function chooseGov(i){selG=i;show(i);syncTimeline();}
 const sharedTimeline=document.getElementById('shared-timeline'),sharedPortrait=matchMedia('(max-width:700px) and (orientation:portrait)');
 function timelineScroller(){return sharedPortrait.matches?sharedTimeline:document.querySelector('.tl');}
+const topScroll=svg.closest('.tl'), bottomScroll=document.querySelector('.hist-panels');
+for(const [from,to] of [[topScroll,bottomScroll],[bottomScroll,topScroll]]) from.addEventListener('scroll',()=>{
+ if(!sharedPortrait.matches&&Math.abs(from.scrollLeft-to.scrollLeft)>0.5)to.scrollLeft=from.scrollLeft;
+},{passive:true});
 function panTimeline(i){const t=timelineScroller(),x=gx(i),w=cwi(i);if(x<t.scrollLeft+25||x+w>t.scrollLeft+t.clientWidth-12)t.scrollLeft=Math.max(0,x-(t.clientWidth-w)/2);}
 function chooseKnesset(k){
  knFilter=k;statSelection=null;clearStackTip();
@@ -767,4 +775,4 @@ document.addEventListener('focusin',e=>{const el=e.target.closest(chartTipSelect
 document.addEventListener('focusout',e=>{if(chartTipTarget===e.target)clearChartHover();});
 document.addEventListener('click',e=>{const el=e.target.closest(chartTipSelector);if(el?.matches('.hist-mark'))return;if(e.pointerType==='touch'&&el&&!el.matches('#tl .stack-segment,#tl .bar'))placeChartHover(el);else if(e.pointerType==='touch'||e.target.closest('#tl'))clearChartHover();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearChartHover();});window.addEventListener('scroll',()=>{if(chartTipTarget&&chartTipTarget===document.activeElement)placeChartHover(chartTipTarget);else clearChartHover();},{passive:true,capture:true});window.addEventListener('resize',clearChartHover);
-</script><script src="history.js?v=en1"></script></body></html>
+</script><script src="history.js?v=axis-sync"></script></body></html>
