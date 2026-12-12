@@ -41,7 +41,7 @@ function draw(){
  const W=shared?LM+WW+6:Math.max(Math.floor(host.clientWidth),252),compact=shared||W<550,L=34,R=shared?6:12;
  // The stream gives every government one slot; put dates proportionally inside their government slot.
  const turns=shared?[start,...D.g.map(g=>day(g.s)),end]:null;
- const pos=shared?[1,...D.g.map((_,i)=>gx(i)),gx(NG)]:null;
+ const pos=shared?[1,...D.g.map((_,i)=>gx(i)),(LM+WW)]:null;
  const sharedX=t=>{let i=turns.findIndex(d=>d>t)-1;if(t>=end)i=turns.length-2;else if(i<0)i=0;return pos[i]+(t-turns[i])/(turns[i+1]-turns[i])*(pos[i+1]-pos[i]);};
  const x=t=>+(shared?sharedX(t):(L+(t-start)/(end-start)*(W-L-R))).toFixed(3), lanes=data.cats.map((_,i)=>i);
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
