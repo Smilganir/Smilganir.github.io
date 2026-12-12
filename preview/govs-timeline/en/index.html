@@ -21,8 +21,8 @@ h1{font-size:22px;margin:4px 0}.page-subtitle{font-size:13px;line-height:1.4;col
 .tl{direction:ltr;overflow-x:auto}.hist-panels{overflow-x:auto;direction:ltr;margin-inline:-14px}
 #tl{display:block;width:max(1230px,100%);min-width:1230px;height:auto;margin-inline:0;height:var(--timeline-height);aspect-ratio:auto}
 svg text{fill:var(--mut);font-size:10px}
-.bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar:hover rect,.bar[aria-current="true"] rect{stroke:var(--active-outline);stroke-width:1.4}.bar[aria-current="true"] text{font-weight:750}.bar text{pointer-events:none}
-.sel{stroke:var(--selection);stroke-width:1.5;fill:none;pointer-events:none}
+.bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar:hover:not([aria-current="true"]) rect{stroke:var(--mut);stroke-width:1;stroke-dasharray:2 2}.bar[aria-current="true"] rect{fill:var(--button-on);stroke:var(--button-on);stroke-width:1.4}.bar[aria-current="true"] text{fill:#fff!important;font-weight:750}.bar text{pointer-events:none}
+.sel{stroke:var(--focus);stroke-width:1.5;fill:none;pointer-events:none;vector-effect:non-scaling-stroke}.sel.short-period{stroke:none}.sel-date-marker{stroke:var(--focus);stroke-width:2.5;stroke-dasharray:5 2;pointer-events:none;vector-effect:non-scaling-stroke}
 #info{min-height:44px}
 #info b{font-size:18px}
 .tot{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0}.tot span b{font-size:20px}
@@ -410,12 +410,27 @@ function gridRoster(g,opening){
  return `<div class="gov-grid${pms.length>1?' dual-pm':''}" aria-label="Opening cabinet ministers">${[...pms,...cards].map(m=>card(m,g,!!m[2],'m',undefined,!!m[2])).join('')}</div>`;
 }
 function show(i){
- const g=D.g[i];document.querySelectorAll('.sel').forEach(e=>e.remove());
+ const g=D.g[i];svg.querySelectorAll('.sel,.sel-date-marker').forEach(e=>e.remove());
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
  const top=2, bottom=KY-2;
  r.setAttribute('class','sel');const [sx,sw]=periodSpan(g);r.setAttribute('x',sx);r.setAttribute('y',top);r.setAttribute('width',sw);r.setAttribute('height',bottom-top);
  // Put the outline behind the PM portraits (some portraits span multiple governments).
+ r.dataset.gov=g.n;
  svg.insertBefore(r,svg.querySelector('.face'));
+ // Very short terms need a date pin; widening the date frame would include another cabinet.
+ if(sw<4){
+  r.classList.add('short-period');
+  const pin=document.createElementNS(svg.namespaceURI,'line');
+  pin.setAttribute('class','sel-date-marker');pin.setAttribute('aria-hidden','true');
+  pin.setAttribute('x1',sx);pin.setAttribute('x2',sx);pin.setAttribute('y1',top);pin.setAttribute('y2',bottom);
+  svg.append(pin);
+  const chip=svg.querySelector(`.bar[data-i="${i}"] rect`).getBBox();
+  const cable=document.createElementNS(svg.namespaceURI,'path');
+  cable.setAttribute('class','sel-date-marker');cable.setAttribute('aria-hidden','true');cable.setAttribute('fill','none');
+  cable.setAttribute('d',`M${sx} ${bottom} H${LM+WW+3} V${chip.y-3} H${chip.x+chip.width/2} V${chip.y}`);
+  svg.append(cable);
+
+ }
  const yr=s=>s.slice(0,4);
  const pmn=g.pm.map(id=>EN_NAMES[id]).join(' and ');
  const stats=D.headerStats[g.n], fmt=new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}), measure=(key,label)=>{const [val,cov]=stats[key];if(val===null)return '';const partial=cov<100,num=fmt.format(val)+'%';return `<span class="gov-header-stat gov-stat-${key}" data-gov-stat="${key}" data-coverage="${cov}"><bdi>${num}${partial?'*':''}</bdi> ${label}</span>`};
