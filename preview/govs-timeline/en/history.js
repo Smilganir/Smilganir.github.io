@@ -30,7 +30,7 @@ let bounds=null, openEvent=null;
 function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));}
 function syncPeriod(){
  if(!bounds)return;const g=D.g[selG];if(!g)return;const {x,top,bottom}=bounds, finish=g.e||utcDay.format(new Date()),lo=x(day(g.s)),hi=x(Math.max(day(g.s),Math.min(end,day(finish))));
- const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(0,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
+ const rect=host.querySelector('.hist-selected-period');rect.dataset.gov=g.n;rect.dataset.start=g.s;rect.dataset.end=finish;rect.setAttribute('x',lo);rect.setAttribute('width',Math.max(2,hi-lo));rect.setAttribute('y',top);rect.setAttribute('height',bottom-top);rect.style.strokeDasharray=g.e?'none':'2 1';
  period.textContent=`Government ${g.n} · ${date(g.s)} to ${g.e?date(g.e):'today'}`;
 }
 let headingOffset=0;
@@ -38,12 +38,9 @@ function placeSharedHeading(heading){heading?.setAttribute('transform',`translat
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
  sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
- const W=shared?LM+WW+6:Math.max(Math.floor(host.clientWidth),252),compact=shared||W<550,L=34,R=shared?6:12;
+ const W=LM+WW+6,compact=shared||W<550,L=34,R=6;
  // The stream gives every government one slot; put dates proportionally inside their government slot.
- const turns=shared?[start,...D.g.map(g=>day(g.s)),end]:null;
- const pos=shared?[1,...D.g.map((_,i)=>gx(i)),(LM+WW)]:null;
- const sharedX=t=>{let i=turns.findIndex(d=>d>t)-1;if(t>=end)i=turns.length-2;else if(i<0)i=0;return pos[i]+(t-turns[i])/(turns[i+1]-turns[i])*(pos[i+1]-pos[i]);};
- const x=t=>+(shared?sharedX(t):(L+(t-start)/(end-start)*(W-L-R))).toFixed(3), lanes=data.cats.map((_,i)=>i);
+ const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=data.cats.map((_,i)=>i);
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
  const divider=laneY[lanes.at(-1)]+12, top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
  const shownEvents=events.filter(e=>activeCats.has(e.c));
@@ -53,7 +50,7 @@ function draw(){
  const tickValues=compact?[0,1000,2000,3000]:[0,500,1000,1500,2000,2500,3000];
  const yTicks=tickValues.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${format.format(v)}</text>`).join('');
  const years=compact?[1950,1970,1990,2010,2023]:[1950,1960,1970,1980,1990,2000,2010,2020,2023];
- const xTicks=years.map(v=>`<text class="${v===2023?'hist-2023-tick':''}" x="${x(yr(v))}" y="${H-5}" text-anchor="${compact&&v===2023?'end':'middle'}">${v}</text>`).join('');
+ const xTicks=years.map(v=>`<text class="${v===2023?'hist-2023-tick':''}" x="${x(day(`${v}-01-01`))}" y="${H-5}" text-anchor="${compact&&v===2023?'end':'middle'}">${v}</text>`).join('');
  const memorial=new Map(data.memorial);
  const peaks=[1973,2023].map(a=>{const c=data.civilian.find(([y])=>y===a)?.[1]??0,m=memorial.get(a)??0;return `<text class="hist-peak-label" x="${x(yr(a))}" y="${y(c+m)-4}" text-anchor="middle">${format.format(c+m)} · ${a}</text>`;}).join('');
  const display=data.civilian.map(([a,c],i)=>{
