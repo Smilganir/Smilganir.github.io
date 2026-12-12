@@ -21,7 +21,7 @@ h1{font-size:22px;margin:4px 0}.page-subtitle{font-size:13px;line-height:1.4;col
 .tl{direction:ltr;overflow-x:auto}
 #tl{display:block;width:100%;min-width:1230px;height:auto;margin-inline:auto}
 svg text{fill:var(--mut);font-size:10px}
-.bar{cursor:pointer}.bar:hover rect,.bar[aria-current="true"] rect{stroke:var(--active-outline);stroke-width:1.4}.bar[aria-current="true"] text{font-weight:750}.bar text{pointer-events:none}
+.bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar:hover rect,.bar[aria-current="true"] rect{stroke:var(--active-outline);stroke-width:1.4}.bar[aria-current="true"] text{font-weight:750}.bar text{pointer-events:none}
 .sel{stroke:var(--selection);stroke-width:1.5;fill:none;pointer-events:none}
 #info{min-height:44px}
 #info b{font-size:18px}
@@ -516,11 +516,31 @@ const govPhotoSource=document.getElementById('gov-tip-photo-source');
 const cabinetArchive='https://smilganir.github.io/viz/israel-governments/';
 const govPhotoSources={38:{url:'https://passportnews.co.il/article/213399',credit:'Avi Ohayon / Government Press Office'}};
 let govTipFrom=null;
+const cabinetSeenKey='govs-timeline-seen-cabinet-photos.v1';
+const seenCabinetPhotos=new Set();
+try{for(const n of JSON.parse(sessionStorage.getItem(cabinetSeenKey)||'[]')){if(Number.isInteger(n))seenCabinetPhotos.add(n);}}catch{}
+function markCabinetPhotoSeen(g,bar){
+ seenCabinetPhotos.add(g.n);
+ try{sessionStorage.setItem(cabinetSeenKey,JSON.stringify([...seenCabinetPhotos]));}catch{}
+ markCabinetSelectionOnly(g,bar);
+}
+function markCabinetSelectionOnly(g,bar){
+ bar.removeAttribute('aria-haspopup');
+ bar.setAttribute('aria-label',cabinetSelectLabel(g.n));
+}
+const cabinetSelectLabel=n=>`Select government ${n}`;
+for(const [i,g] of D.g.entries())if(cabinetPhotos[g.n]&&seenCabinetPhotos.has(g.n))markCabinetSelectionOnly(g,svg.querySelector(`.bar[data-i="${i}"]`));
+function flashBar(bar){
+ bar.classList.remove('tap-flash');void bar.getBBox();bar.classList.add('tap-flash');
+ setTimeout(()=>bar.classList.remove('tap-flash'),520);
+}
 function revealGovernment(bar){
  clearStackTip();statSelection=null;chooseGov(+bar.dataset.i);
  const g=D.g[selG];
- if(g.prov)return;
- const p=cabinetPhotos[g.n];govTipFrom=bar;
+ const p=cabinetPhotos[g.n];
+ if(g.prov||p&&seenCabinetPhotos.has(g.n)){flashBar(bar);return;}
+ if(p)markCabinetPhotoSeen(g,bar);
+ govTipFrom=bar;
  document.getElementById('gov-tip-name').textContent=`Government ${g.n} | ${g.pm.map(id=>EN_NAMES[id]).join(' and ')}`;
  const source=govPhotoSources[g.n];
  govStatus.hidden=!!p;govFigure.hidden=!p;govCredits.hidden=!p&&!source;
