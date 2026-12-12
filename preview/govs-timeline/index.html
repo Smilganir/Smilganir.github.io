@@ -510,28 +510,11 @@ const govPhotoSource=document.getElementById('gov-tip-photo-source');
 const cabinetArchive='https://smilganir.github.io/viz/israel-governments/';
 const govPhotoSources={38:{url:'https://passportnews.co.il/article/213399',credit:'אבי אוחיון / לע״מ'}};
 let govTipFrom=null;
-const cabinetSeenKey='govs-timeline-seen-cabinet-photos.v1';
-const seenCabinetPhotos=new Set();
-try{for(const n of JSON.parse(sessionStorage.getItem(cabinetSeenKey)||'[]')){if(Number.isInteger(n))seenCabinetPhotos.add(n);}}catch{}
-function markCabinetPhotoSeen(g,bar){
- seenCabinetPhotos.add(g.n);
- try{sessionStorage.setItem(cabinetSeenKey,JSON.stringify([...seenCabinetPhotos]));}catch{}
- markCabinetSelectionOnly(g,bar);
-}
-function markCabinetSelectionOnly(g,bar){
- bar.removeAttribute('aria-haspopup');
- bar.setAttribute('aria-label',cabinetSelectLabel(g.n));
-}
-const cabinetSelectLabel=n=>`בחירת ממשלה ${n}`;
-for(const [i,g] of D.g.entries())if(cabinetPhotos[g.n]&&seenCabinetPhotos.has(g.n))markCabinetSelectionOnly(g,svg.querySelector(`.bar[data-i="${i}"]`));
 function revealGovernment(bar){
  clearStackTip();statSelection=null;chooseGov(+bar.dataset.i);
  const g=D.g[selG];
  if(g.prov)return;
- const p=cabinetPhotos[g.n];
- if(p&&seenCabinetPhotos.has(g.n))return;
- if(p)markCabinetPhotoSeen(g,bar);
- govTipFrom=bar;
+ const p=cabinetPhotos[g.n];govTipFrom=bar;
  document.getElementById('gov-tip-name').textContent=`ממשלה ${g.n} | ${g.pm.map(id=>D.p[id][0]).join(' ו')}`;
  const source=govPhotoSources[g.n];
  govStatus.hidden=!!p;govFigure.hidden=!p;govCredits.hidden=!p&&!source;
