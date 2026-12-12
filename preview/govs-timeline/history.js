@@ -40,7 +40,7 @@ function syncPeriod(){
  if(termCivilian.firstElementChild.textContent!==termText)termCivilian.firstElementChild.textContent=termText;
 }
 let headingOffset=0;
-function placeSharedHeading(heading){heading?.setAttribute('transform',`translate(${sharedTimeline.scrollLeft+headingOffset},0)`);}
+function placeSharedHeading(heading){const scroll=usesSharedScroll()?sharedTimeline:host;const units=(LM+WW+6)/(host.querySelector('.hist-svg')?.getBoundingClientRect().width||LM+WW+6);heading?.setAttribute('transform',`translate(${scroll.scrollLeft*units+headingOffset},0)`);}
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
  sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
@@ -66,7 +66,7 @@ function draw(){
  }).join('');
  const headingY=divider+16, legend=[['חללי מערכות ישראל','--hist-memorial',152],['אזרחים','--hist-burgundy',53]].map(([label,color,right])=>`<rect class="${color==='--hist-memorial'?'hist-memorial-swatch':''}" x="${right-9}" y="${headingY-7}" width="9" height="8" fill="var(${color})"/><text class="hist-swatch-text" direction="rtl" x="${right-13}" y="${headingY}" text-anchor="start">${label}</text>`).join('');
  host.innerHTML=`<svg class="hist-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="אירועים מרכזיים והרוגים לפי שנה"><rect class="hist-selected-period" aria-hidden="true"/>${rules}${yTicks}${marks}<g id="hist-casualty" aria-label="הרוגים לפי שנה"><g class="hist-casualty-heading"><text class="hist-casualty-title" x="168" y="${headingY}" direction="rtl" text-anchor="end">הרוגים</text>${legend}<text class="hist-omission-note" direction="rtl" x="0" y="${headingY}" text-anchor="end">* <tspan direction="ltr" unicode-bidi="embed">1948–1949</tspan> לא מוצגות</text></g>${display}${peaks}</g>${xTicks}</svg>`;
- const heading=host.querySelector('.hist-casualty-heading'),legendLeft=Math.min(...[...heading.querySelectorAll('.hist-swatch-text')].map(el=>el.getBBox().x));const note=heading.querySelector('.hist-omission-note');note.setAttribute('text-anchor','start');note.setAttribute('x',legendLeft-10);const headingWidth=shared?visibleWidth:W;if(heading.getBBox().width>headingWidth-10){heading.classList.add('hist-heading-compact');let cursor=0;for(const el of [...heading.children].sort((a,b)=>a.getBBox().x-b.getBBox().x)){const r=el.getBBox();el.setAttribute('x',+el.getAttribute('x')+cursor-r.x);cursor+=r.width+(el.tagName==='rect'?7:3);}}const box=heading.getBBox(); headingOffset=(headingWidth-box.width)/2-box.x;
+ const heading=host.querySelector('.hist-casualty-heading'),legendLeft=Math.min(...[...heading.querySelectorAll('.hist-swatch-text')].map(el=>el.getBBox().x));const note=heading.querySelector('.hist-omission-note');note.setAttribute('text-anchor','start');note.setAttribute('x',legendLeft-10);const headingWidth=shared?visibleWidth*W/host.querySelector('.hist-svg').getBoundingClientRect().width:W;if(heading.getBBox().width>headingWidth-10){heading.classList.add('hist-heading-compact');let cursor=0;for(const el of [...heading.children].sort((a,b)=>a.getBBox().x-b.getBBox().x)){const r=el.getBBox();el.setAttribute('x',+el.getAttribute('x')+cursor-r.x);cursor+=r.width+(el.tagName==='rect'?7:3);}}const box=heading.getBBox(); headingOffset=(headingWidth-box.width)/2-box.x;
  if(shared)placeSharedHeading(heading);else heading.setAttribute('transform',`translate(${headingOffset},0)`);
  bounds={x,top:3,bottom};syncPeriod();
 }
@@ -77,8 +77,8 @@ function selectPoint(e){
 
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
-document.addEventListener('gov-period-change',syncPeriod);renderList();draw();let lastWidth=sharedTimeline.clientWidth;
+document.addEventListener('gov-period-change',syncPeriod);renderList();draw();panTimeline(selG);let lastWidth=sharedTimeline.clientWidth;
 new ResizeObserver(()=>{if(sharedTimeline.clientWidth===lastWidth)return;lastWidth=sharedTimeline.clientWidth;draw()}).observe(sharedTimeline);
 sharedPortrait.addEventListener('change',()=>{draw();panTimeline(selG)});
-sharedTimeline.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
+for(const scroller of [sharedTimeline,host])scroller.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
 })();
