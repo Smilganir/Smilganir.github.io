@@ -6,7 +6,34 @@ const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-det
 const catColors=['var(--hist-state)','var(--hist-agreement)','var(--hist-soc)','var(--hist-pol)','var(--hist-disaster)','var(--hist-war)'];
 const setTip=(title,meta,body,url,extra)=>{tip.replaceChildren();tip.hidden=!title;for(const [tag,text] of [['b',title],['small',meta],['p',body]]){if(text){const n=document.createElement(tag);n.textContent=text;tip.append(n)}}for(const [link,label] of [[url,'למקור'],[extra,'למקור משלים']]){if(!link)continue;const a=document.createElement('a');a.href=link;a.textContent=label;a.target='_blank';a.rel='noopener';tip.append(a)}};
 const events=data.events.map((e,i)=>({...e,i}));
-function renderList(){eventList.replaceChildren();[...events].reverse().forEach(e=>{const li=document.createElement('li'),b=document.createElement('button'),time=document.createElement('time');b.type='button';b.dataset.event=e.i;b.setAttribute('aria-expanded',String(e.i===openEvent));b.textContent=e.t;time.dateTime=e.d;time.textContent=date(e.d);li.append(time,b);eventList.append(li)})}
+// Use dates in office, not the Knesset at the formation of the cabinet.
+function eventOffice(date){
+ const chamber=D.k.findLastIndex(start=>start<=date)+1;
+ const gov=D.g.find(g=>g.s<=date&&(!g.e||date<g.e));
+ if(!gov)return {chamber,number:null,pm:2198}; // Provisional cabinet, before Government 1.
+ const transitions={
+  13:[['1969-02-26',2142,true]],
+  25:[['1995-11-05',456,false]],
+  30:[['2006-01-04',1064,true],['2006-04-14',1064,false]],
+  36:[['2022-07-01',23594,false]],
+ };
+ const next=transitions[gov.n]?.findLast(([start])=>start<=date);
+ return {chamber,number:gov.n,pm:next?.[1]??gov.pm[0],acting:next?.[2]??false};
+}
+function renderList(){
+ eventList.replaceChildren();
+ for(const e of [...events].reverse()){
+  const office=eventOffice(e.d), row=document.createElement('tr'), b=document.createElement('button'), time=document.createElement('time');
+  row.dataset.eventCategory=e.c; row.style.setProperty('--event-color',catColors[e.c]);
+  b.type='button';b.dataset.event=e.i;b.setAttribute('aria-expanded',String(e.i===openEvent));
+  const dot=document.createElement('i'),label=document.createElement('span');dot.className='hist-dot';dot.setAttribute('aria-hidden','true');label.textContent=e.t;b.append(dot,label);b.setAttribute('aria-label',`${e.t} · ${data.cats[e.c]}`);b.title=data.cats[e.c];
+  time.dateTime=e.d;time.textContent=date(e.d);
+  const officeName=D.p[office.pm][0];
+  const vals=[time,b,office.chamber||'טרם התכנסה',office.number??'זמנית',officeName+(office.acting?' (בפועל)':'')];
+  for(const [i,v] of vals.entries()){const cell=row.insertCell();cell.append(v);if(i===2&&!office.chamber)cell.className='hist-no-office';}
+  eventList.append(row);
+ }
+}
 const marker=(i)=>`<span class="hist-dot" style="--dot:${catColors[i]}"></span>`;
 let activeCats=new Set(data.cats.keys());
 root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<button type="button" class="hist-cat-toggle on" data-cat="${i}" aria-pressed="true">${marker(i)}${safe(c)}</button>`).join('');
