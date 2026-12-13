@@ -432,7 +432,7 @@ const surnames={2198:'בן-גוריון',2114:'שרת',2173:'אשכול',2448:'�
 D.g.forEach((g,i)=>{h+=`<rect class="pm-bloc-strip" data-gov="${g.n}" data-bloc="${g.b}" aria-hidden="true" x="${upperX(i)}" y="${LY-1.5}" width="${Math.min(upperWidth(i)+0.5,LM+WW-upperX(i))}" height="3" fill="${B2[g.b]||B2.none}"/>`});
 {let a=0;for(let i=1;i<=NG;i++){if(i==NG||D.g[i].pm[0]!==D.g[a].pm[0]){const g=D.g[a],ph=D.p[g.pm[0]],n=i-a;const spanW=(i==NG?LM+WW:upperX(i))-upperX(a),cx=hasOpeningInset(a)?insetCenter:Math.min(upperX(a)+spanW/2,LM+WW-13),r=11;
  const k=a;h+=`<g class="face" tabindex="0" data-chart-tip="${safe(`${ph?.[0]||'ראש הממשלה'} · ממשלות ${D.g[a].n}${n>1?'–'+D.g[i-1].n:''}`)}"><clipPath id="cp${k}"><circle cx="${cx}" cy="${LY}" r="${r}"/></clipPath><circle cx="${cx}" cy="${LY}" r="${r}" fill="var(--chart-face)"/>`;
- if(ph&&ph[2]){const off=({2198:[0,0],2114:[0,0],2173:[1,0],2448:[1,0],2595:[0,2],2179:[0,0],2652:[0,0],456:[0,2],965:[0,1],2226:[0,-2],482:[0,1],1064:[0,1],23511:[0,0],30836:[0,1]})[g.pm[0]]||[0,0];h+=`<image href="pm-grid/${ph[2]}${g.pm[0]===2198?'-photo':''}.webp" x="${cx-r+off[0]}" y="${LY-r+off[1]}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cp${k})"/>`;}
+ if(ph&&ph[2]){const off=({2198:[0,0],2114:[0,0],2173:[1,0],2448:[1,0],2595:[0,2],2179:[0,0],2652:[0,0],456:[0,2],965:[0,1],2226:[0,-2],482:[0,1],1064:[0,1],23511:[0,0],30836:[0,1]})[g.pm[0]]||[0,0];h+=`<image href="pm-grid/${ph[2]}${g.pm[0]===2198?'-photo':''}.webp${[2179,2652].includes(g.pm[0])?'?v=20261213-cutout':''}" x="${cx-r+off[0]}" y="${LY-r+off[1]}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cp${k})"/>`;}
  h+=`<circle cx="${cx}" cy="${LY}" r="${r}" fill="none" stroke="${B2[D.g[a+Math.floor(n/2)].b]||B2.none}" stroke-width="1.6"/><text class="pm-name" x="${cx}" y="${LY+r+10}" text-anchor="middle">${surnames[g.pm[0]]||''}</text><title>${ph?ph[0]:''}: ממשלות ${D.g[a].n}${n>1?'-'+D.g[i-1].n:''}</title></g>`;a=i}}}
 
 // year ticks (start year every ~6 governments) and Knesset ribbon
@@ -502,7 +502,7 @@ function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function roleText(m,pm){const du=m[1]||'';return pm?(du&&du.startsWith('ראש הממשלה')?du:'ראש הממשלה'+(du?' · '+du:'')):du}
 function card(m,g,pm,kind,label,gridPortrait=false){const p=D.p[m[0]],blocKey=blocOf(g,m),bloc=pm&&blocKey==='right'?C.r:(B2[blocKey]||B2.none),key=`${g.n}|${m[0]}|${kind}`;
  const imgId=pm?p[2]:p[5];
- const picture=imgId?`<img alt="" width="144" height="144" ${pm?'fetchpriority="high"':'decoding="async"'} src="${gridPortrait?'pm-grid':pm?'img':'heads'}/${safe(imgId)}${gridPortrait&&m[0]===2198?'-photo':''}.webp${m[0]===30677?'?v=20261212-crop':''}">`:`<span class="ini" aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
+ const picture=imgId?`<img alt="" width="144" height="144" ${pm?'fetchpriority="high"':'decoding="async"'} src="${gridPortrait?'pm-grid':pm?'img':'heads'}/${safe(imgId)}${gridPortrait&&m[0]===2198?'-photo':''}.webp${[2179,2652].includes(m[0])?'?v=20261213-cutout':m[0]===30677?'?v=20261212-crop':''}">`:`<span class="ini" aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
  const du=label??roleText(m,pm), est=!!m[8]||Boolean(partyMoved(g,m)), late=kind==='d'&&!m[5];
  const d=kind==='m'?fieldData(g,m[0]):Object.fromEntries(D.detail[key]?.fields||[]);
  const served=militaryKey(d['שירות צבאי/לאומי'])==='army', newMk=newMkKey(d['חדש בכנסת'])==='new';
@@ -556,7 +556,7 @@ function openTip(btn,pin=false){
  const more=normal.length||ageDisplay?`<dl>${ageDisplay}${normal.map(([k,v])=>`<dt>${safe(k)}</dt><dd>${safe(v)}${linksFor(k)}</dd>`).join('')}</dl>`:'';
  const b=kind==='m'?MINISTER_BIO[id]:null,bio=Array.isArray(b)?`<p class="tip-bio">${safe(b[0])} <a href="${safe(b[1])}" rel="noopener noreferrer" target="_blank">מקור</a></p>`:'';
  const imgId=m[2]?p[2]:p[5];
- const photo=imgId?`<img src="${m[2]?'pm-grid':'heads'}/${safe(imgId)}${m[2]&&m[0]===2198?'-photo':''}.webp${m[0]===30677?'?v=20261212-crop':''}" alt="">`:`<span aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
+ const photo=imgId?`<img src="${m[2]?'pm-grid':'heads'}/${safe(imgId)}${m[2]&&m[0]===2198?'-photo':''}.webp${[2179,2652].includes(m[0])?'?v=20261213-cutout':m[0]===30677?'?v=20261212-crop':''}" alt="">`:`<span aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
  const caption=`ממשלה ${g.n} · ${p[1]==='F'?'אישה':p[1]==='M'?'גבר':'מגדר לא מתועד'}`;
  const roleDates=data.roles?.length||dRoles.length?`<div class="tip-work"><p class="tip-work-title">תפקידים ותאריכים לאורך כל הכהונה</p>${data.roles?.length?all:''}${dRoles.length?`<p><b>כהונה גם כסגן/ית שר</b></p><ul>${rows(dRoles)}</ul>`:''}</div>`:'';
  tipBody.innerHTML=`<header class="tip-hero"><div class="tip-primary"><h3 id="tip-name">${safe(p[0])}</h3><p class="tip-kicker">${caption}</p><p class="tip-party">${party}${partyEvidence}</p><p class="tip-role">${m[5]?'<b>תפקיד בהרכב הפתיחה:</b> ':''}${safe(g.n===13&&+id===2142?m[1]:roleText(m,m[2]))}</p></div><div class="tip-portrait">${photo}</div></header>${bio}${sourceNote}${!m[5]?'<p class="note">מינוי כסגן/ית שר לאחר ההרכב הראשון</p>':''}${roleDates}${more}${facts}${imgId?'<p class="tip-kicker"><a href="credits.html" target="_blank" rel="noopener noreferrer">קרדיטים לתמונות</a></p>':''}`;
