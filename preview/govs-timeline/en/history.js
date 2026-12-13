@@ -3,6 +3,7 @@ const root=document.querySelector('#historical-context'),data=JSON.parse(documen
 const day=s=>Date.parse(s+'T00:00:00Z'), yr=y=>day(`${y}-07-01`), date=s=>dateFmt.format(day(s)), start=day('1948-01-01'),end=day('2027-01-01');
 const firstDeathsYear=1950;for(const key of ['civilian','memorial'])data[key]=data[key].filter(([y])=>y>=firstDeathsYear);
 const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-detail'), eventList=root.querySelector('.hist-event-list');
+const listWrap=eventList.closest('details'),listScroll=eventList.closest('.hist-list-scroll'),listEmpty=root.querySelector('.hist-list-empty');
 const catColors=['var(--hist-state)','var(--hist-agreement)','var(--hist-soc)','var(--hist-pol)','var(--hist-disaster)','var(--hist-war)'];
 const setTip=(title,meta,body,url,extra)=>{tip.replaceChildren();tip.hidden=!title;for(const [tag,text] of [['b',title],['small',meta],['p',body]]){if(text){const n=document.createElement(tag);n.textContent=text;tip.append(n)}}for(const [link,label] of [[url,'Source'],[extra,'Additional source']]){if(!link)continue;const a=document.createElement('a');a.href=link;a.textContent=label;a.target='_blank';a.rel='noopener';tip.append(a)}};
 const events=data.events.map((e,i)=>({...e,i}));
@@ -24,7 +25,7 @@ function renderList(){
  eventList.replaceChildren();
  for(const e of [...events].reverse()){
   const office=eventOffice(e.d), row=document.createElement('tr'), b=document.createElement('button'), time=document.createElement('time');
-  row.dataset.eventCategory=e.c; row.style.setProperty('--event-color',catColors[e.c]);
+  row.dataset.eventDate=e.d;row.dataset.eventCategory=e.c; row.style.setProperty('--event-color',catColors[e.c]);
   b.type='button';b.dataset.event=e.i;b.setAttribute('aria-expanded',String(e.i===openEvent));
   const dot=document.createElement('i'),label=document.createElement('span');dot.className='hist-dot';dot.setAttribute('aria-hidden','true');label.textContent=e.t;b.append(dot,label);b.setAttribute('aria-label',`${e.t} · ${data.cats[e.c]}`);b.title=data.cats[e.c];
   time.dateTime=e.d;time.textContent=date(e.d);
@@ -34,6 +35,25 @@ function renderList(){
   eventList.append(row);
  }
 }
+let shownListTerm;
+function syncListTerm(scroll=false){
+ const g=D.g[selG],finish=g.e||utcDay.format(new Date());
+ const key=`${g.n}|${g.s}|${finish}`, changed=shownListTerm!==key;
+ if(!changed&&!scroll)return;
+ shownListTerm=key;
+ const rows=[...eventList.rows],matches=rows.filter(row=>row.dataset.eventDate>=g.s&&row.dataset.eventDate<(g.e||'9999-12-31')&&row.dataset.eventDate<=finish);
+ if(changed){
+  for(const row of rows)delete row.dataset.term;
+  matches.forEach((row,i)=>{row.dataset.term=matches.length===1?'only':i===0?'first':i===matches.length-1?'last':'middle';});
+  listEmpty.hidden=!!matches.length;
+  listEmpty.textContent=matches.length?'':`No events are listed for Government ${g.n}.`;
+ }
+ if(!listWrap.open||histContent.hidden)return;
+ const target=matches[0]||rows.find(row=>row.dataset.eventDate<g.s);
+ const heading=eventList.previousElementSibling;
+ listScroll.scrollTop=target?listScroll.scrollTop+target.getBoundingClientRect().top-listScroll.getBoundingClientRect().top-heading.getBoundingClientRect().height-listScroll.clientTop-2:0;
+}
+listWrap.addEventListener('toggle',()=>{if(listWrap.open)syncListTerm(true);});
 const marker=(i)=>`<span class="hist-dot" style="--dot:${catColors[i]}"></span>`;
 let activeCats=new Set(data.cats.keys());
 root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<button type="button" class="hist-cat-toggle on" data-cat="${i}" aria-pressed="true">${marker(i)}${safe(c)}</button>`).join('');
@@ -145,8 +165,8 @@ function selectPoint(e){
 
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
-root.addEventListener('history-reopen',draw);
-document.addEventListener('gov-period-change',()=>{if(+host.querySelector('.hist-svg')?.getAttribute('width')!==historyChartUnits())draw();else syncPeriod();});renderList();draw();panTimeline(selG);let lastWidth=sharedTimeline.clientWidth;
+root.addEventListener('history-reopen',()=>{draw();syncListTerm(true);});
+document.addEventListener('gov-period-change',()=>{if(+host.querySelector('.hist-svg')?.getAttribute('width')!==historyChartUnits())draw();else syncPeriod();syncListTerm();});renderList();syncListTerm();draw();panTimeline(selG);let lastWidth=sharedTimeline.clientWidth;
 new ResizeObserver(()=>{if(sharedTimeline.clientWidth===lastWidth)return;lastWidth=sharedTimeline.clientWidth;draw()}).observe(sharedTimeline);
 sharedPortrait.addEventListener('change',()=>{draw();panTimeline(selG)});
 for(const scroller of [sharedTimeline,host])scroller.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
