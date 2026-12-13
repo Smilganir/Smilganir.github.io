@@ -296,8 +296,8 @@ const gx=i=>yearX(D.g[i].s);
 const periodToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).format(new Date());
 function periodSpan(g){const lo=yearX(g.s),hi=Math.min(LM+WW,yearX(g.e||periodToday));return [lo,Math.max(0.75,hi-lo)];}
 const cwi=i=>(i+1<NG?gx(i+1):LM+WW)-gx(i);
-const insetLeft=LM+WW+9,insetWidth=99,insetCenter=insetLeft+insetWidth/2;
-const topChartUnits=()=>LM+WW+6+(percentageMode()?0:108);
+const insetGap=6,insetWidth=74,insetLeft=LM+WW+insetGap,insetCenter=insetLeft+insetWidth/2;
+const topChartUnits=()=>LM+WW+6+(percentageMode()?0:insetGap+insetWidth);
 const historyChartUnits=()=>topChartUnits();
 const hasOpeningInset=i=>!percentageMode()&&i===NG-1&&!D.g[i].e;
 [0,50,100].forEach(v=>0);
@@ -373,9 +373,9 @@ function drawCountStream(){
  const actual=categories.map((k,j)=>`<path class="stream-fill" aria-hidden="true" pointer-events="none" fill="${catCol(k)}" d="${pastPath(past,j)}${flat(boundary,now,j,last.edges)}"/>`).join('');
  return actual+points.map(({x,edges,st,den},i)=>{const g=D.g[i],inset=hasOpeningInset(i),cx=inset?insetCenter:x,r=[gx(i),x,i+1<NG?gx(i+1):LM+WW];
   const layers=categories.map((k,j)=>{const c=st[k],label=`${stackLabel(MODE,k)}: ${c} of ${den}, Government ${g.n}`;
-   return `<path d="${inset?flat(insetCenter-18,insetCenter+18,j,edges):pastPath(r,j)}" fill="${catCol(k)}" ${c?`class="${inset?'opening-inset-segment':'stream-layer'} stack-segment stream-segment" data-i="${i}" data-cat="${k}" data-n="${c}" data-den="${den}" role="button" tabindex="-1" aria-expanded="false" aria-controls="stack-tip" aria-pressed="false" aria-label="${safe(label)}"`:`class="${inset?'opening-inset-segment':'stream-layer'}" aria-hidden="true" pointer-events="none"`}/>`;
+   return `<path d="${inset?flat(insetCenter-15,insetCenter+15,j,edges):pastPath(r,j)}" fill="${catCol(k)}" ${c?`class="${inset?'opening-inset-segment':'stream-layer'} stack-segment stream-segment" data-i="${i}" data-cat="${k}" data-n="${c}" data-den="${den}" role="button" tabindex="-1" aria-expanded="false" aria-controls="stack-tip" aria-pressed="false" aria-label="${safe(label)}"`:`class="${inset?'opening-inset-segment':'stream-layer'}" aria-hidden="true" pointer-events="none"`}/>`;
   }).join('');
-  if(inset)return `<g class="stack-group opening-inset" data-i="${i}">${layers}<text class="opening-inset-label" x="${cx}" y="${edges[0]-6}" text-anchor="middle">${den} ministers</text><text class="opening-inset-note" x="${cx}" y="${BASE-8}" text-anchor="middle">${g.prov?'Proposed cabinet':'Opening cabinet'}</text><text class="opening-inset-note" x="${cx}" y="${BASE+2}" text-anchor="middle">Not on date scale</text></g>`;
+  if(inset)return `<g class="stack-group opening-inset" data-i="${i}">${layers}<text class="opening-inset-label" x="${cx}" y="${edges[0]-6}" text-anchor="middle">${den} ministers</text><text class="opening-inset-note" x="${cx}" y="${BASE-8}" text-anchor="middle">${g.prov?'Proposed cabinet':'Opening cabinet'}</text><text class="opening-inset-note" x="${cx}" y="${BASE+2}" text-anchor="middle">Not to scale</text></g>`;
   return `<g class="stack-group" data-i="${i}">${layers}<line class="stream-guide" x1="${x}" x2="${x}" y1="${BASE+1}" y2="${BASE+5}"/><text class="stream-label${i%4===0||i===NG-1?' stream-tick':''}" x="${x}" y="${edges[0]-4}" text-anchor="middle" aria-hidden="true">${den}</text></g>`;
  }).join('')+`<g aria-hidden="true">${dividers}</g>`;
 }
