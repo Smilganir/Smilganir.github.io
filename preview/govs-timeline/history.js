@@ -54,7 +54,27 @@ function eventLabels(events,x,left,right){
 }
 const period=document.querySelector('.hist-selected'), utcDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'});
 const termCivilian=root.querySelector('.hist-term-civilian');
-termCivilian.querySelector('a').addEventListener('click',event=>{event.preventDefault();const method=document.getElementById('gov-header-method');method.open=true;method.scrollIntoView({block:'start'});method.querySelector('summary').focus({preventScroll:true});});
+const countToggle=termCivilian.querySelector('.hist-count-toggle');
+const method=document.getElementById('gov-header-method'), methodSummary=method.querySelector('summary');
+let openedFromCount=false;
+function syncCountExpanded(){countToggle.setAttribute('aria-expanded',String(method.open));}
+function returnToCount(){
+ openedFromCount=false;
+ countToggle.scrollIntoView({block:'start',inline:'nearest'});
+ countToggle.focus({preventScroll:true});
+}
+countToggle.addEventListener('click',()=>{
+ if(method.open){method.open=false;syncCountExpanded();returnToCount();return;}
+ openedFromCount=true;
+ method.open=true;
+ syncCountExpanded();
+ method.scrollIntoView({block:'start',inline:'nearest'});
+ methodSummary.focus({preventScroll:true});
+});
+method.addEventListener('toggle',()=>{
+ syncCountExpanded();
+ if(!method.open&&openedFromCount)returnToCount();
+});
 let bounds=null, openEvent=null;
 function setEventExpanded(id){openEvent=id;for(const el of root.querySelectorAll('[data-event]'))el.setAttribute('aria-expanded',String(+el.dataset.event===id));updateEventHighlight();}
 function updateEventHighlight(){
