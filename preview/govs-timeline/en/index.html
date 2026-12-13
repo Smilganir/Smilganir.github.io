@@ -296,6 +296,8 @@ const periodToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).f
 function periodSpan(g){const lo=yearX(g.s),hi=Math.min(LM+WW,yearX(g.e||periodToday));return [lo,Math.max(0.75,hi-lo)];}
 const cwi=i=>(i+1<NG?gx(i+1):LM+WW)-gx(i);
 [0,50,100].forEach(v=>0);
+// Keep the column, its label, and its selection frame on the same geometry.
+const pctGap=3;
 const upperX=i=>percentageMode()?LM+i*cw:gx(i);
 const upperWidth=i=>percentageMode()?cw:cwi(i);
 const kn=D.g.map(g=>{const t=g.prov?'2026-12-10':g.s;let k=0;D.k.forEach((s,j)=>{if(s<=t)k=j+1});return k});
@@ -378,9 +380,9 @@ function drawStacks(){
  document.getElementById('timeline-click-note').textContent=stream?'Select a band to highlight ministers, a government number to see its photo if available, or a Knesset number to filter.':'Select a segment to highlight ministers, a government number to see its photo if available, or a Knesset number to filter.';
  if(stream){document.getElementById('stk').innerHTML=drawCountStream();return;}
  let s='';
- const pctHeight=95, gap=1;
+ const pctHeight=95;
  s=`<g class="gov-pct-axis" aria-hidden="true"><text x="3" y="${BASE-pctHeight+2}">100%</text><text x="3" y="${BASE-pctHeight/2+3}">50%</text><text x="3" y="${BASE}">0%</text></g>`;
- D.g.forEach((g,i)=>{const bx=upperX(i)+gap/2,bw=cw-gap;let y=BASE;
+ D.g.forEach((g,i)=>{const bx=upperX(i)+pctGap/2,bw=cw-pctGap;let y=BASE;
   const st=catStacks(g),tot=st.reduce((a,[,c])=>a+c,0)||1;
   s+=`<g class="stack-group" data-i="${i}">`;
   st.forEach(([k,c])=>{if(!c)return;const hh=c/tot*pctHeight;y-=hh;const label=`${stackLabel(MODE,k)}: ${c} of ${tot}, Government ${g.n}${MODE==='a'&&k==='unconfirmed'?serviceBreakdown(g):''}`;s+=`<rect class="stack-segment" data-i="${i}" data-cat="${k}" data-n="${c}" data-den="${tot}" x="${bx}" y="${y}" width="${bw}" height="${hh}" fill="${catCol(k)}" ${g.prov?'opacity=".75"':''} role="button" tabindex="-1" aria-expanded="false" aria-controls="stack-tip" aria-pressed="false" aria-label="${safe(label)}"/>`});
@@ -436,7 +438,7 @@ function show(i){
  const g=D.g[i];svg.querySelectorAll('.sel,.sel-date-marker').forEach(e=>e.remove());
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
  const compare=percentageMode(),top=compare?BASE-110:2,bottom=compare?BASE+3:KY-2;
- r.setAttribute('class','sel');const [sx,sw]=compare?[upperX(i)+.5,cw-1]:periodSpan(g);r.setAttribute('x',sx);r.setAttribute('y',top);r.setAttribute('width',sw);r.setAttribute('height',bottom-top);
+ r.setAttribute('class','sel');const [sx,sw]=compare?[upperX(i)+pctGap/2,cw-pctGap]:periodSpan(g);r.setAttribute('x',sx);r.setAttribute('y',top);r.setAttribute('width',sw);r.setAttribute('height',bottom-top);
  // Put the outline behind the PM portraits (some portraits span multiple governments).
  r.dataset.gov=g.n;
  svg.insertBefore(r,svg.querySelector('.face'));
