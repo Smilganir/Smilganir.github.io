@@ -282,6 +282,28 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 :is(#seg,.hist-chart-controls) button[aria-pressed="true"]{background:var(--button-on);border-color:var(--button-on);color:#fff}
 :is(#seg,.hist-chart-controls) button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media(max-width:700px){:is(#seg,.hist-chart-controls) button{min-block-size:32px;padding-inline:8px;font-size:11px}}
+/* Executive summaries sit in the roster panel, separate from the timeline controls. */
+#roster-panel{position:relative}
+#roster-panel:has(.gov-summary-open:not([hidden])) .roster-intro{padding-inline:132px}
+.gov-summary-open,.gov-summary-close{border:1px solid var(--button-border);border-radius:6px;background:var(--form);color:var(--tx);font:inherit;font-size:12px;font-weight:650;line-height:1.2;cursor:pointer;min-height:32px;padding:6px 10px;white-space:nowrap;box-shadow:0 1px 2px #0001}
+.gov-summary-open{position:absolute;top:12px;right:clamp(12px,3vw,42px);z-index:1}
+.gov-summary-open:hover,.gov-summary-close:hover{border-color:var(--focus);background:var(--hover)}
+.gov-summary-open[aria-expanded=true]{background:var(--button-on);border-color:var(--button-on);color:#fff}
+.gov-summary-open:focus-visible,.gov-summary-close:focus-visible,.gov-summary a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gov-summary{width:min(690px,calc(100% - 24px));max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--pop-border);border-radius:12px;background:var(--card);color:var(--tx);box-shadow:0 10px 40px #0003;text-align:start}
+.gov-summary::backdrop{background:#17212db0}
+html:has(.gov-summary[open]){overflow:hidden}
+.gov-summary-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,24px);border-block-end:1px solid var(--desc-edge);background:var(--card)}
+.gov-summary-bar h2{font-size:clamp(16px,3vw,21px);margin:0}
+.gov-summary-close{min-height:40px}
+.gov-summary-body{padding:16px clamp(14px,3vw,24px) 20px;font-size:14px;line-height:1.65}
+.gov-summary-body p{margin:0 0 11px}.gov-summary-body h3{font-size:15px;line-height:1.35;margin:16px 0 5px}
+.gov-summary-meta{color:var(--mut);font-size:12px}
+.gov-summary-photo{margin:0 0 14px;border:1px solid var(--desc-edge);border-radius:8px;overflow:hidden;background:var(--form);color:var(--mut)}
+.gov-summary-photo img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.gov-summary-photo figcaption{padding:9px 12px;font-size:12px}
+.gov-summary a{color:var(--link);text-underline-offset:2px}
+@media(max-width:820px){#roster-panel:has(.gov-summary-open:not([hidden])) .roster-intro{padding-inline:0}.gov-summary-open:not([hidden]){position:static;display:table;margin:0 0 5px auto;min-height:40px}}
 </style></head><body><div class="wrap">
 <header class="page-hero"><span class="page-meta"><span class="draft">Preview only</span><span class="page-updated">Page updated: <time datetime="2026-12-13">13 Dec 2026</time></span></span><div class="page-hero-copy"><div class="hero-title-row"><h1>Israel’s Governments</h1><button id="intro-q" type="button" aria-expanded="false" aria-controls="intro-sub" aria-label="About this chart">?</button></div><p class="page-subtitle" id="intro-sub">Cabinet members, political blocs, and key events since Israel’s founding.</p></div><span class="page-actions"><button id="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 12A7 7 0 0 1 8 3a7 7 0 1 0 9 9Z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m0-12.8L15 5M5 15l-1.4 1.4"/></svg><span class="tb-label" aria-hidden="true">Dark mode</span></button><span class="lang-switch" dir="ltr" role="group" aria-label="Language / שפה"><span aria-current="page">EN</span><a href="../" hreflang="he" lang="he">עב</a></span></span></header>
 <div class="card">
@@ -293,6 +315,7 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 <section id="historical-context" aria-labelledby="hist-heading"><div class="hist-heading-row"><div class="hist-heading-copy"><h2 id="hist-heading"><button type="button" class="hist-card-toggle" aria-controls="hist-content hist-legend" aria-expanded="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg><span class="hist-heading-label">Key Events</span></button></h2><span class="hist-term-civilian"><span class="hist-selected" dir="ltr" aria-live="polite"></span><button type="button" class="hist-count-toggle" aria-controls="gov-header-method" aria-expanded="false">About this count</button></span></div><div id="hist-legend" class="hist-legend" aria-label="Event legend"></div></div><div id="hist-content"><div class="hist-meta-controls"><details class="hist-list-wrap"><summary>Event list</summary><p class="hist-list-note">Knesset is based on the first sitting; government and prime minister are shown as of the event date.</p><p class="hist-list-empty" role="status" hidden></p><div class="hist-list-scroll" tabindex="0" role="region" aria-label="Historical events"><table class="hist-event-table"><colgroup><col class="hist-col-date"><col class="hist-col-event"><col class="hist-col-kn"><col class="hist-col-gov"><col class="hist-col-pm"></colgroup><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Knesset</th><th scope="col">Govt.</th><th scope="col">Prime Minister</th></tr></thead><tbody class="hist-event-list"></tbody></table></div></details></div><div class="hist-panels"></div><div class="hist-detail" aria-live="polite" hidden></div><div class="hist-footer"><p class="hist-shared-scale">On phones in portrait, each government has the same width. Time intervals are not evenly spaced.</p><p class="hist-series-note">The registers may overlap, so bar height does not count distinct deaths. The security-force register includes non-operational deaths and has partial coverage for 2025–26.</p><details class="hist-sources"><summary>Data and sources</summary><p>Years run from left to right. The outline marks the selected government’s term. The current government’s outline ends today. The death counts start in 1950. Both series omit 1948–1949 because the annual totals do not separate deaths in the War of Independence from other deaths. The spreadsheet retains those years. Burgundy shows civilian deaths from hostile acts, including in wars, by calendar year of death, not by government. The 2026 data are partial as of Dec 10, 2026. Four records without an identifiable Gregorian date were excluded.</p><p>Security-force deaths come from the Ministry of Defense database as processed by Ynet. They include the IDF and other security bodies and non-operational deaths, such as accidents and illness. This series is not a count of war and terrorism deaths alone. The 2025 and 2026 figures are partial: the IDF reports 88 soldiers killed in operational activity in 2025, and the 2026 figure runs through Apr 16, 2026. The olive series is stacked above the burgundy series to show both in one chart. Records were not matched across sources and may overlap, so bar height does not count distinct deaths. Select a bar to see its two numbers separately. The 2023 bar covers the entire year, not only October 7. <a href="https://p.ynet.co.il/israelwars">Memorial timeline and full data</a> · <a href="https://p.ynet.co.il/israelwars/c/yl5mR/">Series definition</a></p><p><a href="https://smilganir.github.io/viz/israel-timeline/">Original timeline</a> · <a href="https://laad.btl.gov.il/Web/He/TerrorVictims/Default.aspx">National Insurance database</a></p></details></div></div></section></div>
 </div>
 <div class="card" id="roster-panel">
+<button id="gov-summary-open" class="gov-summary-open" type="button" aria-haspopup="dialog" aria-controls="gov-summary" aria-expanded="false" hidden>Government summary</button>
 <div class="roster-intro"><div id="info"></div><p class="gov-term-status" id="term-status" hidden></p><ul class="roster-notes" aria-label="Notes on government data">
 <li id="gov-stats-scope" class="gov-stats-scope" tabindex="-1"></li>
 <li id="filter-status"><span aria-live="polite"></span><button type="button" id="clear-stat-filter" hidden>Clear highlight</button></li>
@@ -304,6 +327,29 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 <div id="chart-hover-tip" hidden role="tooltip"></div>
 <div id="person-tip" role="region" aria-labelledby="tip-name" hidden><button type="button" id="close-tip" aria-label="Close">×</button><div class="tip-body"></div></div>
 <p class="note roster-footer-note">The timeline and cabinet count ministers only. An underline below the prime minister indicates their bloc. In Government 38, a dashed ring marks a switch from Beyachad to Yashar! In earlier governments, it marks uncertain party affiliation. Light gray means no bloc is assigned. Minister cards show only the opening cabinet (up to 14 days after formation), ordered by portfolios assigned in that period. A faint deputy minister card indicates a later appointment. Hover or select a card to see details.</p></div>
+<dialog class="gov-summary" id="gov-summary" aria-labelledby="gov-summary-title"><header class="gov-summary-bar"><h2 id="gov-summary-title"></h2><form method="dialog"><button class="gov-summary-close" type="submit" autofocus>Close</button></form></header><div class="gov-summary-body"></div></dialog>
+<template id="gov-summary-37" data-title="Government 37 summary: Benjamin Netanyahu">
+ <p class="gov-summary-meta">29 December 2022 to 10 December 2026 · Full term</p>
+ <figure class="gov-summary-photo"><img src="../summary-assets/knesset-25-opening.jpg" width="1024" height="682" alt="President Isaac Herzog in the chamber at the swearing-in of the 25th Knesset"><figcaption>Swearing-in of the 25th Knesset, 15 November 2022, before the government took office. Photo: <a href="https://commons.wikimedia.org/wiki/File:Isaac_Herzog_in_the_Knesset%2C_November_2022_(KBG_GPO175541).jpeg">Kobi Gideon / Government Press Office of Israel</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.en">CC BY-SA 3.0</a>, unchanged.</figcaption></figure>
+ <h3>From a judicial overhaul to a wartime government</h3>
+ <p>Benjamin Netanyahu took office in December 2022 with a coalition of right-wing and ultra-Orthodox parties. In January 2023, Justice Minister Yariv Levin presented a <a href="https://www.reuters.com/world/middle-east/netanyahu-government-unveils-plan-reform-israels-top-court-2023-01-04/">plan to overhaul the judiciary</a> that drew widespread protests. The <a href="https://www.reuters.com/world/middle-east/major-moments-israel-gaza-war-2025-01-15/">Hamas-led attack of October 7</a> and the war in Gaza changed the government's agenda. In October 2025, it approved an <a href="https://www.reuters.com/world/middle-east/details-gaza-ceasefire-agreement-2025-10-10/">initial ceasefire and hostage-release agreement</a>. In the north, a <a href="https://www.reuters.com/world/middle-east/israels-war-lebanon-against-hezbollah-since-oct-7-2023-2024-11-26/">November 2024 ceasefire in Lebanon</a> interrupted more than a year of fighting with Hezbollah. Against Iran, a <a href="https://commonslibrary.parliament.uk/research-briefings/cbp-10284/">12-day war with Iran</a> in June 2025 was followed by <a href="https://commonslibrary.parliament.uk/research-briefings/cbp-10521/">another campaign alongside the United States</a> starting in February 2026.</p>
+ <h3>Who sat around the cabinet table</h3>
+ <p>Five of the 31 ministers in the opening roster were women (16%), compared with 9 of 27 (33%) in Government 36 and 10 of 23 (43%) in Government 38. Government 37 was larger than either of its neighbors, but had fewer women both in number and as a share. These are opening rosters, excluding deputy ministers. The <a href="https://www.international.ucla.edu/israel/article/300386">comparison by Ofer Kenig</a> also includes a separate June 2025 snapshot of Government 37. In the general population, <a href="https://www.oecd.org/en/publications/oecd-economic-surveys-israel-2025_d6dd02bc-en/full-report/basic-statistics-of-israel-2023_28fc6fc5.html">children under 15 made up 27.6% of Israel in 2023</a>, compared with an OECD average of 16.9%. That younger population is part of the context for comparing total GDP and public services.</p>
+ <h3>The economy: slower growth, then a recovery</h3>
+ <p>The <a href="https://www.oecd.org/content/dam/oecd/en/publications/support-materials/2026/12/oecd-economic-outlook-volume-2026-issue-2_a0662bef/EO120_Annexes_E.pdf">December 2026 OECD data</a> put Israel's real GDP growth at 2.0% in 2023 and 1.7% in 2024; the United States grew 2.9% and 3.0%, and the OECD as a whole grew 1.8% and 2.0%, respectively. In 2025, Israel grew 3.5%, compared with 2.3% in the United States and 1.9% across the OECD. These figures are for full calendar years and measure total output, not output per person or the direct effect of government policy. The <a href="https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/israel_73944250.html">OECD review of Israel</a> reports that annual inflation fell to 1.1% in October 2026 after the shekel strengthened. Slower inflation does not mean prices fell overall.</p>
+ <h3>Human cost and military spending</h3>
+ <p>The timeline records 1,063 civilian deaths from hostile acts by date of death during the term, compared with 32 during Government 36. The terms differ in length, and most deaths in Government 37's count occurred in 2023, the year of the October 7 attack. Coverage for 2026 is not final. The count does not include every victim of the war or attribute the deaths to the government. <a href="https://laad.btl.gov.il/Web/He/TerrorVictims/Default.aspx">Source: National Insurance Institute memorial register</a>. <a href="https://www.sipri.org/sites/default/files/2026-04/2604_milex_2025.pdf">SIPRI</a> estimates that 2025 military expenditure was 7.8% of GDP in Israel and 3.1% in the United States. This compares the burden on each economy, not military effectiveness.</p>
+</template>
+<template id="gov-summary-38" data-title="Government 38 summary: Gadi Eisenkot">
+ <p class="gov-summary-meta">From 10 December 2026 · Opening snapshot as of 13 December</p>
+ <figure class="gov-summary-photo"><figcaption>Swearing-in of the 26th Knesset, 10 November 2026, before the government took office. <a href="https://embassies.gov.il/en/news/president-herzog-addresses-opening-session-26th-knesset-10-nov-2026">Official photo on the Ministry of Foreign Affairs site</a> (Haim Zach / Government Press Office). The photo is linked rather than embedded because reuse rights have not been verified.</figcaption></figure>
+ <h3>A change of government without 61 votes for investiture</h3>
+ <p>Gadi Eisenkot replaced Benjamin Netanyahu on December 10, 44 days after the election. The <a href="https://fs.knesset.gov.il/26/Plenum/26_tor_16879169.doc">Knesset transcript (Hebrew)</a> records 58 in favor, 50 against and 11 abstentions, or 119 votes across 120 seats. At its first meeting, the government <a href="https://www.ynetnews.com/article/bjvnwi00lql">approved the membership of the security cabinet</a>. Its <a href="https://main.knesset.gov.il/mk/government/Documents/CA38-KaveiYesod.pdf">policy guidelines (Hebrew)</a> commit to a state commission of inquiry into October 7. That is a pledge, not an inquiry already established.</p>
+ <h3>A smaller cabinet, with a record number of women</h3>
+ <p>Ten of the 23 ministers in the opening roster are women (43%), up from five of 31 (16%) when Government 37 took office. A <a href="https://www.international.ucla.edu/israel/article/300386">study by Ofer Kenig</a> also found that 15 of the 23 are first-time ministers; representation and prior cabinet experience are different measures. In September, <a href="https://www.timesofisrael.com/ahead-of-rosh-hashanah-israel-population-is-at-10305000-up-1-2-over-last-year/amp/">Israel's Central Bureau of Statistics estimated</a> the population at about 10.3 million, 1.2% higher than a year earlier. That is a baseline the government inherited, not a result of its term.</p>
+ <h3>The starting point: an economy recovering after fighting</h3>
+ <p>Before the swearing-in, the OECD projected <a href="https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/israel_73944250.html">5.9% real GDP growth for Israel in 2026</a>, or 3.1% excluding production abroad based on technologies developed in Israel. The <a href="https://www.oecd.org/content/dam/oecd/en/publications/support-materials/2026/12/oecd-economic-outlook-volume-2026-issue-2_a0662bef/EO120_Annexes_E.pdf">same December forecast</a> put US growth at 2.5% and growth for the OECD as a whole at 1.9%. The OECD describes a rebound from the fighting between February and April 2026. There is not yet a comparable record of economic or security outcomes for this government's term. Missing data do not mean zero.</p>
+</template>
 <footer class="page-footer"><a class="page-footer__credits" href="credits.html">Photo credits and licenses</a><span class="page-footer__attribution"><span>Design and development: <a class="page-footer__profile" href="https://nirsmilga.com" target="_blank" rel="noopener noreferrer">Nir Smilga</a></span><span class="page-footer__social"><a href="https://www.linkedin.com/in/%E2%80%ABnir-smilga%E2%80%AC%E2%80%8E-1a744631/" aria-label="Nir Smilga on LinkedIn" title="Nir Smilga on LinkedIn" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" height="16" viewbox="0 0 24 24" width="16"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="currentColor"></path></svg></a><a href="https://x.com/SmilgaNir" aria-label="Nir Smilga on X" title="Nir Smilga on X" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" height="16" viewbox="0 0 24 24" width="16"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"></path></svg></a><a href="https://ko-fi.com/nirsmilga" aria-label="Support Nir Smilga on Ko-fi" title="Support Nir Smilga on Ko-fi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zm14 1h2a3 3 0 0 1 0 6h-2M2 21h18"/><path fill="currentColor" stroke="none" d="M10 8c-1.5-2.1-4.1.1-2.6 1.7l2.6 2.7 2.6-2.7C14.1 8.1 11.5 5.9 10 8z"/></svg></a></span><span class="page-footer__rights"><bdi>© 2026 · Site design</bdi></span></span></footer>
 </div>
 <script>
@@ -489,6 +535,34 @@ function gridRoster(g,opening){
  const cards=ministerTiers(g,opening).flat().map(({m})=>m);
  return `<div class="gov-grid${pms.length>1?' dual-pm':''}" aria-label="Opening cabinet ministers">${[...pms,...cards].map(m=>card(m,g,!!m[2],'m',undefined,!!m[2])).join('')}</div>`;
 }
+function govSummaryFor(number){
+ const button=document.getElementById('gov-summary-open'),modal=document.getElementById('gov-summary');
+ if(modal.open&&button.dataset.gov!==String(number))modal.close();
+ button.dataset.gov=String(number);
+ button.hidden=!document.getElementById('gov-summary-'+number);
+}
+{
+ const button=document.getElementById('gov-summary-open'),modal=document.getElementById('gov-summary');
+ const content=modal.querySelector('.gov-summary-body'), title=document.getElementById('gov-summary-title');
+ button.addEventListener('click',()=>{
+  const entry=document.getElementById('gov-summary-'+button.dataset.gov);
+  if(!entry||modal.open)return;
+  title.textContent=entry.dataset.title;
+  content.replaceChildren(entry.content.cloneNode(true));
+  modal.showModal();
+  modal.scrollTop=0;
+  button.setAttribute('aria-expanded','true');
+ });
+ modal.addEventListener('close',()=>{
+  button.setAttribute('aria-expanded','false');
+  if(!button.hidden)button.focus({preventScroll:true});
+ });
+ modal.addEventListener('click',event=>{
+  if(event.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();
+ });
+}
 function show(i){
  const g=D.g[i];svg.querySelectorAll('.sel,.sel-date-marker').forEach(e=>e.remove());
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
@@ -522,6 +596,7 @@ function show(i){
  document.querySelector('#term-status').textContent=termStatus||'';document.querySelector('#term-status').hidden=!termStatus;
  map.innerHTML=gridRoster(g,openingMinisters(g));
  renderGovernmentStats(g);
+ govSummaryFor(g.n);
  hideTip();
 }
 function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
