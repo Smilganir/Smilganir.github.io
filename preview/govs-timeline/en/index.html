@@ -307,7 +307,7 @@ const topChartUnits=()=>LM+WW+6+(percentageMode()?0:insetGap+insetWidth);
 const historyChartUnits=()=>topChartUnits();
 const hasOpeningInset=i=>!percentageMode()&&i===NG-1&&!D.g[i].e;
 [0,50,100].forEach(v=>0);
-// Keep the column, its label, and its selection frame on the same geometry.
+// Keep the selection frame centered on the government slot.
 const pctGap=3;
 const upperX=i=>percentageMode()?LM+i*cw:gx(i);
 const upperWidth=i=>percentageMode()?cw:cwi(i);
@@ -410,9 +410,9 @@ function drawStacks(){
  if(stream){document.getElementById('stk').innerHTML=drawCountStream();return;}
  if(MODE==='v'){document.getElementById('stk').innerHTML=drawVoteLines();return;}
  let s='';
- const pctHeight=95;
+ const pctHeight=95, bw=cw*.64; // The visible bar uses 64% of its equal-width government slot.
  s=`<g class="gov-pct-axis" aria-hidden="true"><text x="3" y="${BASE-pctHeight+2}">100%</text><text x="3" y="${BASE-pctHeight/2+3}">50%</text><text x="3" y="${BASE}">0%</text></g>`;
- D.g.forEach((g,i)=>{const bx=upperX(i)+pctGap/2,bw=cw-pctGap;let y=BASE;
+ D.g.forEach((g,i)=>{const bx=upperX(i)+(cw-bw)/2;let y=BASE;
   const st=catStacks(g),tot=st.reduce((a,[,c])=>a+c,0)||1;
   s+=`<g class="stack-group" data-i="${i}">`;
   st.forEach(([k,c])=>{if(!c)return;const hh=c/tot*pctHeight;y-=hh;const label=`${stackLabel(MODE,k)}: ${c} of ${tot}, Government ${g.n}${MODE==='a'&&k==='unconfirmed'?serviceBreakdown(g):''}`;s+=`<rect class="stack-segment" data-i="${i}" data-cat="${k}" data-n="${c}" data-den="${tot}" x="${bx}" y="${y}" width="${bw}" height="${hh}" fill="${catCol(k)}" ${g.prov?'opacity=".75"':''} role="button" tabindex="-1" aria-expanded="false" aria-controls="stack-tip" aria-pressed="false" aria-label="${safe(label)}"/>`});
