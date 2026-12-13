@@ -21,7 +21,8 @@ h1{font-size:22px;margin:4px 0}.page-subtitle{font-size:13px;line-height:1.4;col
 .tl{direction:ltr;overflow-x:auto}.hist-panels{overflow-x:auto;direction:ltr;margin-inline:-14px}
 #tl{display:block;width:max(1230px,100%);min-width:1230px;height:auto;margin-inline:0;height:var(--timeline-height);aspect-ratio:auto}
 svg text{fill:var(--mut);font-size:10px}
-.bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar:hover:not([aria-current="true"]) rect{stroke:var(--mut);stroke-width:1;stroke-dasharray:2 2}.bar[aria-current="true"] rect{fill:var(--button-on);stroke:var(--button-on);stroke-width:1.4}.bar[aria-current="true"] text{fill:#fff!important;font-weight:750}.bar text{pointer-events:none}
+.bar{cursor:pointer}.bar.tap-flash{animation:govtap .5s ease-in-out}@keyframes govtap{0%,100%{opacity:1}50%{opacity:.25}}.bar text{pointer-events:none}
+#tl .number-chip{fill:var(--form);stroke:var(--button-border);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:visibleFill}#tl :is(.bar,.kn-button):hover .number-chip{fill:var(--hover);stroke:var(--focus)}#tl :is(.bar[aria-current="true"],.kn-button[aria-pressed="true"]) .number-chip{fill:var(--button-on);stroke:var(--button-on)}#tl :is(.bar[aria-current="true"],.kn-button[aria-pressed="true"]) text{fill:#fff!important;font-weight:750}
 .sel{stroke:var(--term-highlight);stroke-width:1.5;fill:none;pointer-events:none;vector-effect:non-scaling-stroke}.sel.short-period{stroke:none}.sel-date-marker{stroke:var(--term-highlight);stroke-width:2.5;stroke-dasharray:5 2;pointer-events:none;vector-effect:non-scaling-stroke}
 #info{min-height:44px}
 #info b{font-size:18px}
@@ -102,7 +103,7 @@ a{color:var(--link)}
 .metric-swatch{display:inline-block;width:7px;height:7px;margin-inline-end:3px;border-radius:50%;background:var(--swatch)}
 .metric-slice.metric-chip{font-size:10px;padding:2px 4px;line-height:1.25;border-color:var(--chip-edge)}.metric-slice.metric-chip:hover,.metric-slice.metric-chip.is-current{border-color:#5b7fa6}
 .metric-ring{width:78px;height:78px;margin:7px auto 0;display:grid;place-items:center;position:relative}.metric-ring svg{width:100%;height:100%;display:block}.metric-ring bdi{position:absolute;pointer-events:none;font-size:16px;font-weight:720}.metric-ring circle{cursor:pointer;pointer-events:visibleStroke}.metric-ring circle:hover,.metric-ring circle.is-current{stroke-width:13}
-.kn-button{cursor:pointer}.kn-button text{pointer-events:none}.kn-button:focus-visible{outline:2px solid var(--link);outline-offset:2px}.kn-button:hover rect,.kn-button.kn-active rect{stroke:#5b7fa6;stroke-width:1.4}.kn-button.kn-active text{font-weight:750}#tl:not(.mode-b) .bar.out-kn{opacity:.29}#tl:not(.mode-b) #stk .out-kn{opacity:.26}
+.kn-button{cursor:pointer}.kn-button text{pointer-events:none}.kn-button:focus-visible{outline:2px solid var(--link);outline-offset:2px}#tl:not(.mode-b) .bar.out-kn{opacity:.29}#tl:not(.mode-b) #stk .out-kn{opacity:.26}
 .wrap{max-width:1450px;padding:12px clamp(8px,1.3vw,18px)}
 .gov-workbench{grid-template-columns:minmax(124px,151px) minmax(0,1fr) minmax(124px,151px);grid-template-areas:'right map left';gap:clamp(10px,1.3vw,18px);margin-top:5px}
 .gov-side{gap:6px}.gov-workbench .ministers-grid.balanced-ministers{--card-w:100px;--card-gap:8px;gap:5px}
@@ -351,7 +352,7 @@ function drawTopFrame(){
 D.g.forEach((g,i)=>{const w=upperWidth(i),bw=hasOpeningInset(i)?insetChipWidth:Math.max(16,w-1),x=hasOpeningInset(i)?insetChipX:Math.min(upperX(i)+w/2-bw/2,LM+WW-bw-1);
  const cy0=GY;
  chipLayers.push({i,bw,markup:`<g class="bar" data-i="${i}" role="button" tabindex="0" aria-label="בחירת ממשלה ${g.n}"><title>ממשלה ${g.n}: ${g.t} שרים בהרכב הראשון, ${g.w} נשים (${Math.round(100*g.w/g.t)}%)</title>
- <rect x="${x+0.5}" y="${cy0}" width="${bw}" rx="3" height="21" fill="${g.n%2?'var(--kn-odd)':'var(--kn-even)'}"/>
+ <rect x="${x+0.5}" y="${cy0}" width="${bw}" rx="3" height="21" class="number-chip"/>
  <text x="${x+bw/2}" y="${cy0+14}" text-anchor="middle" style="font-size:11px;fill:var(--chart-text);stroke:none">${g.n}</text></g>`});
 });
 h+=chipLayers.sort((a,b)=>b.bw-a.bw||a.i-b.i).map(x=>x.markup).join('');
@@ -465,7 +466,7 @@ const axisEnd=insetGov===null?LM+WW:upperX(insetGov);
 const axisGroupsEnd=insetGov??NG;
 for(let a=0,i=1;i<=axisGroupsEnd;i++){if(i===axisGroupsEnd||kn[i]!==kn[a]){knGroups.push({a,left:upperX(a)+0.5});a=i;}}
 for(let i=knGroups.length-1,edge=axisEnd;i>=0;i--){const g=knGroups[i];g.left=Math.min(g.left,edge-15);edge=g.left;}
-function drawKnessetChip(number,left,width,center=left+width/2){h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="סינון לכנסת ${number}" data-kn="${number}"><rect x="${left}" y="${KY}" width="${width}" rx="3" height="21" fill="${number%2?'var(--kn-odd)':'var(--kn-even)'}"/><text x="${center}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${number}</text></g>`;}
+function drawKnessetChip(number,left,width,center=left+width/2){h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="סינון לכנסת ${number}" data-kn="${number}"><rect x="${left}" y="${KY}" width="${width}" rx="3" height="21" class="number-chip"/><text x="${center}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${number}</text></g>`;}
 knGroups.forEach(({a,left},i)=>drawKnessetChip(kn[a],left,(knGroups[i+1]?.left??axisEnd)-left-1));
 // The inset's chamber and government chips share the portrait's center. It is not part of the date ribbon.
 if(insetGov!==null)drawKnessetChip(kn[insetGov],insetChipX+0.5,insetChipWidth,insetCenter);
