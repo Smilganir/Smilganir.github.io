@@ -249,6 +249,14 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 :root[data-theme="dark"] .page-hero{--hero-ink:#ddebf8;--hero-rule:#506579;--hero-wash:#293440}
 .page-hero .page-meta{grid-area:meta}.page-hero .page-actions{grid-area:actions;justify-self:end}.page-hero-copy{grid-area:heading;min-width:0;text-align:center}.hero-title-row{display:flex;align-items:center;justify-content:center;gap:9px}.page-hero h1{margin:0;color:var(--hero-ink);font-size:clamp(24px,2.5vw,36px);line-height:1.08;font-weight:800;letter-spacing:-.018em}.page-hero .page-subtitle{margin:3px 0 0;color:var(--detail);font-size:clamp(12px,1.2vw,15px);line-height:1.2}
 @media(max-width:700px){.page-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta actions" "heading heading";gap:5px 6px;padding:5px 4px 6px;margin-bottom:8px}.page-hero .page-meta{gap:1px 7px}.page-hero .draft,.page-hero .page-updated{font-size:10px}.hero-title-row{gap:5px}.page-hero h1{font-size:clamp(19px,5.15vw,25px);letter-spacing:-.028em}.page-hero #intro-q{width:22px;height:22px;flex:none;margin-inline-start:1px}}
+
+/* Keep supporting text compact without shrinking the main reading text. */
+.hist-sources{font-size:10px;line-height:1.45}
+#roster-panel .roster-footer-note{font-size:0.75rem;line-height:1.5}
+.page-footer{border-top:1px solid var(--line);color:var(--mut);padding:8px 0 4px;margin-top:8px;font-size:0.75rem;line-height:1.5;text-align:center}
+.page-footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 11px;margin:0}
+.page-footer a{color:var(--link);text-underline-offset:2px}
+.page-footer a:focus-visible{outline:2px solid var(--link);outline-offset:3px}
 </style></head><body><div class="wrap">
 <header class="page-hero"><span class="page-meta"><span class="draft">Preview only</span><span class="page-updated">Page updated: <time datetime="2026-12-13">13 Dec 2026</time></span></span><div class="page-hero-copy"><div class="hero-title-row"><h1>Israel’s Governments</h1><button id="intro-q" type="button" aria-expanded="false" aria-controls="intro-sub" aria-label="About this chart">?</button></div><p class="page-subtitle" id="intro-sub">Cabinet members, political blocs, and key events since Israel’s founding.</p></div><span class="page-actions"><button id="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 12A7 7 0 0 1 8 3a7 7 0 1 0 9 9Z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m0-12.8L15 5M5 15l-1.4 1.4"/></svg><span class="tb-label" aria-hidden="true">Dark mode</span></button><span class="lang-switch" dir="ltr" role="group" aria-label="Language / שפה"><span aria-current="page">EN</span><a href="../" hreflang="he" lang="he">עב</a></span></span></header>
 <div class="card">
@@ -270,8 +278,8 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 <div class="gov-workbench"><div id="map"></div><aside aria-label="Age and Knesset tenure" class="gov-side right"></aside><aside aria-label="Gender, new Knesset members, and service" class="gov-side left"></aside></div>
 <div id="chart-hover-tip" hidden role="tooltip"></div>
 <div id="person-tip" role="region" aria-labelledby="tip-name" hidden><button type="button" id="close-tip" aria-label="Close">×</button><div class="tip-body"></div></div>
-<p class="note">The timeline and cabinet count ministers only. An underline below the prime minister indicates their bloc. In Government 38, a dashed ring marks a switch from Beyachad to Yashar! In earlier governments, it marks uncertain party affiliation. Light gray means no bloc is assigned. Minister cards show only the opening cabinet (up to 14 days after formation), ordered by portfolios assigned in that period. A faint deputy minister card indicates a later appointment. Hover or select a card to see details. <a href="credits.html">Photo credits and licenses</a>.</p></div>
-
+<p class="note roster-footer-note">The timeline and cabinet count ministers only. An underline below the prime minister indicates their bloc. In Government 38, a dashed ring marks a switch from Beyachad to Yashar! In earlier governments, it marks uncertain party affiliation. Light gray means no bloc is assigned. Minister cards show only the opening cabinet (up to 14 days after formation), ordered by portfolios assigned in that period. A faint deputy minister card indicates a later appointment. Hover or select a card to see details. <a href="credits.html">Photo credits and licenses</a>.</p></div>
+<footer class="page-footer"><p><span>Design and visualization: <a href="https://smilganir.github.io/">Nir Smilga</a></span><a href="mailto:hello@nirsmilga.com">Contact</a></p></footer>
 </div>
 <script>
 {
