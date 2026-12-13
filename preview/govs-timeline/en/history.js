@@ -190,7 +190,8 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
- for(const [k,text] of Object.entries(chartLabels)){const button=document.createElement('button');button.type='button';button.dataset.lowerChart=k;button.textContent=text;button.setAttribute('aria-pressed',String(charts.has(k)));controls.append(button);}host.append(controls);
+ const pair=document.createElement('div');pair.className='hist-chart-pair';
+ for(const k of ['deaths','growth','defense','vote','inflation']){const button=document.createElement('button');button.type='button';button.dataset.lowerChart=k;button.textContent=chartLabels[k];button.setAttribute('aria-pressed',String(charts.has(k)));(k==='vote'||k==='inflation'?pair:controls).append(button);}controls.append(pair);host.append(controls);
 }
 function lowerVoteChart(mkSvg,x,years,left,right,compact){
  const top=10,bottom=compact?86:101,H=bottom+19,y=n=>+(bottom-n/voteDen*(bottom-top)).toFixed(2),values=[0,50,100];
