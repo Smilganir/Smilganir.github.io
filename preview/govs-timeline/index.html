@@ -399,7 +399,7 @@ function drawStacks(){
   const first=MODE==='v'?'yes':MODE==='g'?'F':MODE==='a'?'army':'new';
   const hit=MODE==='a'?st.reduce((n,[k,c])=>n+(hasService(k)?c:0),0):st.find(([k])=>k===first)?.[1]||0;const lbl=MODE==='v'?votePct(hit,tot):percentageMode()?Math.round(ratio(hit,tot))+'%':g.t;
   const topY=BASE-pctHeight;
-  s+=`<text class="pct-label" x="${bx+bw/2}" y="${topY-6}" text-anchor="middle" style="fill:${MODE==='g'?'var(--women-text)':MODE==='a'?'var(--mil-axis)':MODE==='k'?'var(--mk-axis)':'var(--chart-text)'};font-size:${cw<28?8:9.5}px;font-weight:${MODE==='v'?700:400};stroke:none">${lbl}</text></g>`;
+  s+=`<text class="pct-label" x="${bx+bw/2}" y="${topY-6}" text-anchor="middle" style="fill:${MODE==='g'?'var(--women-text)':MODE==='a'?'var(--mil-axis)':MODE==='k'?'var(--mk-axis)':'var(--chart-text)'};font-size:${MODE==='v'?8:cw<28?8:9.5}px;font-weight:${MODE==='v'?700:400};stroke:none">${lbl}</text></g>`;
  });
  document.getElementById('stk').innerHTML=s;
 }
