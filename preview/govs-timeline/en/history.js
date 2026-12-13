@@ -5,7 +5,7 @@ const firstDeathsYear=1950;for(const key of ['civilian','memorial'])data[key]=da
 const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-detail'), eventList=root.querySelector('.hist-event-list');
 const lang=document.documentElement.lang, en=lang==='en';
 const charts=new Set(['deaths']);
-let inflationFocus=false;
+let inflationFocus=true;
 const chartLabels=en?{deaths:'Deaths',vote:'Investiture votes',growth:'GDP growth per person',defense:'Public consumption',inflation:'Inflation'}:{deaths:'הרוגים',vote:'הצבעת כינון',growth:'צמיחה לנפש',defense:'צריכה ציבורית',inflation:'אינפלציה'};
 const listWrap=eventList.closest('details'),listScroll=eventList.closest('.hist-list-scroll'),listEmpty=root.querySelector('.hist-list-empty');
 const catColors=['var(--hist-state)','var(--hist-agreement)','var(--hist-soc)','var(--hist-pol)','var(--hist-disaster)','var(--hist-war)'];
@@ -186,7 +186,7 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
  for(let j=0;j<2;j++)for(const [keep,dash] of (k==='growth'?[[t=>t<1961,'2 3'],[t=>t>=1961,j?'4 4':'']]:[[()=>true,j?'4 4':'']])){let last=null,d='';for(const row of rows){const t=row[0],v=row[j+1];if(!keep(t)||!Number.isFinite(v)||isPartialUS(k,t,j)){last=null;continue;}d+=`${last!==null&&t===last+1?'L':'M'}${px(t)} ${y(v)} `;last=t;}svg+=`<path class="vote-line" d="${d}" stroke="${colors[j]}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
  for(const [i,row] of c.rows.entries()){if(focus&&row[0]<1990)continue;if(row.slice(1).every(v=>!Number.isFinite(v)))continue;const year=row[0],tip=`${year} · ${econBody(k,row)}`,lo=x(day(`${year}-01-01`)),hi=x(day(`${year+1}-01-01`));svg+=`<rect class="econ-year-hit" data-econ-key="${k}" data-econ-index="${i}" data-chart-tip="${safe(tip)}" tabindex="0" role="button" aria-label="${safe(tip)}" x="${lo}" y="${top}" width="${hi-lo}" height="${bottom-top}" fill="transparent"/>`;}
  svg+=years.map(a=>`<text x="${x(day(`${a}-01-01`))}" y="${H-5}" text-anchor="middle">${a}</text>`).join('');
- const focusControl=k==='inflation'?`<button type="button" data-inflation-focus aria-pressed="${focus}">${en?'Zoom: <bdi>1990–2025</bdi>':'זום: <bdi>1990–2025</bdi>'}</button>${focus?`<span class="inflation-scope">${en?'Linear scale: −2% to 20% · pre-1990 values hidden':'סולם ליניארי: ‎−2% עד 20% · ערכים מלפני 1990 מוסתרים'}</span>`:''}`:'';
+ const focusControl=k==='inflation'?`<button type="button" data-inflation-focus>${focus?(en?'Show full history':'הצגת כל השנים'):(en?'Zoom: <bdi>1990–2025</bdi>':'זום: <bdi>1990–2025</bdi>')}</button>${focus?`<span class="inflation-scope">${en?'Linear scale: −2% to 20% · pre-1990 values hidden':'סולם ליניארי: ‎−2% עד 20% · ערכים מלפני 1990 מוסתרים'}</span>`:''}`:'';
  const topHtml=`<div class="hist-votes-legend hist-econ-legend${k==='inflation'?' hist-inflation-tools':''}" dir="${en?'ltr':'rtl'}"><b>${c.title}</b><span>${c.sub.replace(/\d{4}–\d{4}/g,m=>`<bdi>${m}</bdi>`)}</span>${labels.map((t,j)=>`<span><i style="--swatch:${colors[j]}"></i>${t}</span>`).join('')}${focusControl}</div>`;
  return topHtml+mkSvg(`hist-econ-svg hist-${k}-svg`,H,c.title+(focus?' · 1990–2025':''),svg)+`<p class="hist-econ-caption" dir="${en?'ltr':'rtl'}">${c.cap}</p>`;
 }
