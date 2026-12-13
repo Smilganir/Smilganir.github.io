@@ -292,6 +292,7 @@ const periodToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).f
 function periodSpan(g){const lo=yearX(g.s),hi=Math.min(LM+WW,yearX(g.e||periodToday));return [lo,Math.max(0.75,hi-lo)];}
 const cwi=i=>(i+1<NG?gx(i+1):LM+WW)-gx(i);
 const insetGap=6,insetWidth=74,insetLeft=LM+WW+insetGap,insetCenter=insetLeft+insetWidth/2;
+const insetChipWidth=29,insetChipX=insetCenter-insetChipWidth/2;
 const topChartUnits=()=>LM+WW+6+(percentageMode()?0:insetGap+insetWidth);
 const historyChartUnits=()=>topChartUnits();
 const hasOpeningInset=i=>!percentageMode()&&i===NG-1&&!D.g[i].e;
@@ -303,7 +304,7 @@ const upperWidth=i=>percentageMode()?cw:cwi(i);
 const kn=D.g.map(g=>{const t=g.prov?'2026-12-10':g.s;let k=0;D.k.forEach((s,j)=>{if(s<=t)k=j+1});return k});
 function drawTopFrame(){
  h='';const chipLayers=[];
-D.g.forEach((g,i)=>{const w=upperWidth(i),bw=hasOpeningInset(i)?29:Math.max(16,w-1),x=hasOpeningInset(i)?insetCenter-bw/2:Math.min(upperX(i)+w/2-bw/2,LM+WW-bw-1);
+D.g.forEach((g,i)=>{const w=upperWidth(i),bw=hasOpeningInset(i)?insetChipWidth:Math.max(16,w-1),x=hasOpeningInset(i)?insetChipX:Math.min(upperX(i)+w/2-bw/2,LM+WW-bw-1);
  const cy0=GY;
  chipLayers.push({i,bw,markup:`<g class="bar" data-i="${i}" role="button" tabindex="0" ${g.prov?'':'aria-haspopup="dialog"'} aria-label="ממשלה ${g.n}, ${g.prov?'פרטים':'פרטים ותמונה'}"><title>ממשלה ${g.n}: ${g.t} שרים בהרכב הראשון, ${g.w} נשים (${Math.round(100*g.w/g.t)}%)</title>
  <rect x="${x+0.5}" y="${cy0}" width="${bw}" rx="3" height="21" fill="${g.n%2?'var(--kn-odd)':'var(--kn-even)'}"/>
@@ -411,9 +412,15 @@ D.g.forEach((g,i)=>{h+=`<rect class="pm-bloc-strip" data-gov="${g.n}" data-bloc=
 h+=`<text x="2" y="${GY+14}" style="font-size:9px">ממשלה</text><text x="2" y="${LY+3}" style="font-size:9px">רה"מ</text><text x="2" y="${KY+14}" style="font-size:9px">כנסת</text>`;
 
 const knGroups=[];
-for(let a=0,i=1;i<=NG;i++){if(i===NG||kn[i]!==kn[a]){knGroups.push({a,left:upperX(a)+0.5});a=i;}}
-for(let i=knGroups.length-1,edge=LM+WW;i>=0;i--){const g=knGroups[i];g.left=Math.min(g.left,edge-15);edge=g.left;}
-for(const [{a,left},i] of knGroups.map((group,i)=>[group,i])){const width=(knGroups[i+1]?.left??LM+WW)-left-1;h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="סינון לכנסת ${kn[a]}" data-kn="${kn[a]}"><rect x="${left}" y="${KY}" width="${width}" rx="3" height="21" fill="${kn[a]%2?'var(--kn-odd)':'var(--kn-even)'}"/><text x="${left+width/2}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${kn[a]}</text></g>`;}
+const insetGov=hasOpeningInset(NG-1)?NG-1:null;
+const axisEnd=insetGov===null?LM+WW:upperX(insetGov);
+const axisGroupsEnd=insetGov??NG;
+for(let a=0,i=1;i<=axisGroupsEnd;i++){if(i===axisGroupsEnd||kn[i]!==kn[a]){knGroups.push({a,left:upperX(a)+0.5});a=i;}}
+for(let i=knGroups.length-1,edge=axisEnd;i>=0;i--){const g=knGroups[i];g.left=Math.min(g.left,edge-15);edge=g.left;}
+function drawKnessetChip(number,left,width,center=left+width/2){h+=`<g class="kn-button" role="button" tabindex="0" aria-pressed="false" aria-label="סינון לכנסת ${number}" data-kn="${number}"><rect x="${left}" y="${KY}" width="${width}" rx="3" height="21" fill="${number%2?'var(--kn-odd)':'var(--kn-even)'}"/><text x="${center}" y="${KY+14}" text-anchor="middle" style="fill:var(--chart-text);font-size:11px">${number}</text></g>`;}
+knGroups.forEach(({a,left},i)=>drawKnessetChip(kn[a],left,(knGroups[i+1]?.left??axisEnd)-left-1));
+// The inset's chamber and government chips share the portrait's center. It is not part of the date ribbon.
+if(insetGov!==null)drawKnessetChip(kn[insetGov],insetChipX+0.5,insetChipWidth,insetCenter);
 const tickY=percentageMode()?GY+22:YY;
 if(!percentageMode())[1950,1960,1970,1980,1990,2000,2010,2020].forEach(y=>{h+=`<text x="${yearX(y+'-01-01')}" y="${tickY}" text-anchor="middle" style="font-size:10px">${y}</text>`});
 svg.innerHTML=h;svg.setAttribute('width',topChartUnits());
