@@ -40,11 +40,11 @@ function syncPeriod(){
  if(termCivilian.firstElementChild.textContent!==termText)termCivilian.firstElementChild.textContent=termText;
 }
 let headingOffset=0;
-function placeSharedHeading(heading){const scroll=usesSharedScroll()?sharedTimeline:host;const units=(LM+WW+6)/(host.querySelector('.hist-svg')?.getBoundingClientRect().width||LM+WW+6);heading?.setAttribute('transform',`translate(${scroll.scrollLeft*units+headingOffset},0)`);}
+function placeSharedHeading(heading){const scroll=usesSharedScroll()?sharedTimeline:host;const units=historyChartUnits()/(host.querySelector('.hist-svg')?.getBoundingClientRect().width||LM+WW+6);heading?.setAttribute('transform',`translate(${scroll.scrollLeft*units+headingOffset},0)`);}
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
  sharedTimeline.style.setProperty('--shared-visible',`${visibleWidth}px`);
- const W=LM+WW+6,compact=shared||W<550,L=34,R=6;
+ const W=historyChartUnits(),compact=shared||W<550,L=LM,R=W-LM-WW;
  const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=data.cats.map((_,i)=>i);
  const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*(compact?17:19)]));
  const divider=laneY[lanes.at(-1)]+(activeCats.has(5)?31:12), top=divider+30, bottom=top+(compact?74:88), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
@@ -77,7 +77,7 @@ function selectPoint(e){
 
 }
 root.addEventListener('click',selectPoint);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-event], svg [data-point]')){e.preventDefault();selectPoint(e)}});
-document.addEventListener('gov-period-change',syncPeriod);renderList();draw();panTimeline(selG);let lastWidth=sharedTimeline.clientWidth;
+document.addEventListener('gov-period-change',()=>{if(+host.querySelector('.hist-svg')?.getAttribute('width')!==historyChartUnits())draw();else syncPeriod();});renderList();draw();panTimeline(selG);let lastWidth=sharedTimeline.clientWidth;
 new ResizeObserver(()=>{if(sharedTimeline.clientWidth===lastWidth)return;lastWidth=sharedTimeline.clientWidth;draw()}).observe(sharedTimeline);
 sharedPortrait.addEventListener('change',()=>{draw();panTimeline(selG)});
 for(const scroller of [sharedTimeline,host])scroller.addEventListener('scroll',()=>{if(sharedPortrait.matches)placeSharedHeading(host.querySelector('.hist-casualty-heading'));},{passive:true});
