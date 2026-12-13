@@ -127,8 +127,6 @@ function syncPeriod(){
  period.textContent=`ממשלה ${g.n} · ${date(g.s)} ${g.e?'עד '+date(g.e)+' (לא כולל)':'עד היום'}`;
  const [count,partial]=D.headerStats[g.n].civilian;
  termCivilian.dataset.coverage=count===null?'none':partial?'partial':'observed';
- const termText=count===null?'אין נתון על חללים אזרחיים מפעולות איבה בכהונה זו':`${count.toLocaleString('he-IL')}${partial?'*':''} חללים אזרחיים מפעולות איבה בכהונה זו`;
- if(termCivilian.firstElementChild.textContent!==termText)termCivilian.firstElementChild.textContent=termText;
 }
 let headingOffset=0;
 function placeSharedHeading(heading){const scroll=usesSharedScroll()?sharedTimeline:host;const units=historyChartUnits()/(host.querySelector('.hist-svg')?.getBoundingClientRect().width||LM+WW+6);heading?.setAttribute('transform',`translate(${scroll.scrollLeft*units+headingOffset},0)`);}
@@ -160,7 +158,7 @@ function draw(){
  const headingY=14, legend=[['חללי מערכות ישראל','--hist-memorial',152],['אזרחים','--hist-burgundy',53]].map(([label,color,right])=>`<rect class="${color==='--hist-memorial'?'hist-memorial-swatch':''}" x="${right-9}" y="${headingY-7}" width="9" height="8" fill="var(${color})"/><text class="hist-swatch-text" direction="rtl" x="${right-13}" y="${headingY}" text-anchor="start">${label}</text>`).join('');
  const mkSvg=(extra,height,label,inside)=>`<svg class="hist-svg ${extra}" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" aria-label="${safe(label)}">${inside}</svg>`;
  const eventSvg=mkSvg('hist-events-svg',divider+2,en?'Key events by date':'אירועים מרכזיים לפי תאריך',`<rect class="hist-selected-period" aria-hidden="true"/>${rules}${marks}<g class="hist-event-highlight" aria-hidden="true" visibility="hidden"><line/><circle r="8.5"/><path/></g>`);
- const annual=mkSvg('hist-deaths-svg',H,en?'Deaths by year':'הרוגים לפי שנה',`<rect class="hist-selected-period" aria-hidden="true"/>${deathGuides}${yTicks}<g id="hist-casualty" aria-label="הרוגים לפי שנה"><g class="hist-casualty-heading"><text class="hist-casualty-title" x="168" y="${headingY}" direction="rtl" text-anchor="end">הרוגים</text>${legend}<text class="hist-omission-note" direction="rtl" x="0" y="${headingY}" text-anchor="end">* <tspan direction="ltr" unicode-bidi="embed">1948–1949</tspan> לא מוצגות</text></g>${display}${peaks}</g>${xTicks}`);
+ const annual=mkSvg('hist-deaths-svg',H,en?'Deaths by year':'חללי מערכות ישראל ואזרחים שנהרגו בפעולות איבה לפי שנה',`<rect class="hist-selected-period" aria-hidden="true"/>${deathGuides}${yTicks}<g id="hist-casualty" aria-label="חללי מערכות ישראל ואזרחים שנהרגו בפעולות איבה לפי שנה"><g class="hist-casualty-heading"><text class="hist-casualty-title" x="168" y="${headingY}" direction="rtl" text-anchor="end">חללי מערכות ישראל ואזרחים שנהרגו בפעולות איבה</text>${legend}<text class="hist-omission-note" direction="rtl" x="0" y="${headingY}" text-anchor="end">* <tspan direction="ltr" unicode-bidi="embed">1948–1949</tspan> לא מוצגות</text></g>${display}${peaks}</g>${xTicks}`);
  const was=host.scrollLeft; host.querySelector('.hist-events-svg')?.remove(); host.prepend(document.createRange().createContextualFragment(eventSvg));
  const control=host.querySelector('.hist-chart-controls');
  let after=host.querySelector('.hist-chart-rows');if(!after){after=document.createElement('div');after.className='hist-chart-rows';host.append(after);}
