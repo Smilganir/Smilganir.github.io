@@ -275,7 +275,7 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 
 :root{--hist-eco:#44797e;--hist-infl:#8a5e73;--hist-neutral:#657489}:root[data-theme="dark"]{--hist-eco:#92bdc0;--hist-infl:#d8a1bb;--hist-neutral:#bac5d9}.hist-econ-caption{color:var(--mut);font-size:10px;margin:1px 0 6px;text-align:center}.econ-year-hit{cursor:pointer}.econ-year-hit:focus-visible,.econ-year-hit:hover{fill:var(--hist-period-fill);outline:none;stroke:var(--hist-period-ink);stroke-width:1;vector-effect:non-scaling-stroke}@media(max-width:700px) and (orientation:portrait){#shared-timeline[data-axis="date"] .hist-econ-caption{position:sticky;left:0;width:var(--shared-visible,100%);box-sizing:border-box}}
 /* One visual treatment for chart buttons. Top modes are exclusive; lower metrics are independent. */
-#seg,.hist-chart-controls{gap:5px}.hist-chart-pair{display:flex;gap:5px}
+#seg,.hist-chart-controls{gap:5px}
 :is(#seg,.hist-chart-controls) button{appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-block-size:27px;min-inline-size:45px;padding:3px 10px;white-space:nowrap;border:1px solid var(--button-border);border-radius:6px;background:var(--form);color:var(--tx);font-family:inherit;font-size:12px;font-weight:650;line-height:1.2;box-shadow:0 1px 1px color-mix(in srgb,var(--tx) 8%,transparent);cursor:pointer}
 :is(#seg,.hist-chart-controls) button:hover{border-color:var(--focus);background:var(--hover)}
 :is(#seg,.hist-chart-controls) button[aria-pressed="true"]{background:var(--button-on);border-color:var(--button-on);color:#fff}
@@ -877,4 +877,4 @@ document.addEventListener('focusin',e=>{const el=e.target.closest(chartTipSelect
 document.addEventListener('focusout',e=>{if(chartTipTarget===e.target)clearChartHover();});
 document.addEventListener('click',e=>{const el=e.target.closest(chartTipSelector);if(el?.matches('.hist-mark'))return;if(e.pointerType==='touch'&&el&&!el.matches('#tl .stack-segment,#tl .bar'))placeChartHover(el);else if(e.pointerType==='touch'||e.target.closest('#tl'))clearChartHover();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearChartHover();});window.addEventListener('scroll',()=>{if(chartTipTarget&&chartTipTarget===document.activeElement)placeChartHover(chartTipTarget);else clearChartHover();},{passive:true,capture:true});window.addEventListener('resize',clearChartHover);
-</script><script src="history.js?v=investiture-control-20261213"></script></body></html>
+</script><script src="history.js?v=chart-order-20261213"></script></body></html>
