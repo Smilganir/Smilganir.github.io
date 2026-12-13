@@ -823,7 +823,7 @@ function syncTimelineLegend(){
  if(bloc){
   const categories=new Set([...svg.querySelectorAll('.stack-segment')].map(b=>b.dataset.cat));
   el.hidden=false;
-  el.innerHTML=`<span class="timeline-legend-bloc">${Object.entries(B2N).filter(([k])=>categories.has(k)).map(([k,label])=>`<span><i style="background:${B2[k]}"></i>${safe(label)}</span>`).join('')}</span>`;
+  el.innerHTML=`<span class="timeline-legend-bloc">${['haredi','natright','right','center','left','none'].filter(k=>categories.has(k)).map(k=>[k,B2N[k]]).map(([k,label])=>`<span><i style="background:${B2[k]}"></i>${safe(label)}</span>`).join('')}</span>`;
   return;
  }
  const genderFilter={'stack-g-F':'F','stack-g-M':'M','gender-f':'F','gender-m':'M'}[statSelection];
