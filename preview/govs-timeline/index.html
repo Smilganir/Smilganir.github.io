@@ -310,10 +310,11 @@ html:has(.gov-summary[open]){overflow:hidden}
 .mn .tag.wom,.mn .tag.new-mk{font-size:10px}.gov-photo-credit{display:block;margin-top:3px}.gov-summary-photo figcaption{overflow-wrap:anywhere}.gov-hit,.event-hit{pointer-events:none}
 @media(max-width:700px){.gov-hit,.event-hit{pointer-events:all}.page-hero h1{font-size:clamp(26px,7vw,28px)}.page-hero .page-subtitle{display:block;font-size:12px}.page-hero #intro-q{display:none}.page-actions .lang-switch a,.hist-count-toggle,.timeline-chart-tools .seg button{position:relative}.page-actions .lang-switch a::after,.hist-count-toggle::after,.timeline-chart-tools .seg button::after{content:"";position:absolute;inset:-7px -1px;border-radius:inherit}.page-actions .lang-switch a::after{inset:-9px 0}#map .mn .du{font-size:10px}}
 
-.hist-votes-legend .hist-enlarge{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-block-size:28px;padding:3px 9px;border:1px solid var(--button-border);border-radius:6px;background:var(--form);color:var(--tx);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer}
-.hist-votes-legend .hist-enlarge:hover,.hist-votes-legend .hist-enlarge[aria-pressed="true"]{border-color:var(--focus);background:var(--hover)}
-.hist-votes-legend .hist-enlarge:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.hist-enlarge svg{inline-size:13px;block-size:13px;flex:none}
+.hist-votes-legend .hist-enlarge{appearance:none;display:inline-grid;place-items:center;inline-size:60px;block-size:28px;padding:0;flex:none;border:2px solid #55a8df;border-radius:10px;background:var(--form);color:var(--tx);cursor:pointer}
+.hist-votes-legend .hist-enlarge:hover,.hist-votes-legend .hist-enlarge[aria-pressed="true"]{background:var(--hover)}
+.hist-votes-legend .hist-enlarge:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.hist-enlarge svg{inline-size:15px;block-size:15px;flex:none}
+:root[data-theme="dark"] .hist-enlarge{border-color:#75bded}
 .hist-events-expand-row{justify-content:flex-end;padding-inline:5px;min-height:28px}
 @media(max-width:700px){.hist-votes-legend .hist-enlarge{min-block-size:32px}}
 </style></head><body><div class="wrap">
@@ -1289,4 +1290,4 @@ document.addEventListener('focusin',e=>{const el=e.target.closest(chartTipSelect
 document.addEventListener('focusout',e=>{if(chartTipTarget===e.target)clearChartHover();});
 document.addEventListener('click',e=>{const el=e.target.closest(chartTipSelector);if(el?.matches('.hist-mark'))return;if(e.pointerType==='touch'&&el&&!el.matches('#tl .stack-segment,#tl .bar'))placeChartHover(el);else if(e.pointerType==='touch'||e.target.closest('#tl'))clearChartHover();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearChartHover();});window.addEventListener('scroll',()=>{if(chartTipTarget&&chartTipTarget===document.activeElement)placeChartHover(chartTipTarget);else clearChartHover();},{passive:true,capture:true});window.addEventListener('resize',clearChartHover);
-</script><script src="history.js?v=chart-expand-preview-20261214"></script></body></html>
+</script><script src="history.js?v=chart-chevron-preview-20261214"></script></body></html>

@@ -133,7 +133,7 @@ const enlargedCharts=new Set();
 const chartTall=(k,normal,tall)=>enlargedCharts.has(k)?tall:normal;
 const resizeChartButton=(k,title)=>{
  const bigger=enlargedCharts.has(k), action=bigger?(en?'Reduce chart':'הקטנה'):(en?'Enlarge chart':'הגדלה');
- return `<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${bigger?'M6 3v3H3m10 0h-3V3M3 10h3v3m4 0v-3h3':'M3 6V3h3m4 0h3v3M3 10v3h3m4 0h3v-3'}"/></svg>${action}</button>`;
+ return `<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}" title="${safe(action)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${bigger?'M3.5 6L8 10l4.5-4':'M3.5 10L8 6l4.5 4'}"/></svg></button>`;
 };
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
