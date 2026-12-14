@@ -63,10 +63,10 @@ let activeCats=new Set(data.cats.keys());
 root.querySelector('.hist-legend').innerHTML=data.cats.map((c,i)=>`<button type="button" class="hist-cat-toggle on" data-cat="${i}" aria-pressed="true">${marker(i)}${safe(c)}</button>`).join('');
 root.querySelector('.hist-legend').addEventListener('click',e=>{const b=e.target.closest('.hist-cat-toggle');if(!b)return;const c=+b.dataset.cat;if(activeCats.has(c))activeCats.delete(c);else activeCats.add(c);b.classList.toggle('on',activeCats.has(c));b.setAttribute('aria-pressed',String(activeCats.has(c)));if(events[openEvent]?.c===c&&!activeCats.has(c)){setEventExpanded(null);setTip(null);}draw();});
 const ruler=document.createElement('canvas').getContext('2d');
-function eventLabels(events,x,left,right){
+function eventLabels(events,x,left,right,laneOf){
  const labels=new Map(),font=getComputedStyle(host);ruler.font=`10px ${font.fontFamily}`;
- for(const cat of data.cats.keys()){
-  const lane=events.filter(e=>e.c===cat).map(e=>({...e,X:x(day(e.d))})).sort((a,b)=>a.X-b.X||a.i-b.i);
+ for(const laneIndex of new Set(events.map(laneOf))){
+  const lane=events.filter(e=>laneOf(e)===laneIndex).map(e=>({...e,X:x(day(e.d))})).sort((a,b)=>a.X-b.X||a.i-b.i);
   const used=lane.map(e=>[e.X-8,e.X+8]);
   const candidates=lane.filter(e=>!e.direct).flatMap(e=>[...new Set([e.s,e.t].filter(Boolean))].flatMap(text=>{
    const w=Math.ceil(ruler.measureText(text).width)+5;
@@ -142,14 +142,18 @@ function draw(){
  if(histContent.hidden){syncPeriod();return;}
  const W=historyChartUnits(),compact=shared||W<550,L=LM,R=W-LM-WW;
  const x=t=>+(L+(t-start)/(end-start)*(W-L-R)).toFixed(3), lanes=data.cats.map((_,i)=>i);
- const laneY=Object.fromEntries(lanes.map((c,i)=>[c,12+i*chartTall('events',compact?17:19,compact?34:39)]));
- const divider=laneY[lanes.at(-1)]+(activeCats.has(5)?31:12), top=8, bottom=top+chartTall('deaths',compact?74:88,compact?156:190), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
+ const split=enlargedCharts.has('events'), lanePitch=compact?19:21, groupGap=compact?4:6;
+ const laneOfId=new Map();
+ if(split)for(const c of lanes){let next=0;const items=events.filter(e=>e.c===c).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i);for(const e of items){const row=e.direct?1:next;laneOfId.set(e.i,c*2+row);next=1-row;}}
+ const laneOf=e=>split?laneOfId.get(e.i):e.c;
+ const laneYs=lanes.flatMap(c=>split?[12+c*(2*lanePitch+groupGap),12+c*(2*lanePitch+groupGap)+lanePitch]:[12+c*(compact?17:19)]);
+ const divider=laneYs.at(-1)+(activeCats.has(5)?31:12), top=8, bottom=top+chartTall('deaths',compact?74:88,compact?156:190), H=bottom+18, max=3000, y=v=>+(bottom-v*(bottom-top)/max).toFixed(2);
  const shownEvents=events.filter(e=>activeCats.has(e.c));
- const labels=eventLabels(shownEvents,x,L,W-R);
+ const labels=eventLabels(shownEvents,x,L,W-R,laneOf);
  const touchW=16/(host.querySelector('.hist-svg')?.getBoundingClientRect().width/W||1.2);
- const hitBounds=new Map();for(const c of lanes){const list=shownEvents.filter(e=>e.c===c).sort((a,b)=>a.d.localeCompare(b.d));list.forEach((e,i)=>{const X=x(day(e.d)),prev=list[i-1],next=list[i+1],left=prev?Math.max(X-touchW,(x(day(prev.d))+X)/2+.12):X-touchW,right=next?Math.min(X+touchW,(X+x(day(next.d)))/2-.12):X+touchW;hitBounds.set(e.i,[left,Math.max(0,right-left)]);});}
- const rules=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="3" y2="${divider}"/>`).join('')+Object.values(laneY).map(v=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${v}" y2="${v}"/>`).join('')+`<line class="hist-rule" x1="${L}" x2="${W-R}" y1="${divider}" y2="${divider}"/>`;
- const marks=shownEvents.map(e=>{const X=x(day(e.d)),Y=laneY[e.c],r=compact?3.4:4.7,label=labels.get(e.i),directX=Math.min(W-R-ruler.measureText(e.direct||'').width/2-7,X);return `<g class="hist-mark" style="--hist-event-color:${catColors[e.c]}" role="button" tabindex="0" data-event="${e.i}" aria-expanded="${e.i===openEvent}" data-chart-tip="${safe(e.t)} · ${date(e.d)}" aria-label="${safe(e.t)}: ${date(e.d)}"><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><rect class="event-hit" x="${hitBounds.get(e.i)[0]}" y="${Y-8.4}" width="${hitBounds.get(e.i)[1]}" height="16.8" fill="transparent" aria-hidden="true"/><path class="hist-diamond" d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="var(--hist-event-color)" pointer-events="none"/>${e.direct?`<path class="hist-direct-leader" d="M${X} ${Y+6} V${Y+10} L${directX} ${Y+13}" fill="none"/><text class="hist-event-label hist-direct-label" text-anchor="middle" x="${directX}" y="${Y+24}">${safe(e.direct)}</text>`:label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
+ const hitBounds=new Map();for(const ln of new Set(shownEvents.map(laneOf))){const list=shownEvents.filter(e=>laneOf(e)===ln).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i);list.forEach((e,i)=>{const X=x(day(e.d)),prev=list[i-1],next=list[i+1],left=prev?Math.max(X-touchW,(x(day(prev.d))+X)/2+.12):X-touchW,right=next?Math.min(X+touchW,(X+x(day(next.d)))/2-.12):X+touchW;hitBounds.set(e.i,[left,Math.max(0,right-left)]);});}
+ const rules=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="3" y2="${divider}"/>`).join('')+laneYs.map(v=>`<line class="hist-guide" x1="${L}" x2="${W-R}" y1="${v}" y2="${v}"/>`).join('')+`<line class="hist-rule" x1="${L}" x2="${W-R}" y1="${divider}" y2="${divider}"/>`;
+ const marks=shownEvents.map(e=>{const X=x(day(e.d)),Y=laneYs[laneOf(e)],r=compact?3.4:4.7,label=labels.get(e.i),directX=Math.min(W-R-ruler.measureText(e.direct||'').width/2-7,X);return `<g class="hist-mark" style="--hist-event-color:${catColors[e.c]}" role="button" tabindex="0" data-event="${e.i}" aria-expanded="${e.i===openEvent}" data-chart-tip="${safe(e.t)} · ${date(e.d)}" aria-label="${safe(e.t)}: ${date(e.d)}"><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><rect class="event-hit" x="${hitBounds.get(e.i)[0]}" y="${Y-8.4}" width="${hitBounds.get(e.i)[1]}" height="16.8" fill="transparent" aria-hidden="true"/><path class="hist-diamond" d="M${X} ${Y-r}l${r} ${r}l-${r} ${r}l-${r} -${r}Z" fill="var(--hist-event-color)" pointer-events="none"/>${e.direct?`<path class="hist-direct-leader" d="M${X} ${Y+6} V${Y+10} L${directX} ${Y+13}" fill="none"/><text class="hist-event-label hist-direct-label" text-anchor="middle" x="${directX}" y="${Y+24}">${safe(e.direct)}</text>`:label?`<text class="hist-event-label" text-anchor="middle" x="${label.x}" y="${Y+3.4}">${safe(label.text)}</text>`:''}</g>`}).join('');
  const deathGuides=D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="${top}" y2="${bottom}"/>`).join('');
  const tickValues=compact?[0,1000,2000,3000]:[0,500,1000,1500,2000,2500,3000];
  const yTicks=tickValues.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${format.format(v)}</text>`).join('');
@@ -183,6 +187,26 @@ function econLabels(k){return k==='defense'?(en?['Civilian','Defense']:['אזר�
 const isPartialUS=(k,y,j)=>k==='inflation'&&y===2025&&j===1;
 function econSources(k,y){const v=data.econSources;return k==='defense'?(y>=2014?[v.cbs5]:[v.cbs1,y>=2006?v.cbs2:data.econOld]):k==='growth'?(y<=1960?[v.madd]:[v.gdp]):y<1960?[y===1952?v.boi55:v.boicpi,v.fred]:[v.cpi,y===2025?v.bls:null];}
 function econBody(k,row){const yr=row[0];return econLabels(k).map((label,j)=>`${label}: ${Number.isFinite(row[j+1])?format.format(row[j+1]*100)+'%':en?'No data':'אין מידע'}${isPartialUS(k,yr,j)?(en?' (11 months)':' (11 חודשים)'):''}`).join(' · ');}
+function chartValueLabels(series,left,right,bottom){
+ const occupied=[],chosen=[];ruler.font=`700 9px ${getComputedStyle(host).fontFamily}`;
+ series.forEach(({name,color,points})=>{
+  if(!points.length)return;
+  const select=new Map(),add=(point,role)=>{if(!select.has(point))select.set(point,[]);select.get(point).push(role);};
+  const low=points.reduce((a,b)=>b.v<a.v?b:a),high=points.reduce((a,b)=>b.v>a.v?b:a);
+  add(points[0],'first');add(points.at(-1),'last');add(low,'min');add(high,'max');
+  for(const [point,roles] of select){chosen.push({...point,roles,name,color});}
+ });
+ return chosen.sort((a,b)=>a.x-b.x||a.y-b.y).map(p=>{
+  const w=Math.ceil(ruler.measureText(p.text).width)+4,clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),items=[];
+  for(const dy of [-10,13,-23,25,-35,37,-48,49,0])for(const dx of [0,19,-19,35,-35,54,-54,75,-75,98,-98]){
+   const x=clamp(p.x+dx,left+w/2,right-w/2),y=clamp(p.y+dy,11,bottom-1),r=[x-w/2,y-9,x+w/2,y+3];
+   const collisions=occupied.filter(o=>o[0]<r[2]+3&&o[2]>r[0]-3&&o[1]<r[3]+2&&o[3]>r[1]-2).length;
+   items.push({x,y,r,score:collisions*10000+Math.abs(x-p.x)+Math.abs(y-p.y)*1.25+(dy===0?24:0)});
+  }
+  const a=items.sort((a,b)=>a.score-b.score)[0];occupied.push(a.r);
+  return `<g class="hist-value-annotation" data-value-series="${safe(p.name)}" data-value-date="${p.date}" data-value-roles="${p.roles.join(' ')}" style="--tone:${p.color}" aria-hidden="true"><line x1="${p.x}" y1="${p.y}" x2="${a.x}" y2="${a.y-3}" stroke="var(--tone)" stroke-width=".75" opacity=".75"/><circle cx="${p.x}" cy="${p.y}" r="2" fill="var(--card)" stroke="var(--tone)"/><text class="hist-value-label" x="${a.x}" y="${a.y}" text-anchor="middle">${safe(p.text)}</text></g>`;
+ }).join('');
+}
 function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
  const baseConfig=econConfig[k],focus=k==='inflation'&&inflationFocus;
  const c=focus?{...baseConfig,range:[-2,20],ticks:[0,5,10,15,20]}:baseConfig;
@@ -194,6 +218,7 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
  if(focus){const edge=x(day('1990-01-01'));svg+=`<rect x="${left}" y="${top}" width="${Math.max(0,edge-left)}" height="${bottom-top}" fill="var(--chart-text)" opacity=".05"/><line class="hist-rule" x1="${edge}" x2="${edge}" y1="${top}" y2="${bottom}"/><text class="hist-inflation-window" x="${(left+edge)/2}" y="${(top+bottom)/2}" text-anchor="middle">${en?'1952–1989 not shown in this view':'1952–1989 לא מוצגות במבט זה'}</text>`;}
  for(let j=0;j<2;j++)for(const [keep,dash] of (k==='growth'?[[t=>t<1961,'2 3'],[t=>t>=1961,j?'4 4':'']]:[[()=>true,j?'4 4':'']])){let last=null,d='';for(const row of rows){const t=row[0],v=row[j+1];if(!keep(t)||!Number.isFinite(v)||isPartialUS(k,t,j)){last=null;continue;}d+=`${last!==null&&t===last+1?'L':'M'}${px(t)} ${y(v)} `;last=t;}svg+=`<path class="vote-line" d="${d}" stroke="${colors[j]}"${dash?` stroke-dasharray="${dash}"`:''}/>`;}
  for(const [i,row] of c.rows.entries()){if(focus&&row[0]<1990)continue;if(row.slice(1).every(v=>!Number.isFinite(v)))continue;const year=row[0],tip=`${year} · ${econBody(k,row)}`,lo=x(day(`${year}-01-01`)),hi=x(day(`${year+1}-01-01`));svg+=`<rect class="econ-year-hit" data-econ-key="${k}" data-econ-index="${i}" data-chart-tip="${safe(tip)}" tabindex="0" role="button" aria-label="${safe(tip)}" x="${lo}" y="${top}" width="${hi-lo}" height="${bottom-top}" fill="transparent"/>`;}
+ svg+=chartValueLabels(labels.map((name,j)=>({name,color:colors[j],points:rows.filter(row=>Number.isFinite(row[j+1])).map(row=>({date:row[0],v:row[j+1],x:px(row[0]),y:y(row[j+1]),text:format.format(row[j+1]*100)+'%'+(isPartialUS(k,row[0],j)?'*':'')}))})),left,right,bottom);
  svg+=years.map(a=>`<text x="${x(day(`${a}-01-01`))}" y="${H-5}" text-anchor="middle">${a}</text>`).join('');
  const focusControl=k==='inflation'?`<button type="button" data-inflation-focus>${focus?(en?'Show full history':'הצגת כל השנים'):(en?'Zoom: <bdi>1990–2025</bdi>':'זום: <bdi>1990–2025</bdi>')}</button>${focus?`<span class="inflation-scope">${en?'Linear scale: −2% to 20% · pre-1990 values hidden':'סולם ליניארי: ‎−2% עד 20% · ערכים מלפני 1990 מוסתרים'}</span>`:''}`:'';
  const topHtml=`<div class="hist-votes-legend hist-econ-legend${k==='inflation'?' hist-inflation-tools':''}" dir="${en?'ltr':'rtl'}"><b>${c.title}</b><span>${c.sub.replace(/\d{4}–\d{4}/g,m=>`<bdi>${m}</bdi>`)}</span>${labels.map((t,j)=>`<span><i style="--swatch:${colors[j]}"></i>${t}</span>`).join('')}${focusControl}${resizeChartButton(k,c.title)}</div>`;
@@ -212,9 +237,10 @@ function lowerVoteChart(mkSvg,x,years,left,right,compact){
  if(k===0)guides.push(`<line class="lower-vote-current" data-vote-gov="${D.g[i].n}" x1="${X}" x2="${X}" y1="${top}" y2="${bottom}"/>`);
  const tip=`${en?'Government':'ממשלה'} ${D.g[i].n} · ${label}: ${n} / ${voteDen} (${votePct(n)})`;
  marks.push(`<g class="lower-vote-point" role="button" tabindex="0" data-vote-index="${i}" data-chart-tip="${safe(tip)}" aria-label="${safe(tip)}"><circle cx="${X}" cy="${Y}" r="7" fill="transparent"/><circle cx="${X}" cy="${Y}" r="${k===0?3.7:3}" fill="${color}" pointer-events="none"/></g>`);return seg;}).join(' ');return `<path class="vote-line vote-${key}" data-series="${key}" d="${d}" stroke="${color}"/>`;}).join('');
+ const valueMarks=chartValueLabels(Object.values(voteMode).map(([name,color],k)=>({name,color,points:voteRows.filter(row=>Number.isFinite(row[k])).map(row=>({date:row[3],v:row[k],x:x(day(row[3])),y:y(row[k]),text:votePct(row[k])}))})),left,right,bottom);
  const ticks=years.map(a=>`<text x="${x(day(`${a}-01-01`))}" y="${H-5}" text-anchor="middle">${a}</text>`).join(''), legend=Object.values(voteMode).map(([text,color])=>`<span><i style="--swatch:${color}"></i>${safe(text)}</span>`).join('');
  const caption=en?'Share of all 120 seats. Gaps in abstentions mean the count is unverified.':'אחוז מתוך 120 מושבי הכנסת. הפסקה בקו הנמנעים מציינת שנתון ההימנעות לא אומת.';
- return `<div class="hist-votes-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels.vote}</b>${legend}<span>${caption}</span>${resizeChartButton('vote',chartLabels.vote)}</div>`+mkSvg('hist-votes-svg',H,chartLabels.vote,`<style>.lower-vote-current{display:none}.lower-vote-current.vote-selected{display:block;stroke:var(--hist-period-ink);stroke-width:1;stroke-dasharray:2 1;vector-effect:non-scaling-stroke}</style>${axes}${guides.join('')}${lines}${marks.join('')}${ticks}`);
+ return `<div class="hist-votes-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels.vote}</b>${legend}<span>${caption}</span>${resizeChartButton('vote',chartLabels.vote)}</div>`+mkSvg('hist-votes-svg',H,chartLabels.vote,`<style>.lower-vote-current{display:none}.lower-vote-current.vote-selected{display:block;stroke:var(--hist-period-ink);stroke-width:1;stroke-dasharray:2 1;vector-effect:non-scaling-stroke}</style>${axes}${guides.join('')}${lines}${marks.join('')}${valueMarks}${ticks}`);
 }
 function lowerChartClick(e){
  const enlarge=e.target.closest('[data-chart-enlarge]');

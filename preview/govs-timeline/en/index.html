@@ -313,11 +313,14 @@ html:has(.gov-summary[open]){overflow:hidden}
 @media(max-width:700px){.gov-hit,.event-hit{pointer-events:all}.page-hero h1{font-size:clamp(26px,7vw,28px)}.page-hero .page-subtitle{display:block;font-size:12px}.page-hero #intro-q{display:none}.page-actions .lang-switch a,.hist-count-toggle,.timeline-chart-tools .seg button{position:relative}.page-actions .lang-switch a::after,.hist-count-toggle::after,.timeline-chart-tools .seg button::after{content:"";position:absolute;inset:-7px -1px;border-radius:inherit}.page-actions .lang-switch a::after{inset:-9px 0}#map .mn .du{font-size:10px}}
 
 .hist-panels .hist-votes-legend:has(.hist-enlarge){position:relative;box-sizing:border-box;min-block-size:34px;padding-left:calc(6.8% + 42px);padding-right:calc(6.8% + 42px);align-items:center}
-.hist-votes-legend .hist-enlarge{appearance:none;position:absolute;top:0;right:6.8%;display:inline-grid;place-items:center;inline-size:32px;block-size:30px;padding:0;border:1px solid var(--button-on);border-radius:6px;background:var(--button-on);color:#fff;cursor:pointer}
-.hist-votes-legend .hist-enlarge:hover{background:color-mix(in srgb,var(--button-on) 82%,var(--card))}
+.hist-votes-legend .hist-enlarge{appearance:none;position:absolute;top:0;right:6.8%;display:inline-grid;place-items:center;inline-size:32px;block-size:30px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--button-on);cursor:pointer}
+.hist-votes-legend .hist-enlarge:hover{color:var(--tx)}
+:root[data-theme="dark"] .hist-votes-legend .hist-enlarge{color:color-mix(in srgb,var(--button-on) 50%,#fff)}
 .hist-votes-legend .hist-enlarge:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.hist-enlarge svg{inline-size:16px;block-size:16px}
+.hist-enlarge svg{inline-size:21px;block-size:21px}
 @media(max-width:700px){#shared-timeline[data-axis="date"] .hist-panels .hist-votes-legend:has(.hist-enlarge){position:sticky;left:0;width:var(--shared-visible,100%)}.hist-panels .hist-votes-legend:has(.hist-enlarge){padding-left:8px;padding-right:48px}.hist-votes-legend .hist-enlarge{right:6px;inline-size:35px;block-size:32px}}
+.hist-svg .hist-value-label{font-size:9px;font-weight:700;fill:var(--tone);stroke:var(--card);stroke-width:3px;stroke-linejoin:round;paint-order:stroke fill;direction:ltr;unicode-bidi:isolate}
+.hist-value-annotation{pointer-events:none}
 </style></head><body><div class="wrap">
 <header class="page-hero"><span class="page-meta"><span class="draft">Preview only</span><span class="page-updated">Page updated: <time datetime="2026-12-13">13 Dec 2026</time></span></span><div class="page-hero-copy"><div class="hero-title-row"><h1>Israel’s Governments</h1><button id="intro-q" type="button" aria-expanded="false" aria-controls="intro-sub" aria-label="About this chart">?</button></div><p class="page-subtitle" id="intro-sub">Cabinet members, political blocs, and key events since Israel’s founding.</p></div><span class="page-actions"><button id="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 12A7 7 0 0 1 8 3a7 7 0 1 0 9 9Z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m0-12.8L15 5M5 15l-1.4 1.4"/></svg><span class="tb-label" aria-hidden="true">Dark mode</span></button><span class="lang-switch" dir="ltr" role="group" aria-label="Language / שפה"><span aria-current="page">EN</span><a href="../" hreflang="he" lang="he">עב</a></span></span></header>
 <div class="card">
@@ -1293,4 +1296,4 @@ document.addEventListener('focusin',e=>{const el=e.target.closest(chartTipSelect
 document.addEventListener('focusout',e=>{if(chartTipTarget===e.target)clearChartHover();});
 document.addEventListener('click',e=>{const el=e.target.closest(chartTipSelector);if(el?.matches('.hist-mark'))return;if(e.pointerType==='touch'&&el&&!el.matches('#tl .stack-segment,#tl .bar'))placeChartHover(el);else if(e.pointerType==='touch'||e.target.closest('#tl'))clearChartHover();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearChartHover();});window.addEventListener('scroll',()=>{if(chartTipTarget&&chartTipTarget===document.activeElement)placeChartHover(chartTipTarget);else clearChartHover();},{passive:true,capture:true});window.addEventListener('resize',clearChartHover);
-</script><script src="history.js?v=chart-arrows-preview-20261214"></script></body></html>
+</script><script src="history.js?v=chart-value-labels-preview-20261214"></script></body></html>
