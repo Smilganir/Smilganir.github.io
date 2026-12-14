@@ -133,7 +133,8 @@ const enlargedCharts=new Set();
 const chartTall=(k,normal,tall)=>enlargedCharts.has(k)?tall:normal;
 const resizeChartButton=(k,title)=>{
  const bigger=enlargedCharts.has(k), action=bigger?(en?'Reduce chart':'הקטנה'):(en?'Enlarge chart':'הגדלה');
- return `<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}" title="${safe(action)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${bigger?'M3.5 6L8 10l4.5-4':'M3.5 10L8 6l4.5 4'}"/></svg></button>`;
+ const arrow=bigger?'M1.75 1.75 5.8 5.8M2.6 5.8H5.8V2.6':'M5.8 5.8 1.75 1.75M4.95 1.75H1.75V4.95';
+ return `<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}" title="${safe(action)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[0,90,180,270].map(deg=>`<path transform="rotate(${deg} 8 8)" d="${arrow}"/>`).join('')}</svg></button>`;
 };
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
