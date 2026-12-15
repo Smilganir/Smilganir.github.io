@@ -229,7 +229,8 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir='ltr';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
- for(const k of ['vote','defense','inflation','growth','homicide','deaths']){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.textContent=chartLabels[k];button.setAttribute('aria-pressed',String(charts.has(k)));controls.append(button);}host.append(controls);
+ const short=en?{vote:'Votes',defense:'Spend',inflation:'Inflation',growth:'Growth',homicide:'Murder',deaths:'Deaths'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה',homicide:'רצח',deaths:'הרוגים'};
+ for(const k of ['vote','defense','inflation','growth','homicide','deaths']){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));controls.append(button);}host.append(controls);
 }
 function lowerVoteChart(mkSvg,x,years,left,right,compact){
  const top=10,bottom=chartTall('vote',compact?86:101,compact?175:210),H=bottom+19,y=n=>+(bottom-n/voteDen*(bottom-top)).toFixed(2),values=[0,50,100];
@@ -251,7 +252,7 @@ function lowerHomicideChart(mkSvg,x,years,left,right,compact){
  const label=en?'Sources and methodology':'מקורות והערות על הנתונים';
  const top=22,bottom=chartTall('homicide',compact?119:138,compact?221:253),H=bottom+35,y=n=>+(bottom-n*(bottom-top)/330).toFixed(2),px=a=>x(yr(a)),cut=x(day('2000-01-01'));
  const filesName=en?'Police murder files':'תיקי רצח במשטרה',victimsName=en?'Criminal homicide victims':'קורבנות רצח פלילי';
- const older='var(--hist-neutral)',newer='var(--hist-eco)',connector='var(--mut)';
+ const older='var(--hom-old)',newer='var(--hom-current)',connector='var(--mut)';
  const axes=[0,100,200,300].map(n=>`<line class="hist-rule${n?'':' zero'}" x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}"/><text x="${left-4}" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
  const ticks=[...years,2026].map(a=>`<text x="${a===2026?px(a):x(day(`${a}-01-01`))}" y="${bottom+13}" text-anchor="middle">${a}</text>`).join('');
  const pth=(list,color,dash='',name='')=>`<path data-hom-line="${name}" d="${list.map(([a,n],i)=>`${i?'L':'M'}${px(a)} ${y(n)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.05" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
