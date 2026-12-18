@@ -108,10 +108,17 @@ function lowerCombinedMigration(mkSvg,x,years,left,right,compact){
  const txt=flowNote(f);
  svg+=`<g class="annual-mark" data-addon="migration" data-addon-year="${a}" data-flow-method="${method}" data-flow-coverage="${partial?'partial':'annual'}" ${net===null?'':`data-flow-net="${net}"`} data-chart-tip="${safe(`${a} · ${txt}`)}" aria-label="${safe(`${a} · ${txt}`)}" role="button" tabindex="0"><rect x="${lo}" y="${top}" width="${hi-lo}" height="${bottom-top}" fill="transparent" aria-hidden="true"/>${shapes.join('')}</g>`;
  }
- const partX=(x(day('2026-01-01'))+x(day('2026-11-01')))/2;
- const find=a=>flowYears.find(f=>f.year===a);
- const labelSet=(yrs,tone,name,v,signed=true)=>({name,color:tone,points:yrs.map(a=>{const f=find(a),n=v(f);return {date:a,v:n,x:a===2026?partX:X(a),y:y(n),text:(signed?flowK(n):flowK(n).replace(/^\+/,''))+(a===2026?'*':'')};})});
- svg+=chartValueLabels([labelSet([1949,1990,2025,2026],colors[0],flowText.imm,f=>f.aliyah+(f.ret??0),false),labelSet([2024],colors[2],flowText.out,f=>-f.out),labelSet([1990,2025,2026],colors[3],flowText.net,f=>f.net)],left,right,bottom,true)+extraAxis(x,years,H);
+ const find=a=>flowYears.find(f=>f.year===a),partX=(x(day('2026-01-01'))+x(day('2026-11-01')))/2;
+ const label=(a,v,color,signed=true)=>({a,x:a===2026?partX:X(a),y:y(v),color,text:(signed?flowK(v):flowK(v).replace(/^\+/,''))+(a===2026?'*':'')});
+ const incoming=f=>f.aliyah+(f.ret??0), candidates=[label(2026,find(2026).net,colors[3]),label(2026,incoming(find(2026)),colors[0],false),label(2025,find(2025).net,colors[3]),label(2024,-find(2024).out,colors[2]),label(1949,incoming(find(1949)),colors[0],false),label(1990,find(1990).net,colors[3])];
+ ruler.font=`700 9px ${getComputedStyle(host).fontFamily}`;
+ const placed=[],gap=3,edge=right+4;
+ for(const p of candidates){const inGutter=p.a>=2024,w=Math.ceil(ruler.measureText(p.text).width)+4,xx=inGutter?edge+6:p.x,yy=inGutter?p.y+3:Math.max(11,y(incoming(find(p.a)))-8);
+  const r=[inGutter?xx-2:xx-w/2,yy-10,inGutter?xx+w:xx+w/2,yy+4];
+  if(yy<11||yy>bottom+3||r[0]<left||r[2]>right+(inGutter?72:-3)||placed.some(o=>o[0]<r[2]+gap&&o[2]>r[0]-gap&&o[1]<r[3]+gap&&o[3]>r[1]-gap))continue;
+  placed.push(r);svg+=`<g class="hist-value-annotation" data-flow-label-year="${p.a}" style="--tone:${p.color}" aria-hidden="true">${inGutter?`<line x1="${p.x}" y1="${p.y}" x2="${xx-3}" y2="${p.y}" stroke="var(--tone)" stroke-width=".7" opacity=".55"/>`:''}<text class="hist-value-label" x="${xx}" y="${yy}" text-anchor="${inGutter?'start':'middle'}">${p.text}</text></g>`;
+ }
+ svg+=extraAxis(x,years,H);
  const legend=`<div class="hist-votes-legend annual-legend flow-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels[k]}</b><span>${en?'People (k = thousands)':'נפשות (k = אלפים)'}</span>${[flowText.imm,flowText.ret,flowText.out,flowText.net].map((n,j)=>`<span><i style="--swatch:${colors[j]}"></i>${n}</span>`).join('')}${resizeChartButton(k,chartLabels[k])}</div>`;
  const summary=en?'* 2026: preliminary, Jan–Oct. 1948: partial aliyah. No balance before 1990.':'* 2026: ינואר–אוקטובר, נתון ארעי. 1948: עלייה בחלק מהשנה. אין מאזן לפני 1990.';
  const compare=en?'The balance is illustrative, not the official CBS migration balance: aliyah + returning Israelis − departing Israelis. Aliyah uses the year of immigration (or status change). Departures and returns use the crossing year in the old series (1990–2009) and year of determination, one year after crossing, from 2010. Each black mark shows one year. The dashed vertical line marks the change of method; overlapping values are never added together. Partial 2026 compares the same reporting months, not underlying crossing months. Earlier bars show aliyah alone, not zero returns/departures.':'המאזן להמחשה ואינו מאזן ההגירה הרשמי של הלמ״ס: עולים + ישראלים חוזרים פחות ישראלים יוצאים. העלייה לפי שנת העלייה או שינוי המעמד. היציאה והחזרה לפי שנת מעבר הגבול בשיטה הישנה (1990–2009) ולפי שנת הקביעה, שנה אחרי המעבר, מ־2010. כל פס שחור מציג שנה אחת. הקו האנכי המקווקו מסמן את שינוי השיטה; בשנות החפיפה לא מחברים בין השיטות. ב־2026 מדובר באותם חודשי דיווח, לא באותם חודשי מעבר בפועל. בשנים מוקדמות העמודות כוללות עלייה בלבד, לא אפס חוזרים או יוצאים.';
@@ -317,7 +324,7 @@ function econLabels(k){return k==='defense'?(en?['Civilian','Defense']:['אזר�
 const isPartialUS=(k,y,j)=>k==='inflation'&&y===2025&&j===1;
 function econSources(k,y){const v=data.econSources;return k==='defense'?(y>=2014?[v.cbs5]:[v.cbs1,y>=2006?v.cbs2:data.econOld]):k==='growth'?(y<=1960?[v.madd]:[v.gdp]):y<1960?[y===1952?v.boi55:v.boicpi,v.fred]:[v.cpi,y===2025?v.bls:null];}
 function econBody(k,row){const yr=row[0];return econLabels(k).map((label,j)=>`${label}: ${Number.isFinite(row[j+1])?format.format(row[j+1]*100)+'%':en?'No data':'אין מידע'}${isPartialUS(k,yr,j)?(en?' (11 months)':' (11 חודשים)'):''}`).join(' · ');}
-function chartValueLabels(series,left,right,bottom,fitNearby=false){
+function chartValueLabels(series,left,right,bottom){
  const occupied=[],chosen=[];ruler.font=`700 9px ${getComputedStyle(host).fontFamily}`;
  series.forEach(({name,color,points})=>{
   if(!points.length)return;
@@ -333,8 +340,8 @@ function chartValueLabels(series,left,right,bottom,fitNearby=false){
    const collisions=occupied.filter(o=>o[0]<r[2]+3&&o[2]>r[0]-3&&o[1]<r[3]+2&&o[3]>r[1]-2).length;
    items.push({x,y,r,score:collisions*10000+Math.abs(x-p.x)+Math.abs(y-p.y)*1.25+(dy===0?24:0)});
   }
-  const a=items.sort((a,b)=>a.score-b.score)[0];if(fitNearby&&(a.score>=10000||Math.abs(a.x-p.x)>30||Math.abs(a.y-p.y)>24))return '';occupied.push(a.r);
-  return `<g class="hist-value-annotation" data-value-series="${safe(p.name)}" data-value-date="${p.date}" data-value-roles="${p.roles.join(' ')}" style="--tone:${p.color}" aria-hidden="true"><line x1="${p.x}" y1="${p.y}" x2="${a.x}" y2="${a.y-3}" stroke="var(--tone)" stroke-width=".75" opacity=".75"/>${fitNearby?'':`<circle cx="${p.x}" cy="${p.y}" r="2" fill="var(--card)" stroke="var(--tone)"/>`}<text class="hist-value-label" x="${a.x}" y="${a.y}" text-anchor="middle">${safe(p.text)}</text></g>`;
+  const a=items.sort((a,b)=>a.score-b.score)[0];occupied.push(a.r);
+  return `<g class="hist-value-annotation" data-value-series="${safe(p.name)}" data-value-date="${p.date}" data-value-roles="${p.roles.join(' ')}" style="--tone:${p.color}" aria-hidden="true"><line x1="${p.x}" y1="${p.y}" x2="${a.x}" y2="${a.y-3}" stroke="var(--tone)" stroke-width=".75" opacity=".75"/><circle cx="${p.x}" cy="${p.y}" r="2" fill="var(--card)" stroke="var(--tone)"/><text class="hist-value-label" x="${a.x}" y="${a.y}" text-anchor="middle">${safe(p.text)}</text></g>`;
  }).join('');
 }
 function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
