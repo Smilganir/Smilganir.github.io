@@ -96,12 +96,34 @@ const flowYears=annualData.aliyah.concat([[2026,part24.aliyah]]).map(([year,aliy
  return {year,aliyah,ret,out,net,method:!row?'only':old?'old':'new',partial:year===1948||year===2026};
 });
 function flowNote(f){const {year,aliyah,ret,out,net,method}=f;const msg=[`${flowText.imm}: ${annualInt.format(aliyah)}`];if(out===null)msg.push(flowText.noNet);else msg.push(`${flowText.ret}: ${annualInt.format(ret)}`,`${flowText.out}: ${annualInt.format(out)}`,`${flowText.net}: ${balanceNumber(net)}`,method==='old'?(en?'Old CBS method: exit/return year.':'שיטה ישנה: שנת יציאה או חזרה.'):(en?'New CBS method: exit/return are dated by determination year (one year after crossing).':'שיטה חדשה: יציאה וחזרה לפי שנת הקביעה, שנה אחרי מעבר הגבול.'));if(year===1948)msg.push(en?'Partial: 15 May–31 December.':'חלקית: 15 במאי–31 בדצמבר.');if(year===2026)msg.push(flowText.partial);return msg.join(' · ');}
+function filteredFlowLabels(left,right,bottom,colors,flowRects,y){
+ const active=flowRects.filter(f=>f.r>=left+1&&f.l<=right-1);if(!active.length)return '';
+ const rooms=[],gap=3; const overlap=(a,b,d=gap)=>a[0]<b[2]+d&&a[2]>b[0]-d&&a[1]<b[3]+d&&a[3]>b[1]-d;
+ const inbound=f=>f.aliyah+(f.ret??0),recent=active.at(-1),first=active[0],hi=active.reduce((a,b)=>inbound(b)>inbound(a)?b:a),out=active.filter(f=>f.out!==null),maxOut=out.reduce((a,b)=>!a||b.out>a.out?b:a,null),nets=active.filter(f=>f.net!==null),hiNet=nets.reduce((a,b)=>!a||b.net>a.net?b:a,null);
+ const values={net:f=>f.net,ins:inbound,out:f=>f.out===null?null:-f.out},tones={net:colors[3],ins:colors[0],out:colors[2]};
+ const candidates=[[recent,'net'],[recent,'ins'],[maxOut,'out'],[hi,'ins'],[first,'net'],[first,'ins'],[hiNet,'net'],[recent,'out']];
+ const shapes=active.flatMap(f=>[[f.l,y(inbound(f)),f.r,y(0)],[f.l,y(0),f.r,y(-(f.out??0))],...(f.net===null?[]:[[f.l,y(f.net)-1.5,f.r,y(f.net)+1.5]])]);
+ ruler.font=`700 9px ${getComputedStyle(host).fontFamily}`;
+ return candidates.map(([f,key])=>{
+  if(!f)return '';const val=values[key](f),token=`${f.year}-${key}`;if(val===null||rooms.some(r=>r.token===token)||(key==='out'&&f===recent&&recent!==maxOut&&rooms.some(r=>r.token===`${maxOut?.year}-out`)))return '';
+  const title=(key==='ins'?flowK(val).replace(/^\+/,''):flowK(val))+(f.partial?'*':''),w=Math.ceil(ruler.measureText(title).width)+6,x=(f.l+f.r)/2,Y=y(val),options=[];
+  const opp=(xx,yy,gutter)=>{const l=gutter?xx-2:xx-w/2,r=gutter?xx+w:xx+w/2,rect=[l,yy-11,r,yy+4];if(l<left||r>(gutter?right+72:right-2)||yy<11||yy>bottom+3||rooms.some(other=>overlap(other.rect,rect))||shapes.some(shape=>overlap(shape,rect,1)))return;options.push({xx,yy,rect,gutter});};
+  if((f===recent||key==='out')&&right-f.r<100)opp(right+10,Y+3,true);
+  if(key==='out')for(const dy of [13,20,27])opp(Math.max(left+w/2,Math.min(right-w/2-3,x)),Y+dy,false);
+  if(key!=='out')for(const dy of [-7,-15,-25])opp(Math.max(left+w/2,Math.min(right-w/2-3,x)),Math.min(Y,y(inbound(f)))+dy,false);
+  if(!options.length)return '';const {xx,yy,rect,gutter}=options[0];rooms.push({rect,token});
+  const a=gutter?f.r:x,b=gutter?xx-3:xx,endY=gutter?Y:key==='out'?yy-11:yy+3;
+  return `<g class="hist-value-annotation" data-flow-label-year="${f.year}" style="--tone:${tones[key]}" aria-hidden="true"><line x1="${a}" y1="${Y}" x2="${b}" y2="${endY}" stroke="var(--tone)" stroke-width=".7" opacity=".55"/><text class="hist-value-label" x="${xx}" y="${yy}" text-anchor="${gutter?'start':'middle'}">${title}</text></g>`;
+ }).join('');
+}
 function lowerCombinedMigration(mkSvg,x,years,left,right,compact){
  const k='migration',top=12,bottom=chartTall(k,compact?140:175,compact?215:255),H=bottom+19,y=v=>+(bottom-(v+100000)*(bottom-top)/350000).toFixed(2),X=a=>x(yr(a)),zero=y(0),colors=['var(--flow-in)','var(--flow-ret)','var(--flow-out)','var(--flow-net)'];
+ const flowRects=[];
  let svg=extraGrid(x,left,right,top,bottom,[-100000,-50000,0,50000,100000,150000,200000,250000],y,n=>String(n/1000).replace('-','−'));
  const boundary=x(day('2010-01-01'));
  svg+=`<line class="annual-break" x1="${boundary}" x2="${boundary}" y1="${top}" y2="${bottom}" data-flow-method-break="2010"/>`;
- for(const f of flowYears){if(!rangeYearOverlaps(f.year))continue;const {year:a,aliyah:v,ret,out,net,method,partial}=f,lo=x(day(a===1948?'1948-05-15':`${a}-01-01`)),hi=x(day(a===2026?'2026-11-01':`${a+1}-01-01`)),span=hi-lo,l=lo+.11*span,w=.78*span;
+ for(const f of flowYears){if(!rangeYearOverlaps(f.year)||(f.year===2026&&rangeStart()>=day('2026-11-01')))continue;const {year:a,aliyah:v,ret,out,net,method,partial}=f,lo=x(day(a===1948?'1948-05-15':`${a}-01-01`)),hi=x(day(a===2026?'2026-11-01':`${a+1}-01-01`)),span=hi-lo,l=lo+.11*span,w=.78*span;
+ flowRects.push({...f,l:Math.max(left,l),r:Math.min(right,l+w)});
  const bar=(key,value,from,to,color)=>`<rect class="flow-bar${partial?' flow-partial':''}" data-flow-series="${key}" data-flow-value="${value}" x="${l}" y="${Math.min(y(from),y(to))}" width="${w}" height="${Math.abs(y(from)-y(to))}" style="--flow-tone:${color}"/>`;
  const shapes=[bar('aliyah',v,0,v,colors[0])];if(out!==null)shapes.push(bar('return',ret,v,v+ret,colors[1]),bar('departure',-out,0,-out,colors[2]));
  if(net!==null){const yy=y(net);shapes.push(`<line class="flow-net-mark${partial?' flow-net-partial':''}" data-flow-net-mark="${a}" x1="${lo+.13*span}" x2="${hi-.13*span}" y1="${yy}" y2="${yy}"/>`);}
@@ -113,7 +135,8 @@ function lowerCombinedMigration(mkSvg,x,years,left,right,compact){
  const incoming=f=>f.aliyah+(f.ret??0), candidates=[label(2026,find(2026).net,colors[3]),label(2026,incoming(find(2026)),colors[0],false),label(2025,find(2025).net,colors[3]),label(2024,-find(2024).out,colors[2]),label(1949,incoming(find(1949)),colors[0],false),label(1990,find(1990).net,colors[3])];
  ruler.font=`700 9px ${getComputedStyle(host).fontFamily}`;
  const placed=[],gap=3,edge=right+4;
- for(const p of candidates){if(hasGovRange())continue;const inGutter=p.a>=2024,w=Math.ceil(ruler.measureText(p.text).width)+4,xx=inGutter?edge+6:p.x,yy=inGutter?p.y+3:Math.max(11,y(incoming(find(p.a)))-8);
+ if(hasGovRange())svg+=filteredFlowLabels(left,right,bottom,colors,flowRects,y);
+ else for(const p of candidates){const inGutter=p.a>=2024,w=Math.ceil(ruler.measureText(p.text).width)+4,xx=inGutter?edge+6:p.x,yy=inGutter?p.y+3:Math.max(11,y(incoming(find(p.a)))-8);
   const r=[inGutter?xx-2:xx-w/2,yy-10,inGutter?xx+w:xx+w/2,yy+4];
   if(yy<11||yy>bottom+3||r[0]<left||r[2]>right+(inGutter?72:-3)||placed.some(o=>o[0]<r[2]+gap&&o[2]>r[0]-gap&&o[1]<r[3]+gap&&o[3]>r[1]-gap))continue;
   placed.push(r);svg+=`<g class="hist-value-annotation" data-flow-label-year="${p.a}" style="--tone:${p.color}" aria-hidden="true">${inGutter?`<line x1="${p.x}" y1="${p.y}" x2="${xx-3}" y2="${p.y}" stroke="var(--tone)" stroke-width=".7" opacity=".55"/>`:''}<text class="hist-value-label" x="${xx}" y="${yy}" text-anchor="${inGutter?'start':'middle'}">${p.text}</text></g>`;
@@ -294,7 +317,7 @@ function draw(){
  const years=compact?[1950,1970,1990,2010,2023]:[1950,1960,1970,1980,1990,2000,2010,2020,2023];
  const xTicks=hasGovRange()?extraAxis(x,years,H):years.map(v=>`<text class="${v===2023?'hist-2023-tick':''}" x="${x(day(`${v}-01-01`))}" y="${H-5}" text-anchor="${compact&&v===2023?'end':'middle'}">${v}</text>`).join('');
  const memorial=new Map(data.memorial);
- const peaks=[1973,2023].map(a=>{const c=data.civilian.find(([year])=>year===a)?.[1]??0,m=memorial.get(a)??0;return `<text class="hist-peak-label" x="${x(yr(a))}" y="${y(c+m)-4}" style="direction:ltr;unicode-bidi:isolate" text-anchor="middle"><tspan class="hist-peak-year" font-weight="400">${a}</tspan><tspan font-weight="400"> · </tspan><tspan class="hist-peak-count" fill="var(--hist-burgundy)" font-weight="700">${format.format(c)}</tspan><tspan font-weight="400"> / </tspan><tspan class="hist-peak-count" fill="var(--hist-memorial)" font-weight="700">${format.format(m)}</tspan></text>`;}).join('');
+ const peaks=hasGovRange()?chartValueLabels([1,2].map((j)=>({name:j===1?(en?'Civilian deaths':'חללים אזרחים'):(en?'Security-force deaths':'חללי מערכות ישראל'),color:j===1?'var(--hist-burgundy)':'var(--hist-memorial-edge)',points:data.civilian.filter(([a])=>memorial.has(a)).map(([a,c])=>{const m=memorial.get(a),v=j===1?c:m;return {date:a,v,x:x(yr(a)),y:y(j===1?c:c+m),text:format.format(v)+(a===2026?'*':'')};})})),L,W-R,bottom):[1973,2023].map(a=>{const c=data.civilian.find(([year])=>year===a)?.[1]??0,m=memorial.get(a)??0;return `<text class="hist-peak-label" x="${x(yr(a))}" y="${y(c+m)-4}" style="direction:ltr;unicode-bidi:isolate" text-anchor="middle"><tspan class="hist-peak-year" font-weight="400">${a}</tspan><tspan font-weight="400"> · </tspan><tspan class="hist-peak-count" fill="var(--hist-burgundy)" font-weight="700">${format.format(c)}</tspan><tspan font-weight="400"> / </tspan><tspan class="hist-peak-count" fill="var(--hist-memorial)" font-weight="700">${format.format(m)}</tspan></text>`;}).join('');
  const display=data.civilian.map(([a,c],i)=>{
   const m=memorial.get(a); if(m==null)return '';
   const lo=x(day(`${a}-01-01`)),hi=x(day(`${a+1}-01-01`)),span=hi-lo,pad=span*.13,left=lo+pad,width=span-2*pad,partial=a===2026;
@@ -455,8 +478,9 @@ function lowerHomicideChart(mkSvg,x,years,left,right,compact){
  const series=pth(files.slice(0,split),older,'','cases-before')+pth(files.slice(split),older,'','cases-after')+pth(files.slice(split-1,split+1),older,'3 4','missing-bridge')+pth([files.at(-1),vict[0]],connector,'2 4','definition-bridge')+pth(vict,newer,'','victims');
  const dots=(rows,name,color)=>rows.map(([a,n])=>`<circle data-hom-year="${a}" data-hom-value="${n}" data-chart-tip="${safe(`${a} · ${name}: ${n}`)}" cx="${px(a)}" cy="${y(n)}" r="2.6" fill="${color}"><title>${safe(`${a} · ${name}: ${n}`)}</title></circle>`).join('');
  const marker=chartPartialMark('homicide',x,y,top,bottom,[newer],[partial],countPartial.homicide.note);
+ const numbers=hasGovRange()?chartValueLabels([[files,older,filesName],[vict,newer,victimsName]].map(([group,color,name])=>({name,color,points:group.map(([a,v])=>({date:a,v,x:px(a),y:y(v),text:format.format(v)}))})),left,right,bottom):'';
  const info=`<button type="button" class="hom-info" data-hom-info aria-haspopup="dialog" aria-controls="homicide-method" aria-expanded="false" aria-label="${safe(label)}" title="${safe(label)}"><span aria-hidden="true">i</span></button>`;
- return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>) · ${en?'includes nationalist cases':'כולל רקע לאומני'}</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span>${info}${resizeChartButton('homicide',title)}</div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${ticks}${missing}`);
+ return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>) · ${en?'includes nationalist cases':'כולל רקע לאומני'}</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span>${info}${resizeChartButton('homicide',title)}</div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${numbers}${ticks}${missing}`);
 }
 const homicideDialog=document.getElementById('homicide-method');
 homicideDialog.addEventListener('close',()=>{const b=host.querySelector('[data-hom-info]');b?.setAttribute('aria-expanded','false');b?.focus({preventScroll:true});});
