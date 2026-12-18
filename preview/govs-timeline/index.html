@@ -992,7 +992,7 @@ function show(i){
 }
 function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function roleText(m,pm){const du=m[1]||'';return pm?(du&&du.startsWith('ראש הממשלה')?du:'ראש הממשלה'+(du?' · '+du:'')):du}
-function card(m,g,pm,kind,label,gridPortrait=false){const p=D.p[m[0]],blocKey=blocOf(g,m),bloc=pm&&blocKey==='right'?C.r:(B2[blocKey]||B2.none),key=`${g.n}|${m[0]}|${kind}`;
+function card(m,g,pm,kind,label,gridPortrait=false){const p=D.p[m[0]],blocKey=blocOf(g,m),bloc=B2[blocKey]||B2.none,key=`${g.n}|${m[0]}|${kind}`;
  const imgId=pm?p[2]:p[5];
  const picture=imgId?`<img alt="" width="144" height="144" ${pm?'fetchpriority="high"':'decoding="async"'} src="${gridPortrait?'pm-grid':pm?'img':'heads'}/${safe(imgId)}${gridPortrait&&m[0]===2198?'-photo':''}.webp${[482,2179,2652].includes(m[0])?'?v=20261213-cutout2':m[0]===30677?'?v=20261212-crop':''}">`:`<span class="ini" aria-label="אין תמונה מאומתת">${safe(ini(p[0]))}</span>`;
  const du=label??roleText(m,pm), est=!!m[8]||Boolean(partyMoved(g,m)), late=kind==='d'&&!m[5];
