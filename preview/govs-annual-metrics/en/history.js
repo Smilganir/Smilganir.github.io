@@ -662,7 +662,12 @@ function annotateRangePick(gov){
  tip.append(row);
 }
 function lowerChartClick(e){
- const topic=e.target.closest('[data-chart-group]');if(topic){const add=chartGroups[topic.dataset.chartGroup].filter(k=>!charts.has(k));if(add.length){add.forEach(k=>charts.add(k));draw();}return;}
+ const topic=e.target.closest('[data-chart-group]');if(topic){
+  const keys=chartGroups[topic.dataset.chartGroup], wasFull=keys.every(k=>charts.has(k));
+  if(wasFull){keys.forEach(k=>charts.delete(k));clearChartHover();if(keys.includes(tip.dataset.kind))setTip(null);}
+  else keys.forEach(k=>charts.add(k));
+  draw();return;
+ }
 
  if(e.target.closest('[data-clear-lower-charts]')){if(hasExtraChart()){for(const k of charts)enlargedCharts.delete(k);charts.clear();clearChartHover();if(tip.dataset.kind)setTip(null);draw();host.querySelector(`[data-lower-chart="${initialCharts[0]}"]`)?.focus({preventScroll:true});}return;}
  const info=e.target.closest('[data-chart-info]');if(info){openChartInfo(info);return;}
