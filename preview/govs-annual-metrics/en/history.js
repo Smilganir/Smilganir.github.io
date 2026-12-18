@@ -8,13 +8,16 @@ const requestedChart=new URLSearchParams(location.search).get('chart');
 const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:['deaths'];
 const charts=new Set(initialCharts), hasExtraChart=()=>[...charts].some(k=>!initialCharts.includes(k));
 const chartOrder=['deaths','homicide','roads','growth','inflation','defense','vote','migration','unemployment','deficit','poverty'];
+const openChartGroups=new Set();
 const chartGroups={security:['deaths','defense'],society:['homicide','roads','migration','poverty'],economy:['growth','inflation','unemployment','deficit']};
 const groupNames=en?{security:'Security',society:'Society',economy:'Economy'}:{security:'ביטחון',society:'חברה',economy:'כלכלה'};
 function syncChartGroups(control){
  for(const button of control.querySelectorAll('[data-chart-group]')){
-  const keys=chartGroups[button.dataset.chartGroup], count=keys.filter(k=>charts.has(k)).length;
+  const id=button.dataset.chartGroup, keys=chartGroups[id], count=keys.filter(k=>charts.has(k)).length, isOpen=openChartGroups.has(id);
   const state=count===keys.length?'true':count?'mixed':'false';
-  button.setAttribute('aria-pressed',state);button.firstElementChild.textContent=state==='true'?'✓':state==='mixed'?'−':'+';
+  button.setAttribute('aria-expanded',String(isOpen));button.dataset.selection=state;
+  button.firstElementChild.textContent=isOpen?(state==='mixed'?'−':state==='true'?'✓':'▾'):'▸';
+  control.querySelector(`[data-chart-members="${id}"]`).hidden=!isOpen;
  }
 }
 let inflationFocus=true;
@@ -517,13 +520,15 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
  const short=en?{vote:'Votes',defense:'Spend',inflation:'Inflation',growth:'Growth',homicide:'Murder',roads:'Roads',deaths:'Deaths',aliyah:'Aliyah',unemployment:'Unemp.',deficit:'Deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה',homicide:'רצח',roads:'דרכים',deaths:'הרוגים',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון',migration:'הגירה',poverty:'עוני'};
- const group=document.createElement('div');group.className='chart-group-shortcuts';group.setAttribute('role','group');group.setAttribute('aria-label',en?'Add charts by topic':'הוספת גרפים לפי נושא');
+ const group=document.createElement('div');group.className='chart-group-shortcuts';group.setAttribute('role','group');group.setAttribute('aria-label',en?'Charts by topic':'גרפים לפי נושא');
+ const members=document.createElement('div');members.className='chart-group-members';const sections={};
  for(const [key,keys] of Object.entries(chartGroups)){
-  const b=document.createElement('button'), glyph=document.createElement('span');b.type='button';b.dataset.chartGroup=key;b.title=keys.map(k=>chartLabels[k]).join(' · ');glyph.setAttribute('aria-hidden','true');b.append(glyph,groupNames[key]);group.append(b);
+  const b=document.createElement('button'), glyph=document.createElement('span');b.type='button';b.dataset.chartGroup=key;b.id=`chart-group-${key}`;b.setAttribute('aria-controls',`chart-members-${key}`);b.title=keys.map(k=>chartLabels[k]).join(' · ');glyph.setAttribute('aria-hidden','true');b.append(glyph,groupNames[key]);group.append(b);
+  const panel=document.createElement('section');panel.id=`chart-members-${key}`;panel.dataset.chartMembers=key;panel.setAttribute('aria-labelledby',b.id);panel.hidden=true;const row=document.createElement('div');row.className='chart-member-buttons';panel.append(row);sections[key]=row;members.append(panel);
  }
- controls.append(group);syncChartGroups(controls);
- const annualButtons=document.createElement('div');annualButtons.className='annual-chart-buttons';
- for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));(annualLabels.includes(k)?annualButtons:controls).append(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);
+ controls.append(group,members);syncChartGroups(controls);
+ const annualButtons=document.createElement('div');annualButtons.className='annual-chart-buttons chart-standalone';
+ for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));const section=Object.keys(chartGroups).find(key=>chartGroups[key].includes(k));(section?sections[section]:annualButtons).append(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);
  const compare=document.createElement('button');compare.type='button';compare.className='term-compare-entry';compare.dir=en?'ltr':'rtl';compare.setAttribute('aria-haspopup','dialog');compare.setAttribute('aria-controls','term-comparison-popup');const label=en?'Compare governments':'השוואת ממשלות';compare.setAttribute('aria-label',label);const full=document.createElement('span');full.className='term-compare-long';full.textContent=label;const compact=document.createElement('span');compact.className='term-compare-short';compact.textContent=en?'Compare':'השוואת ממשלות';compare.append(full,compact);const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.className='term-compare-arrow';arrow.textContent='▣';compare.append(arrow);if(en)annualButtons.prepend(compare);else annualButtons.append(compare);
  controls.append(annualButtons);host.append(controls);
 }
@@ -663,13 +668,13 @@ function annotateRangePick(gov){
 }
 function lowerChartClick(e){
  const topic=e.target.closest('[data-chart-group]');if(topic){
-  const keys=chartGroups[topic.dataset.chartGroup], wasFull=keys.every(k=>charts.has(k));
-  if(wasFull){keys.forEach(k=>charts.delete(k));clearChartHover();if(keys.includes(tip.dataset.kind))setTip(null);}
-  else keys.forEach(k=>charts.add(k));
+  const id=topic.dataset.chartGroup, keys=chartGroups[id];
+  if(openChartGroups.has(id)){openChartGroups.delete(id);keys.forEach(k=>charts.delete(k));clearChartHover();if(keys.includes(tip.dataset.kind))setTip(null);}
+  else{openChartGroups.add(id);keys.forEach(k=>charts.add(k));}
   draw();return;
  }
 
- if(e.target.closest('[data-clear-lower-charts]')){if(hasExtraChart()){for(const k of charts)enlargedCharts.delete(k);charts.clear();clearChartHover();if(tip.dataset.kind)setTip(null);draw();host.querySelector(`[data-lower-chart="${initialCharts[0]}"]`)?.focus({preventScroll:true});}return;}
+ if(e.target.closest('[data-clear-lower-charts]')){if(hasExtraChart()){for(const k of charts)enlargedCharts.delete(k);charts.clear();openChartGroups.clear();clearChartHover();if(tip.dataset.kind)setTip(null);draw();host.querySelector('[data-chart-group]')?.focus({preventScroll:true});}return;}
  const info=e.target.closest('[data-chart-info]');if(info){openChartInfo(info);return;}
  const mark=e.target.closest('[data-vote-index],[data-econ-key],[data-road-index],[data-annual-key],[data-addon],[data-hom-year]');
  const gov=mark?filterFromChart(e,mark):null;
