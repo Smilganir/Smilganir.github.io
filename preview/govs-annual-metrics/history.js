@@ -8,6 +8,15 @@ const requestedChart=new URLSearchParams(location.search).get('chart');
 const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:['deaths'];
 const charts=new Set(initialCharts), hasExtraChart=()=>[...charts].some(k=>!initialCharts.includes(k));
 const chartOrder=['deaths','homicide','roads','growth','inflation','defense','vote','migration','unemployment','deficit','poverty'];
+const chartGroups={security:['deaths','defense'],society:['homicide','roads','migration','poverty'],economy:['growth','inflation','unemployment','deficit']};
+const groupNames=en?{security:'Security',society:'Society',economy:'Economy'}:{security:'ביטחון',society:'חברה',economy:'כלכלה'};
+function syncChartGroups(control){
+ for(const button of control.querySelectorAll('[data-chart-group]')){
+  const keys=chartGroups[button.dataset.chartGroup], count=keys.filter(k=>charts.has(k)).length;
+  const state=count===keys.length?'true':count?'mixed':'false';
+  button.setAttribute('aria-pressed',state);button.firstElementChild.textContent=state==='true'?'✓':state==='mixed'?'−':'+';
+ }
+}
 let inflationFocus=true;
 const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,147],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
 const chartLabels=en?{deaths:'Deaths',homicide:'Homicide',roads:'Road deaths',vote:'Investiture votes',growth:'GDP growth per person',defense:'Public consumption',inflation:'Inflation',aliyah:'Aliyah',unemployment:'Unemployment',deficit:'General government deficit (% of GDP)',migration:'Aliyah, return and emigration',poverty:'Poverty and inequality'}:{deaths:'חללים והרוגי איבה',homicide:'רצח',roads:'הרוגים בתאונות דרכים',vote:'הצבעת כינון',growth:'צמיחה לנפש',defense:'צריכה ציבורית',inflation:'אינפלציה',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון הממשלה הרחבה (% מהתמ״ג)',migration:'עלייה, חזרה וירידה מהארץ',poverty:'עוני ואי־שוויון'};
@@ -446,6 +455,7 @@ function draw(){
  after.innerHTML=chartOrder.filter(k=>charts.has(k)).map(k=>(renderChart[k]?.()??(annualLabels.includes(k)?lowerAnnualChart(k,mkSvg,x,years,L,W-R,compact):lowerEconomicChart(k,mkSvg,x,years,L,W-R,compact)))).join('');
 
  for(const button of control.querySelectorAll('[data-lower-chart]'))button.setAttribute('aria-pressed',String(charts.has(button.dataset.lowerChart)));
+ syncChartGroups(control);
  control.querySelector('[data-clear-lower-charts]').hidden=!hasExtraChart();
  if(hasGovRange())applyRangeClip(L,W-R,W);
  host.scrollLeft=was;
@@ -507,6 +517,11 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
  const short=en?{vote:'Votes',defense:'Spend',inflation:'Inflation',growth:'Growth',homicide:'Murder',roads:'Roads',deaths:'Deaths',aliyah:'Aliyah',unemployment:'Unemp.',deficit:'Deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה',homicide:'רצח',roads:'דרכים',deaths:'חללים והרוגי איבה',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון',migration:'הגירה',poverty:'עוני'};
+ const group=document.createElement('div');group.className='chart-group-shortcuts';group.setAttribute('role','group');group.setAttribute('aria-label',en?'Add charts by topic':'הוספת גרפים לפי נושא');
+ for(const [key,keys] of Object.entries(chartGroups)){
+  const b=document.createElement('button'), glyph=document.createElement('span');b.type='button';b.dataset.chartGroup=key;b.title=keys.map(k=>chartLabels[k]).join(' · ');glyph.setAttribute('aria-hidden','true');b.append(glyph,groupNames[key]);group.append(b);
+ }
+ controls.append(group);syncChartGroups(controls);
  const annualButtons=document.createElement('div');annualButtons.className='annual-chart-buttons';
  for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));(annualLabels.includes(k)?annualButtons:controls).append(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);
  const compare=document.createElement('button');compare.type='button';compare.className='term-compare-entry';compare.dir=en?'ltr':'rtl';compare.setAttribute('aria-haspopup','dialog');compare.setAttribute('aria-controls','term-comparison-popup');const label=en?'Compare governments':'השוואת ממשלות';compare.setAttribute('aria-label',label);const full=document.createElement('span');full.className='term-compare-long';full.textContent=label;const compact=document.createElement('span');compact.className='term-compare-short';compact.textContent=en?'Compare':'השוואת ממשלות';compare.append(full,compact);const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.className='term-compare-arrow';arrow.textContent='▣';compare.append(arrow);if(en)annualButtons.prepend(compare);else annualButtons.append(compare);
@@ -647,6 +662,8 @@ function annotateRangePick(gov){
  tip.append(row);
 }
 function lowerChartClick(e){
+ const topic=e.target.closest('[data-chart-group]');if(topic){const add=chartGroups[topic.dataset.chartGroup].filter(k=>!charts.has(k));if(add.length){add.forEach(k=>charts.add(k));draw();}return;}
+
  if(e.target.closest('[data-clear-lower-charts]')){if(hasExtraChart()){for(const k of charts)enlargedCharts.delete(k);charts.clear();clearChartHover();if(tip.dataset.kind)setTip(null);draw();host.querySelector(`[data-lower-chart="${initialCharts[0]}"]`)?.focus({preventScroll:true});}return;}
  const info=e.target.closest('[data-chart-info]');if(info){openChartInfo(info);return;}
  const mark=e.target.closest('[data-vote-index],[data-econ-key],[data-road-index],[data-annual-key],[data-addon],[data-hom-year]');
