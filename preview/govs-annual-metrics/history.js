@@ -31,7 +31,7 @@ function lowerAnnualChart(k,mkSvg,x,years,left,right,compact){
  if(k==='unemployment')svg+=partialUnemploymentMark(x,y,top,bottom,c.tone);
  svg+=chartValueLabels([{name:chartLabels[k],color:c.tone,points:rows.filter(([a])=>a!==1948&&a!==2024).map(([a,v])=>({date:a,v,x:px(a),y:y(v),text:annualText(k,v)}))}],left,right,bottom);
  svg+=extraAxis(x,years,H);
- const labels=`<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels[k]}</b><span><i style="--swatch:${c.tone}"></i>${c.sub} · <bdi>${c.rangeText}</bdi></span>${tail}${resizeChartButton(k,chartLabels[k])}</div>`;
+ const labels=`<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels[k]}</b><span><i style="--swatch:${c.tone}"></i>${k==='deficit'?(en?'% of GDP':'אחוזי תוצר'):c.sub} · <bdi>${c.rangeText}</bdi></span>${tail}${resizeChartButton(k,chartLabels[k])}</div>`;
  const visible=k==='deficit'?(en?'2026: No comparable general-government figure.':'2026: אין נתון בר־השוואה לממשלה הרחבה.'):k==='unemployment'?(en?'2026 partial: January–October.':'2026 חלקית: ינואר–אוקטובר.'):c.caveat;
  const source=en?(k==='deficit'?'Bank of Israel':'CBS'):(k==='deficit'?'בנק ישראל':'למ״ס');
  const context=k==='deficit'?`${c.caveat} <a href="${deficitNotes}" target="_blank" rel="noopener">${en?'Bank of Israel annual report':'דוח בנק ישראל'}</a>`:k==='unemployment'?`${c.caveat} ${en?'The 2026 point is the average of ten monthly rates under the new survey definition.':'נקודת 2026 היא ממוצע של עשרה שיעורים חודשיים לפי הגדרת הסקר החדשה.'} ${srcLabel('unempMethod',en?'Survey change':'שינוי השיטה')}`:'';
@@ -42,7 +42,51 @@ function lowerAnnualChart(k,mkSvg,x,years,left,right,compact){
 const addSources={oldOut:'https://www.cbs.gov.il/he/mediarelease/DocLib/2023/293/01_23_293t2.pdf',oldIn:'https://www.cbs.gov.il/he/mediarelease/DocLib/2023/293/01_23_293t6.pdf',oldMethod:'https://www.cbs.gov.il/he/mediarelease/DocLib/2023/293/01_23_293b.pdf',new:'https://www.cbs.gov.il/he/publications/DocLib/2026/yarhon1126/e4.xlsx',early:'https://www.btl.gov.il/Publications/Skira_shnatit/2024/Documents/chap-02-oni_.pdf',poverty:'https://www.btl.gov.il/Publications/oni_report/Documents/luhot2024.xlsx',unemp:'https://apis.cbs.gov.il/series/data/list?format=json&id=40013&lang=en',unempMethod:'https://www.cbs.gov.il/he/mediarelease/DocLib/2026/372/20_26_372e.pdf'};
 const additiveTexts={old:en?'Old method':'שיטה ישנה',new:en?'New method':'שיטה חדשה',away:en?'Departed':'יצאו',back:en?'Returned':'חזרו',estimate:en?'2025 preliminary estimate':'אומדן ראשוני ל־2025',partialUn:en?'2026 partial':'2026 חלקי',po:en?'People below the poverty line':'שיעור הנפשות מתחת לקו העוני',gi:en?'Gini coefficient':'מדד ג׳יני'};
 const srcLabel=(s,t)=>`<a href="${addSources[s]}" target="_blank" rel="noopener">${t}</a>`;
-function extraCaption(text,links,methods,key=''){return `<div class="hist-econ-caption annual-caption" data-chart-caption="${key}" dir="${en?'ltr':'rtl'}"><span>${text}</span>${links}<details><summary>${en?'Method':'הגדרה ומקור'}</summary><p>${methods}</p></details></div>`;}
+const chartInfoCopy=en?{
+ deaths:'The registers count security-force deaths and civilian deaths from hostile acts by year. Higher means more recorded deaths, but the registers can overlap, so do not add the two as a count of distinct people.',
+ homicide:'The chart counts police murder investigations through 1999 and individual criminal homicide victims from 2000. Higher means more cases or more victims within that series. The two counts are not directly comparable.',
+ roads:'The CBS counts people who died, not crashes, by the year of the crash. Under the current rule, deaths within 30 days count. Higher means more deaths, not necessarily greater risk per trip.',
+ growth:'The yearly percentage change in inflation-adjusted GDP divided by population. Higher means faster growth in output per person; below zero means it fell. It does not measure how income was shared.',
+ inflation:'The percentage change in the average consumer price index from the previous year. Higher means prices rose faster. Negative means prices fell; lower inflation is not the same as lower prices.',
+ defense:'Civilian and defense consumption are each divided by total public consumption, at current prices. Higher means a larger share of that total, not necessarily more spending in absolute terms or a better outcome.',
+ vote:'Each bar divides votes for and against by their combined total. More votes for mean more support among those voting for or against, not a rating of government performance.',
+ migration:'The black mark is immigrants plus returning Israelis minus departing Israelis. Above zero means more arrivals than departures in these counts; below zero means the reverse. Neither is inherently good or bad.',
+ unemployment:'The number unemployed divided by the labour force (employed plus unemployed). Higher means more of the labour force is seeking work without a job; lower is generally better but can also reflect people leaving the labour force.',
+ deficit:'General-government revenue minus expenditure, divided by GDP. A more negative value means a larger deficit relative to GDP. A value closer to zero means a smaller deficit, not necessarily better policy.',
+ poverty:'The share of people whose household income after taxes and transfers, adjusted for household size, is below half the median. Higher means more people below this relative poverty line.',
+ gini:'Gini measures how unevenly net income is shared. It is twice the area between the cumulative income curve and the line of perfect equality. 0 means equal incomes; 1 is maximum inequality. Higher means less equality, not more poverty.',
+ aliyah:'The CBS counts people granted immigrant status in each year under its published definitions. Higher means more immigrants recorded, not a judgment about outcomes.'
+}:{
+ deaths:'המאגרים סופרים לפי שנה חללי מערכות ישראל ואזרחים שנהרגו בפעולות איבה. ערך גבוה פירושו יותר הרוגים שנרשמו. תיתכן חפיפה בין המאגרים, ולכן אין לחבר אותם לספירת אנשים ייחודיים.',
+ homicide:'עד 1999 נספרים תיקי חקירת רצח, ומ־2000 נספרים בני אדם שנרצחו על רקע פלילי. ערך גבוה פירושו יותר תיקים או יותר נרצחים באותה סדרה. אי אפשר להשוות ישירות בין שתי הספירות.',
+ roads:'הלמ״ס סופרת בני אדם שנהרגו, לא תאונות, לפי שנת התאונה. לפי הכלל הנוכחי נספרים מי שנפטרו תוך 30 יום. ערך גבוה פירושו יותר הרוגים, לא בהכרח יותר סיכון לכל נסיעה.',
+ growth:'השינוי השנתי באחוזים בתמ״ג בניכוי שינויי מחירים ולכל תושב. ערך גבוה פירושו שהתוצר לנפש גדל מהר יותר; מתחת לאפס הוא הצטמצם. המדד לא אומר איך ההכנסה מתחלקת.',
+ inflation:'השינוי באחוזים בממוצע מדד המחירים לצרכן לעומת השנה הקודמת. ערך גבוה פירושו שהמחירים עלו מהר יותר. ערך שלילי פירושו ירידת מחירים; אינפלציה נמוכה אינה בהכרח ירידת מחירים.',
+ defense:'הצריכה האזרחית והביטחונית מחולקות כל אחת בסך הצריכה הציבורית, במחירים שוטפים. שיעור גבוה פירושו נתח גדול יותר מהסך, לא בהכרח הוצאה גדולה יותר או תוצאה טובה יותר.',
+ vote:'כל עמודה מציגה את שיעור הקולות בעד ונגד מסכום הקולות בעד ונגד. שיעור גבוה יותר בעד משמעו יותר תמיכה בקרב המצביעים האלה, לא דירוג של תפקוד הממשלה.',
+ migration:'הפס השחור הוא מספר העולים והישראלים שחזרו, פחות הישראלים שיצאו. מעל אפס נרשמו יותר נכנסים מיוצאים, ומתחת לאפס להפך. אין כאן ציון טוב או רע.',
+ unemployment:'מספר הבלתי מועסקים חלקי כוח העבודה (מועסקים ובלתי מועסקים). ערך גבוה פירושו ששיעור גדול יותר מכוח העבודה מחפש עבודה. ערך נמוך בדרך כלל עדיף, אבל יכול לשקף גם יציאה מכוח העבודה.',
+ deficit:'הכנסות הממשלה הרחבה פחות הוצאותיה, חלקי התמ״ג. ככל שהערך שלילי יותר, הגירעון גדול יותר ביחס לתוצר. קרוב לאפס פירושו גירעון קטן יותר, לא בהכרח מדיניות טובה יותר.',
+ poverty:'שיעור האנשים שהכנסת משק הבית שלהם אחרי מסים וקצבאות, בהתאמה לגודל המשפחה, נמוכה ממחצית ההכנסה החציונית. שיעור גבוה פירושו יותר אנשים מתחת לקו העוני היחסי.',
+ gini:'מדד ג׳יני מודד אי־שוויון בהכנסה נטו. הוא שווה לפעמיים השטח שבין עקומת חלוקת ההכנסות לקו השוויון המלא. 0 פירושו הכנסות שוות; 1 הוא אי־שוויון מרבי. ערך גבוה פירושו פחות שוויון, לא בהכרח יותר עוני.',
+ aliyah:'הלמ״ס סופרת עולים בכל שנה לפי הגדרות הסדרה שלה. ערך גבוה פירושו יותר עולים שנרשמו, לא ציון לתוצאה.'
+};
+const chartInfoNotes=new Map();
+const chartInfoButton=(k,title,inline=false)=>`<button type="button" class="hom-info${inline?' chart-info-inline':''}" data-chart-info="${k}" data-chart-info-title="${safe(title)}" aria-haspopup="dialog" aria-controls="metric-method" aria-expanded="false" aria-label="${safe((en?'About ': 'על המדד: ')+title)}"><span aria-hidden="true">i</span></button>`;
+function openChartInfo(button){
+ const k=button.dataset.chartInfo,dialog=document.getElementById('metric-method'),body=dialog.querySelector('.gov-summary-body');
+ dialog.querySelector('h2').textContent=button.dataset.chartInfoTitle;
+ const intro=document.createElement('p');intro.className='metric-summary';intro.textContent=chartInfoCopy[k];body.replaceChildren(intro);
+ const sourceKey=k==='gini'?'poverty':k,notes=chartInfoNotes.get(sourceKey)||{};
+ const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=en?'Coverage, method and sources':'כיסוי, שיטה ומקורות';details.append(summary);
+ if(notes.text){const p=document.createElement('p');p.textContent=notes.text;details.append(p);}
+ if(notes.methods||notes.links){const p=document.createElement('p');p.innerHTML=notes.methods||'';details.append(p);const links=document.createElement('footer');links.className='metric-sources';links.innerHTML=notes.links||'';if(links.childNodes.length)details.append(links);}
+ const old=k==='deaths'?document.getElementById('deaths-method'):document.querySelector(`#${k==='homicide'?'homicide':'roads'}-method .gov-summary-body`);
+ if(old&&['deaths','homicide','roads'].includes(k))for(const child of (old.content||old).childNodes)details.append(child.cloneNode(true));
+ if(details.childNodes.length>1)body.append(details);
+ button.setAttribute('aria-expanded','true');dialog.addEventListener('close',()=>{const b=button.isConnected?button:host.querySelector(`[data-chart-info="${k}"]`);b?.setAttribute('aria-expanded','false');b?.focus({preventScroll:true});},{once:true});dialog.showModal();
+}
+function extraCaption(text,links,methods,key='migration'){chartInfoNotes.set(key,{text,links,methods});return ''; }
 function extraGrid(x,left,right,top,bottom,ticks,y,fmt){return '<rect class="hist-selected-period" aria-hidden="true"/>'+D.g.map(g=>`<line class="hist-guide" x1="${x(day(g.s))}" x2="${x(day(g.s))}" y1="${top}" y2="${bottom}"/>`).join('')+ticks.map(v=>`<line class="hist-rule${v===0?' zero':''}" x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left-4}" y="${y(v)+3}" text-anchor="end">${fmt(v)}</text>`).join('');}
 function extraAxis(x,years,H){return (hasGovRange()?filterTicks():years.map(a=>[day(`${a}-01-01`),a])).map(([ms,label])=>`<text x="${x(ms)}" y="${H-5}" text-anchor="middle">${label}</text>`).join('');}
 const extraLine=(points,X,Y)=>points.map(([a,v],i)=>`${i?'L':'M'}${X(a)} ${Y(v)}`).join(' ');
@@ -62,7 +106,7 @@ const giniSource='https://www.btl.gov.il/Mediniyut/BakashatNetunim/dohot/Documen
 const giniModified={admin:en?'Administrative data':'נתונים מנהליים',survey:en?'Household surveys':'סקרי משקי בית',excl:en?'excludes East Jerusalem':'ללא מזרח ירושלים',tone:'var(--hist-neutral)'};
 function lowerPovertyChart(mkSvg,x,years,left,right,compact){
  const k='poverty',top=10,bottom=chartTall(k,compact?84:98,compact?135:154),H=bottom+19,X=a=>x(yr(a));
- const header=`<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels[k]}</b><span>${en?'Net income':'הכנסה נטו'}</span><span class="annual-open-key">${additiveTexts.estimate}</span>${resizeChartButton(k,chartLabels[k])}</div>`;
+ const header=`<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels[k]}</b><span class="annual-open-key">${additiveTexts.estimate}</span>${resizeChartButton(k,chartLabels[k])}</div>`;
  const sub=(j,label,color,ticks,fmt)=>{const isGini=j===2,lo=ticks[0],hi=ticks.at(-1),y=v=>+(bottom-(v-lo)*(bottom-top)/(hi-lo)).toFixed(2),r=annualData.poverty,surv=isGini?annualData.giniSurvey:[];
  const admin=new Map(r.map(row=>[row[0],row[j]])),historic=new Map(surv),all=[...new Set([...admin.keys(),...historic.keys()])].sort((a,b)=>a-b);
  let svg=extraGrid(x,left,right,top,bottom,ticks,y,isGini?v=>v.toFixed(3):fmt)+`<path class="annual-line" ${isGini?'data-gini-line="admin"':''} style="--annual-tone:${color}" d="${extraLine([...admin].filter(([a])=>a<2025),X,y)}"/>`;
@@ -73,7 +117,7 @@ function lowerPovertyChart(mkSvg,x,years,left,right,compact){
  if(isGini)labels.push({name:giniModified.survey,color:giniModified.tone,points:surv.filter((r,i)=>i===0||i===surv.length-1).map(([a,v])=>({date:a,v,x:X(a),y:y(v),text:fmt(v)}))});
  svg+=chartValueLabels(labels,left,right,bottom)+extraAxis(x,years,H);
  const keys=isGini?`<span><i style="--swatch:${color}"></i>${giniModified.admin} · <bdi>2003–2025</bdi></span><span class="annual-break-key" style="color:${giniModified.tone}">${giniModified.survey} · <bdi>1997–2008</bdi></span>`:`<span><bdi>2003–2025</bdi></span>`;
- return `<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b style="color:${color}">${label}</b>${keys}</div>`+mkSvg(`hist-econ-svg annual-svg hist-poverty-${j}-svg`,H,label,svg);};
+ return `<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}"><b style="color:${color}">${label}</b>${chartInfoButton(isGini?'gini':'poverty',label,true)}${keys}</div>`+mkSvg(`hist-econ-svg annual-svg hist-poverty-${j}-svg`,H,label,svg);};
  return header+sub(1,additiveTexts.po,'var(--hist-infl)',[18,20,22,24],v=>`${v.toFixed(1)}%`)+sub(2,additiveTexts.gi,'var(--hist-eco)',[.325,.35,.375,.4,.425],v=>v.toFixed(4))+extraCaption(en?'2026: No comparable data. The Gini series are separate.':'2026: אין נתון בר־השוואה. סדרות הג׳יני נפרדות.',srcLabel('poverty',en?'National Insurance tables':'לוחות ביטוח לאומי')+`<a href="${giniSource}" target="_blank" rel="noopener">${en?'Survey source, Table 1':'מקור הסקר, לוח 1'}</a>`,(en?'Both measure net income after transfers and direct taxes. The historical National Insurance study uses its own family-size scale and excludes East Jerusalem in every survey year shown. Survey figures and administrative figures use different coverage and data collection; differences where the lines overlap do not measure a change over time. The series overlap but are not joined. The open 2025 points are preliminary. Administrative sources: Tables 1 and 4 (2003–2011), Appendix 5 (2012–2024), Table 11 (preliminary 2025).':'שני המדדים מבוססים על הכנסה נטו אחרי תשלומי העברה ומסים ישירים. המחקר ההיסטורי משתמש בסולם הביטוח הלאומי לתקנון גודל המשפחה ואינו כולל את מזרח ירושלים בכל שנות הסקר המוצגות. הסדרות שונות בכיסוי ובאופן איסוף הנתונים; הפער ביניהן בשנים החופפות אינו שינוי לאורך זמן. הסדרות חופפות בחלק מהשנים ואינן מחוברות. העיגולים החלולים ל־2025 הם אומדן ראשוני. מקורות מנהליים: לוחות 1 ו־4 (2003–2011), נספח 5 (2012–2024) ולוח 11 (אומדן ראשוני ל־2025).')+' '+srcLabel('early',en?'2003–2011 tables':'לוחות 2003–2011'),'poverty');
 }
 function partialUnemploymentMark(x,y,top,bottom,color){const X=x(yr(2026)),Y=y(annualData.unemploymentPartial.estimate),text=`${additiveTexts.partialUn} · 2.95%`;return addonMark('unemployment',2026,text,x,top,bottom,`<circle class="annual-point annual-hollow" style="--annual-tone:${color}" cx="${X}" cy="${Y}" r="3.5"/><text class="annual-period-label" style="--annual-tone:${color}" x="${X-6}" y="${Y-24}" text-anchor="end">${safe(text)}</text><line class="annual-label-leader" style="--annual-tone:${color}" x1="${X}" x2="${X-5}" y1="${Y-5}" y2="${Y-20}"/>`);}
@@ -163,8 +207,9 @@ function chartPartialMark(k,x,y,top,bottom,tones,vals,tip){const X=x(yr(2026));r
 const shortCoverage={growth:en?'2026 partial: January–September.':'2026 חלקית: ינואר–ספטמבר.',inflation:en?'2026 partial: Israel Jan–Nov; US Jan–Sep and Nov.':'2026 חלקית: ישראל ינואר–נובמבר; ארה״ב ינואר–ספטמבר ונובמבר.',defense:en?'2026 partial: January–September.':'2026 חלקית: ינואר–ספטמבר.',roads:en?'2026 partial: January–October (preliminary).':'2026 חלקית: ינואר–אוקטובר (ארעי).',homicide:en?'2026 partial: through August 16.':'2026 חלקית: עד 16 באוגוסט.'};
 function markerNote(k,background=''){
  const conf=econPartial[k],n=countPartial[k],main=conf?conf.links.map((source,i)=>pLink(source,k==='defense'?(i?(en?'Defense':'ביטחון'):(en?'Civilian':'אזרחית')):(i?(en?'US':'ארה״ב'):(en?'Israel':'ישראל')))).join(''):n?pLink(k,en?'Source':'מקור'):'';
+ const historical=k==='growth'?[[data.econSources.gdp,'World Bank'],[data.econSources.madd,'Maddison Project']]:k==='inflation'?[[data.econSources.cpi,'World Bank'],[data.econSources.boicpi,en?'Bank of Israel':'בנק ישראל'],[data.econSources.bls,'BLS']]:k==='defense'?[[data.econSources.cbs5,en?'CBS annual tables':'לוחות שנתיים של הלמ״ס'],[data.econOld,en?'Historical publication':'חוברת היסטורית']]:[];
  const methods=[background,conf?.note??n?.note,conf?pLink(conf.extra,en?'Reference':'אסמכתה'):''].filter(Boolean).join(' ');
- return extraCaption(shortCoverage[k]||'',main,methods,k);
+ return extraCaption(shortCoverage[k]||'',main+historical.filter(([s])=>s).map(([s,l])=>`<a href="${s}" target="_blank" rel="noopener">${l}</a>`).join(''),methods,k);
 }
 function showPlusAddon(k,t){if(!econPartial[k]&&!countPartial[k])return false;setEventExpanded(null);clearChartHover();tip.dataset.kind=k;const cfg=econPartial[k];setTip(chartLabels[k],pLabel,cfg?.note??countPartial[k].note,...(cfg?cfg.links.map(s=>pSource[s]):[pSource[k]]));tip.scrollIntoView({block:'nearest'});return true;}
 
@@ -295,7 +340,7 @@ const chartTall=(k,normal,tall)=>enlargedCharts.has(k)?tall:normal;
 const resizeChartButton=(k,title)=>{
  const bigger=enlargedCharts.has(k), action=bigger?(en?'Reduce chart':'הקטנה'):(en?'Enlarge chart':'הגדלה');
  const arrow=bigger?'M1.75 1.75 5.8 5.8M2.6 5.8H5.8V2.6':'M5.8 5.8 1.75 1.75M4.95 1.75H1.75V4.95';
- return `<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}" title="${safe(action)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[0,90,180,270].map(deg=>`<path transform="rotate(${deg} 8 8)" d="${arrow}"/>`).join('')}</svg></button>`;
+ return (k==='events'||k==='poverty'?'':chartInfoButton(k,title))+`<button type="button" class="hist-enlarge" data-chart-enlarge="${k}" aria-pressed="${bigger}" aria-label="${safe(action+' · '+title)}" title="${safe(action)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[0,90,180,270].map(deg=>`<path transform="rotate(${deg} 8 8)" d="${arrow}"/>`).join('')}</svg></button>`;
 };
 function draw(){
  const shared=sharedPortrait.matches;const visibleWidth=sharedTimeline.clientWidth;
@@ -329,7 +374,8 @@ function draw(){
   const hairline=(key,value,from,to,part=false)=>value>0&&to-from<1.25?`<path aria-hidden="true" class="hist-hairline${part?' hist-partial-marker':''}" data-visibility-marker="${key}" style="--bar-tone:var(--hist-${key==='civilian'?'burgundy':'memorial'})" d="M${left} ${(from+to)/2}h${width}"/>`:'';
   return `<g class="hist-year-stack" data-stack-year="${a}"><rect class="hist-bar${partial?' hist-civilian-partial':''}" ${partial?'data-coverage="partial"':''} data-series="civilian" data-value="${c}" x="${left}" y="${y(c)}" width="${width}" height="${bottom-y(c)}" fill="var(--hist-burgundy)"/><rect class="hist-bar hist-memorial-bar${partial?' hist-partial':''}" data-series="memorial" data-value="${m}" ${partial?'data-coverage="partial"':''} x="${left}" y="${y(c+m)}" width="${width}" height="${y(c)-y(c+m)}" fill="var(--hist-memorial)"/>${hairline('civilian',c,y(c),bottom,partial)}${hairline('memorial',m,y(c+m),y(c),partial)}<rect class="hist-year-hit" data-point="${i}" ${partial?'data-memorial-coverage="partial"':''} data-chart-tip="${safe(txt)}" data-deaths-year="${a}" data-civilian="${c}" data-memorial="${m}" x="${lo}" y="${top}" width="${span}" height="${bottom-top}" fill="transparent" tabindex="0" role="button" aria-label="${txt}"><title>${txt}</title></rect></g>`;
  }).join('');
- const deathsHeading=`<div class="hist-votes-legend hist-deaths-heading" dir="rtl"><b class="hist-casualty-title">חללי מערכות ישראל ואזרחים שנרצחו בפעולות איבה</b><span class="hist-deaths-key"><span><i style="--swatch:var(--hist-memorial)"></i>חללי מערכות ישראל</span><span><i style="--swatch:var(--hist-burgundy)"></i>אזרחים</span><span>* <bdi>1948–1949</bdi> לא מוצגות</span></span>${resizeChartButton('deaths',chartLabels.deaths)}</div>`;
+ const deathTitle=en?'Security-force and civilian deaths':'חללי מערכות ישראל ואזרחים שנרצחו בפעולות איבה';
+ const deathsHeading=`<div class="hist-votes-legend hist-deaths-heading" dir="${en?'ltr':'rtl'}"><b class="hist-casualty-title">${deathTitle}</b><span class="hist-deaths-key"><span><i style="--swatch:var(--hist-memorial)"></i>${en?'Security forces':'חללי מערכות ישראל'}</span><span><i style="--swatch:var(--hist-burgundy)"></i>${en?'Civilians':'אזרחים'}</span><span>${en?'Registers may overlap':'תיתכן חפיפה'}</span></span>${resizeChartButton('deaths',deathTitle)}</div>`;
  const mkSvg=(extra,height,label,inside)=>`<svg class="hist-svg ${extra}" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" aria-label="${safe(label)}">${inside}</svg>`;
  const eventSvg=mkSvg('hist-events-svg',divider+2,en?'Key events by date':'אירועים מרכזיים לפי תאריך',`<rect class="hist-selected-period" aria-hidden="true"/>${rules}${marks}<g class="hist-event-highlight" aria-hidden="true" visibility="hidden"><line/><circle r="8.5"/><path/></g>`);
  const annual=mkSvg('hist-deaths-svg',H,en?'Deaths by year':'חללי מערכות ישראל ואזרחים שנרצחו בפעולות איבה לפי שנה',`<rect class="hist-selected-period" aria-hidden="true"/>${deathGuides}${yTicks}<g id="hist-casualty" aria-label="חללי מערכות ישראל ואזרחים שנרצחו בפעולות איבה לפי שנה">${display}${peaks}</g>${xTicks}`);
@@ -339,9 +385,9 @@ function draw(){
  host.prepend(document.createRange().createContextualFragment(eventSvg));
  const control=host.querySelector('.hist-chart-controls');
  let after=host.querySelector('.hist-chart-rows');if(!after){after=document.createElement('div');after.className='hist-chart-rows';host.append(after);}
- const renderChart={migration:()=>lowerCombinedMigration(mkSvg,x,years,L,W-R,compact),poverty:()=>lowerPovertyChart(mkSvg,x,years,L,W-R,compact),deaths:()=>deathsHeading+annual+`<div class="hist-econ-caption annual-caption partial-chart-note" dir="${en?'ltr':'rtl'}"><b>${pLabel}:</b> יזכור: 157 מתחילת השנה, נבדק ב־18 בדצמבר. אזרחים: 38 בתצלום המצב הקיים של לעד; מועד החיתוך לא אומת, ולכן זה אינו מוצג כנתון ל־18 בדצמבר.</div>`,homicide:()=>lowerHomicideChart(mkSvg,x,years,L,W-R,compact),roads:()=>lowerRoadChart(mkSvg,x,years,L,W-R,compact),vote:()=>lowerVoteChart(mkSvg,x,years,L,W-R,compact)};
+ const renderChart={migration:()=>lowerCombinedMigration(mkSvg,x,years,L,W-R,compact),poverty:()=>lowerPovertyChart(mkSvg,x,years,L,W-R,compact),deaths:()=>deathsHeading+annual+extraCaption(en?'2026 partial. Yizkor: 157 year to date, checked December 18. Civilians: 38 in the existing La’ad snapshot; its cutoff is unverified.':'2026 חלקית. יזכור: 157 מתחילת השנה, נבדק ב־18 בדצמבר. אזרחים: 38 בתצלום המצב הקיים של לעד, שמועד החיתוך שלו לא אומת.','','','deaths'),homicide:()=>lowerHomicideChart(mkSvg,x,years,L,W-R,compact),roads:()=>lowerRoadChart(mkSvg,x,years,L,W-R,compact),vote:()=>lowerVoteChart(mkSvg,x,years,L,W-R,compact)};
  after.innerHTML=chartOrder.filter(k=>charts.has(k)).map(k=>(renderChart[k]?.()??(annualLabels.includes(k)?lowerAnnualChart(k,mkSvg,x,years,L,W-R,compact):lowerEconomicChart(k,mkSvg,x,years,L,W-R,compact)))).join('');
- for(const note of root.querySelectorAll('.hist-series-note,.hist-casualty-caveat'))note.hidden=!charts.has('deaths');
+
  for(const button of control.querySelectorAll('button'))button.setAttribute('aria-pressed',String(charts.has(button.dataset.lowerChart)));
  if(hasGovRange())applyRangeClip(L,W-R,W);
  host.scrollLeft=was;
@@ -386,8 +432,8 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
  svg+=chartValueLabels(labels.map((name,j)=>({name,color:colors[j],points:rows.filter(row=>Number.isFinite(row[j+1])).map(row=>({date:row[0],v:row[j+1],x:px(row[0]),y:y(row[j+1]),text:format.format(row[j+1]*100)+'%'+(isPartialUS(k,row[0],j)?'*':'')}))})),left,right,bottom);
  svg+=extraAxis(x,years,H);
  svg+=chartPartialMark(k,x,y,top,bottom,colors,econPartial[k].n.map(n=>n/100),econPartial[k].note);
- const focusControl=k==='inflation'?`<button type="button" data-inflation-focus>${focus?(en?'Show full history':'הצגת כל השנים'):(en?'Zoom: <bdi>1990–2025</bdi>':'זום: <bdi>1990–2025</bdi>')}</button>${focus?`<span class="inflation-scope">${en?'Linear scale: −2% to 20% · pre-1990 values hidden':'סולם ליניארי: ‎−2% עד 20% · ערכים מלפני 1990 מוסתרים'}</span>`:''}`:'';
- const topHtml=`<div class="hist-votes-legend hist-econ-legend${k==='inflation'?' hist-inflation-tools':''}" dir="${en?'ltr':'rtl'}"><b>${c.title}</b><span>${c.sub.replace(/\d{4}–\d{4}/g,m=>`<bdi>${m}</bdi>`)}</span>${labels.map((t,j)=>`<span><i style="--swatch:${colors[j]}"></i>${t}</span>`).join('')}${focusControl}${resizeChartButton(k,c.title)}</div>`;
+ const focusControl=k==='inflation'?`<button type="button" data-inflation-focus>${focus?(en?'Show full history':'הצגת כל השנים'):(en?'Zoom: <bdi>1990–2025</bdi>':'זום: <bdi>1990–2025</bdi>')}</button>`:'';
+ const topHtml=`<div class="hist-votes-legend hist-econ-legend${k==='inflation'?' hist-inflation-tools':''}" dir="${en?'ltr':'rtl'}"><b>${c.title}</b><span><bdi>${c.sub.match(/\d{4}–\d{4}/)?.[0]??''}</bdi></span>${labels.map((t,j)=>`<span><i style="--swatch:${colors[j]}"></i>${t}</span>`).join('')}${focusControl}${resizeChartButton(k,c.title)}</div>`;
  return topHtml+mkSvg(`hist-econ-svg hist-${k}-svg`,H,c.title+(focus?' · 1990–2025':''),svg)+markerNote(k,c.cap);
 }
 
@@ -442,9 +488,9 @@ function lowerVoteChart(mkSvg,x,years,left,right,compact){
   return `<g class="lower-vote-bar" role="button" tabindex="0" aria-label="${safe(description)}" data-vote-date="${row[3]}" data-vote-denominator="${count}" data-vote-index="${i}" data-vote-gov="${D.g[i].n}" data-chart-tip="${safe(description)}">${leader}${segments}<rect class="vote-bar-outline" x="${X-width/2-.7}" y="${top-1}" width="${width+1.4}" height="${bottom-top+2}" fill="none"/><rect class="vote-bar-hit" x="${lo}" y="${top}" width="${hi-lo}" height="${bottom-top+2}" fill="transparent" aria-hidden="true"/></g>`;
  }).join('');
  const ticks=extraAxis(x,years,H),legend=series.map(key=>`<span><i style="--swatch:${palette[key]}"></i>${safe(voteMode[key][0])}</span>`).join('');
- const caption=en?'Votes cast for or against; 2026 is a complete vote.':'בעד ונגד בלבד; ההצבעה ב־2026 מוצגת במלואה.';
+ const voteInfo=extraCaption(en?'The 2026 vote is complete. Lines below offset bars point to the vote date. Select a bar for its record.':'הצבעת 2026 מוצגת במלואה. הקווים שמתחת לעמודות שהוזזו מצביעים על תאריך ההצבעה. לחיצה על עמודה פותחת את המקור שלה.','','','vote');
  const css=`<style>.lower-vote-bar{cursor:pointer;outline:none}.hist-svg .vote-bar-percent{font-size:${fontSize}px;font-weight:700;text-anchor:middle;dominant-baseline:central;direction:ltr;unicode-bidi:isolate;pointer-events:none}.hist-svg .vote-bar-yes{fill:#000}.hist-svg .vote-bar-no{fill:#fff}.vote-midline{stroke:var(--tx);stroke-opacity:.29;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;pointer-events:none}.vote-date-leader{fill:none;stroke:var(--mut);stroke-opacity:.66;stroke-width:.85;vector-effect:non-scaling-stroke;pointer-events:none}.vote-bar-outline{visibility:hidden;stroke:var(--hist-period-ink);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.lower-vote-bar.vote-selected .vote-bar-outline,.lower-vote-bar:focus-visible .vote-bar-outline{visibility:visible}.lower-vote-bar:focus-visible .vote-bar-outline{stroke-width:1.8}</style>`;
- return `<div class="hist-votes-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels.vote}</b>${legend}<span title="${safe(en?'Lines below offset bars point to the vote date.':'הקווים מתחת לעמודות שהוזזו מצביעים על תאריך ההצבעה.')}">${caption}</span>${resizeChartButton('vote',chartLabels.vote)}</div>`+mkSvg('hist-votes-svg',H,chartLabels.vote,`${css}${axes}${marks}<line class="vote-midline" aria-hidden="true" x1="${left}" x2="${right}" y1="${y(.5)}" y2="${y(.5)}"/>${ticks}`);
+ return `<div class="hist-votes-legend" dir="${en?'ltr':'rtl'}"><b>${chartLabels.vote}</b>${legend}${resizeChartButton('vote',chartLabels.vote)}</div>`+mkSvg('hist-votes-svg',H,chartLabels.vote,`${css}${axes}${marks}<line class="vote-midline" aria-hidden="true" x1="${left}" x2="${right}" y1="${y(.5)}" y2="${y(.5)}"/>${ticks}`)+voteInfo;
 }
 
 const roadRows=[[1949,186],[1950,228],[1951,212],[1952,228],[1953,174],[1954,184],[1955,134],[1956,155],[1957,219],[1958,207],[1959,200],[1960,176],[1961,244],[1962,250],[1963,289],[1964,325],[1965,336],[1966,297],[1967,376],[1968,407],[1969,439],[1970,529],[1971,623],[1972,651],[1973,683],[1974,716],[1975,756],[1976,725],[1977,736],[1978,716],[1979,643],[1980,523],[1981,534],[1982,465],[1983,510],[1984,497],[1985,496],[1986,528],[1987,600],[1988,590],[1989,539],[1990,525],[1991,542],[1992,625],[1993,633],[1994,685],[1995,709],[1996,601],[1997,627],[1998,636],[1999,549],[2000,516],[2001,565],[2002,548],[2003,480],[2004,505],[2005,465],[2006,439],[2007,415],[2008,433],[2009,346],[2010,375],[2011,382],[2012,290],[2013,309],[2014,319],[2015,356],[2016,377],[2017,364],[2018,317],[2019,355],[2020,305],[2021,364],[2022,351],[2023,361],[2024,439],[2025,459]];
@@ -454,18 +500,14 @@ function lowerRoadChart(mkSvg,x,years,left,right,compact){
  const title=chartLabels.roads, top=22,bottom=chartTall('roads',compact?113:137,compact?210:230),H=bottom+22,y=n=>+(bottom-n*(bottom-top)/800).toFixed(2),px=a=>x(yr(a)),color='var(--hist-road)';
  const axes=[0,200,400,600,800].map(n=>`<line class="hist-rule${n?'':' zero'}" x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}"/><text text-anchor="end" x="${left-4}" y="${y(n)+3}">${n}</text>`).join('');
  const lines=[roadRows.filter(([v])=>v<1975),roadRows.filter(([v])=>v>=1975&&v<2003),roadRows.filter(([v])=>v>=2003)].map(list=>`<path class="road-series" d="${list.map(([a,n],i)=>`${i?'L':'M'}${px(a)} ${y(n)}`).join(' ')}"/>`).join('');
- const breakAt=(yr,label)=>`<line class="road-break" x1="${x(day(`${yr}-01-01`))}" x2="${x(day(`${yr}-01-01`))}" y1="${top-7}" y2="${bottom}"/><text class="road-break-note" x="${x(day(`${yr}-01-01`))+24}" y="${top-8}">${safe(label)}</text>`;
- const breaks=breakAt(1975,en?'1975: West Bank added':'1975: כיסוי כולל יו״ש')+breakAt(2003,en?'2003: 30-day rule':'2003: כלל 30 יום');
+ const breakAt=yr=>`<line class="road-break" x1="${x(day(`${yr}-01-01`))}" x2="${x(day(`${yr}-01-01`))}" y1="${top-7}" y2="${bottom}"/>`;
+ const breaks=breakAt(1975)+breakAt(2003);
  const points=roadRows.map(([a,n],i)=>{const lo=x(day(`${a}-01-01`)),hi=x(day(`${a+1}-01-01`)),label=en?`${a}: ${format.format(n)} people killed`:`${a}: ${format.format(n)} הרוגים`;
   return `<g class="road-mark" role="button" tabindex="0" aria-label="${safe(label)}" data-road-index="${i}" data-road-year="${a}" data-road-value="${n}" data-chart-tip="${safe(label)}"><rect class="road-hit" x="${lo}" width="${hi-lo}" y="${top}" height="${bottom-top}" fill="transparent"/><circle cx="${px(a)}" cy="${y(n)}" r="2.65" fill="${color}" pointer-events="none"/></g>`;}).join('');
  const labels=chartValueLabels([{name:title,color,points:roadRows.map(([a,n])=>({date:a,v:n,x:px(a),y:y(n),text:format.format(n)}))}],left,right,bottom);
  const ticks=extraAxis(x,years,H);
- const caption=en?'People killed by crash year · CBS, 1949–2025':'בני אדם שנהרגו לפי שנת התאונה · הלמ״ס, 1949–2025';
- const label=en?'Sources and coverage changes':'מקורות ושינויי כיסוי';
- return `<div class="hist-votes-legend hom-legend road-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><i style="--swatch:${color}"></i>${caption.replace("1949–2025","<bdi>1949–2025</bdi>")}</span><button type="button" class="hom-info" data-road-info aria-haspopup="dialog" aria-controls="roads-method" aria-expanded="false" aria-label="${safe(label)}" title="${safe(label)}"><span aria-hidden="true">i</span></button>${resizeChartButton('roads',title)}</div>`+mkSvg('hist-econ-svg hist-roads-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${breaks}${lines}${points}${labels}${ticks}${chartPartialMark('roads',x,y,top,bottom,[color],[countPartial.roads.value],countPartial.roads.note)}`)+markerNote('roads');
+ return `<div class="hist-votes-legend hom-legend road-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><bdi>1949–2025</bdi></span>${resizeChartButton('roads',title)}</div>`+mkSvg('hist-econ-svg hist-roads-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${breaks}${lines}${points}${labels}${ticks}${chartPartialMark('roads',x,y,top,bottom,[color],[countPartial.roads.value],countPartial.roads.note)}`)+markerNote('roads');
 }
-const roadDialog=document.getElementById('roads-method');
-roadDialog.addEventListener('close',()=>{const b=host.querySelector('[data-road-info]');b?.setAttribute('aria-expanded','false');b?.focus({preventScroll:true});});
 
 function lowerHomicideChart(mkSvg,x,years,left,right,compact){
  const files=homicideRows.files,vict=homicideRows.vict,[partialYear,partial]=homicideRows.partial;
@@ -477,17 +519,15 @@ function lowerHomicideChart(mkSvg,x,years,left,right,compact){
  const axes=[0,100,200,300].map(n=>`<line class="hist-rule${n?'':' zero'}" x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}"/><text x="${left-4}" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
  const ticks=hasGovRange()?extraAxis(x,years,bottom+18):[...years,2026].map(a=>`<text x="${a===2026?px(a):x(day(`${a}-01-01`))}" y="${bottom+13}" text-anchor="middle">${a}</text>`).join('');
  const pth=(list,color,dash='',name='')=>`<path data-hom-line="${name}" d="${list.map(([a,n],i)=>`${i?'L':'M'}${px(a)} ${y(n)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.05" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
- const split=files.findIndex(([a])=>a>1994),methods=`<line class="hom-boundary" x1="${cut}" x2="${cut}" y1="${top-6}" y2="${bottom}"/><text class="hom-annotation" x="${cut+4}" y="${top-8}" text-anchor="start">${en?'2000: cases to victims':'2000: מעבר מתיקים לנרצחים'}</text>`;
+ const split=files.findIndex(([a])=>a>1994),methods=`<line class="hom-boundary" x1="${cut}" x2="${cut}" y1="${top-6}" y2="${bottom}"/>`;
  const missing=`<line class="hom-boundary" x1="${px(1994)}" x2="${px(1994)}" y1="${bottom}" y2="${bottom+24}"/><text class="hom-annotation" data-hom-missing="1994" x="${px(1994)-4}" y="${bottom+27}" text-anchor="end">${en?'1994: no data':'1994: אין נתון'}</text>`;
  const series=pth(files.slice(0,split),older,'','cases-before')+pth(files.slice(split),older,'','cases-after')+pth(files.slice(split-1,split+1),older,'3 4','missing-bridge')+pth([files.at(-1),vict[0]],connector,'2 4','definition-bridge')+pth(vict,newer,'','victims');
  const dots=(rows,name,color)=>rows.map(([a,n])=>`<circle data-hom-year="${a}" data-hom-value="${n}" data-chart-tip="${safe(`${a} · ${name}: ${n}`)}" cx="${px(a)}" cy="${y(n)}" r="2.6" fill="${color}"><title>${safe(`${a} · ${name}: ${n}`)}</title></circle>`).join('');
  const marker=chartPartialMark('homicide',x,y,top,bottom,[newer],[partial],countPartial.homicide.note);
  const numbers=hasGovRange()?chartValueLabels([[files,older,filesName],[vict,newer,victimsName]].map(([group,color,name])=>({name,color,points:group.map(([a,v])=>({date:a,v,x:px(a),y:y(v),text:format.format(v)}))})),left,right,bottom):'';
- const info=`<button type="button" class="hom-info" data-hom-info aria-haspopup="dialog" aria-controls="homicide-method" aria-expanded="false" aria-label="${safe(label)}" title="${safe(label)}"><span aria-hidden="true">i</span></button>`;
- return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>) · ${en?'includes nationalist cases':'כולל רקע לאומני'}</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span>${info}${resizeChartButton('homicide',title)}</div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${numbers}${ticks}${missing}`);
+
+ return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}"><b>${title}</b><span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>)</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span>${resizeChartButton('homicide',title)}</div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${numbers}${ticks}${missing}`);
 }
-const homicideDialog=document.getElementById('homicide-method');
-homicideDialog.addEventListener('close',()=>{const b=host.querySelector('[data-hom-info]');b?.setAttribute('aria-expanded','false');b?.focus({preventScroll:true});});
 const rangeYearOverlaps=a=>!hasGovRange()||(day(`${a}-01-01`)<rangeEnd()&&rangeStart()<day(`${a+1}-01-01`));
 function chartMarkYear(mark){const d=mark.dataset;if(d.addonYear)return +d.addonYear;if(d.deathsYear)return +d.deathsYear;if(d.annualYear)return +d.annualYear;if(d.annualKey)return annualData[d.annualKey][+d.annualIndex][0];if(d.econKey)return econConfig[d.econKey].rows[+d.econIndex][0];if(d.roadYear)return +d.roadYear;if(d.homYear)return +d.homYear;return null;}
 function applyRangeClip(left,right,width){
@@ -530,14 +570,14 @@ function annotateRangePick(gov){
  tip.append(row);
 }
 function lowerChartClick(e){
+ const info=e.target.closest('[data-chart-info]');if(info){openChartInfo(info);return;}
  const mark=e.target.closest('[data-vote-index],[data-econ-key],[data-road-index],[data-annual-key],[data-addon],[data-hom-year]');
  const gov=mark?filterFromChart(e,mark):null;
  if(showAddon(e)){annotateRangePick(gov);return;}
  if(mark?.hasAttribute('data-hom-year')){setEventExpanded(null);clearChartHover();tip.dataset.kind='homicide';setTip(chartLabels.homicide,mark.dataset.homYear,mark.dataset.chartTip,undefined);annotateRangePick(gov);return;}
- const infoRoad=e.target.closest('[data-road-info]');if(infoRoad){infoRoad.setAttribute('aria-expanded','true');roadDialog.showModal();return;}
+
  const pointRoad=e.target.closest('[data-road-index]');if(pointRoad){const [a,n]=roadRows[+pointRoad.dataset.roadIndex];setEventExpanded(null);clearChartHover();tip.dataset.kind='roads';setTip(chartLabels.roads,String(a),en?`${format.format(n)} people killed in crashes that year.`:`${format.format(n)} בני אדם נהרגו בתאונות דרכים באותה שנה.`,roadSources[roadSourceKey(a)]);annotateRangePick(gov);tip.scrollIntoView({block:'nearest'});return;}
 
- const info=e.target.closest('[data-hom-info]');if(info){info.setAttribute('aria-expanded','true');homicideDialog.showModal();return;}
 
  const enlarge=e.target.closest('[data-chart-enlarge]');
  if(enlarge){
