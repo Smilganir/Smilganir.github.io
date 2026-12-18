@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 100">
+  <defs><linearGradient id="wash"><stop stop-color="white" stop-opacity="0"/><stop offset=".34" stop-color="white" stop-opacity=".8"/><stop offset=".66" stop-color="white" stop-opacity=".8"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs>
+  <path fill="url(#wash)" d="M0 10h340v10H0zm0 70h340v10H0z"/>
+  <path fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round" d="M170 27 190 61.5H150Zm0 46 20-34.5h-40Z"/>
+</svg>
