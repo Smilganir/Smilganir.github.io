@@ -408,6 +408,7 @@ html:has(.gov-summary[open]){overflow:hidden}
 @media(max-width:700px){.page-hero{grid-template-areas:"meta actions" "heading heading" "range range"}.page-hero .page-meta{display:contents}.page-updated{grid-area:meta}.gov-range{grid-area:range;justify-content:center;margin-top:4px;font-size:12px;gap:7px}.gov-range-state{width:auto}.gov-range select,.gov-range button{min-height:34px}}
 
 @media(min-width:701px){html[lang="en"] .page-hero{grid-template-areas:"actions heading meta"}html[lang="en"] .page-hero .page-meta{justify-self:end}.gov-range{justify-content:flex-start}}
+@media(min-width:701px) and (max-width:1050px){.page-hero{grid-template-columns:minmax(232px,1fr) minmax(0,2.25fr) minmax(128px,1fr)}html[lang="en"] .page-hero{grid-template-columns:minmax(128px,1fr) minmax(0,2.25fr) minmax(232px,1fr)}.page-hero .gov-range-group{flex-wrap:wrap}}
 .hist-chart-filter-note{display:block;margin-top:5px}.chart-other-govs{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;font-size:11px;margin-top:4px}.chart-other-govs button{font:inherit;color:var(--tx);border:1px solid var(--desc-edge);background:var(--card);border-radius:4px;padding:4px 7px}
 
 [data-chart-caption]:not([data-chart-caption=""]){margin-block:0 4px;line-height:1.35}[data-chart-caption] details[open] p{margin-block:2px 5px}
