@@ -1,30 +1,50 @@
 (()=>{
  'use strict';
  const base=new URL('.',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h, lang=t('he','en');
+ const defaultPair=[36,37], presetPairs=[[36,37],[34,35],[37,38]], presetKeys=new Set(presetPairs.map(pair=>pair.join('-')));
+ const govByNumber=n=>D.g.find(g=>g.n===n);
+ const pmName=id=>en?(EN_NAMES[id]||''):(D.p[id]?.[0]||'');
+ const shortNames={965:t('נתניהו','Netanyahu'),23511:t('בנט','Bennett'),30836:t('איזנקוט','Eisenkot')};
  let opener=null, payload=null, loading=null, mode="auto", request=0;
  const dialog=document.createElement('dialog');
  dialog.id='term-comparison-popup';dialog.setAttribute('aria-label',t('השוואת ממשלות','Compare governments'));
  const ui=document.createElement('div');ui.dir=t('rtl','ltr');dialog.append(ui);
  const shadow=ui.attachShadow({mode:'open'});
- for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=20261218d']){
+ for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-presets-20261218']){
   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base);shadow.append(link);
  }
- const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות זמינות בפריוויו','Available preview comparisons')}"><button type="button" data-pair="34-35">${t('34 מול 35','34 vs 35')}</button><button type="button" data-pair="37-38">${t('37 מול 38','37 vs 38')}</button></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="result"></div>`;shadow.append(panel);document.body.append(dialog);
+ const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="result"></div>`;shadow.append(panel);document.body.append(dialog);
  const close=panel.querySelector('.bar button'), picks=[...panel.querySelectorAll('select')], status=panel.querySelector('.window'), result=panel.querySelector('.result');
- const [a,b]=picks, views=panel.querySelector('.view-switch');
+ const [a,b]=picks, views=panel.querySelector('.view-switch'), quick=panel.querySelector('.quick');
+ function image(id,size){const slug=D.p[id]?.[2];if(!slug)return null;const img=document.createElement('img');img.src=`/govs-timeline/pm-grid/${slug}.webp`;img.alt='';img.width=size;img.height=size;img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});return img;}
+ function buildPresets(){
+  if(quick.childElementCount)return;
+  for(const pair of presetPairs){
+   const btn=document.createElement('button');btn.type='button';btn.dataset.pair=pair.join('-');const sides=[];
+   for(const n of pair){const g=govByNumber(n),id=g?.pm[0],name=pmName(id),bloc=B2N[g?.b]||B2N.none;
+    const side=document.createElement('span');side.className='preset-side';side.dataset.gov=n;side.dataset.bloc=g?.b||'none';side.style.setProperty('--pm-ring',B2[g?.b]||'var(--line)');
+    const top=document.createElement('span');top.className='preset-face';const portrait=image(id,21);if(portrait)top.append(portrait);const num=document.createElement('b');num.className='preset-num';num.textContent=n;top.append(num);
+    const info=document.createElement('span');info.className='preset-meta';const nameLabel=document.createElement('span');nameLabel.className='preset-name';nameLabel.textContent=shortNames[id]||name;
+    const blocLabel=document.createElement('span');blocLabel.className='preset-bloc';blocLabel.textContent=bloc;info.append(nameLabel,blocLabel);side.append(top,info);btn.append(side);sides.push(`${t('ממשלה','Government')} ${n}, ${name}, ${t('גוש','bloc')} ${bloc}`);
+    if(n===pair[0]){const sep=document.createElement('span');sep.className='preset-vs';sep.setAttribute('aria-hidden','true');sep.textContent=t('מול','vs');btn.append(sep);}
+   }
+   btn.setAttribute('aria-label',sides.join(t(' מול ',' versus ')));btn.title=btn.getAttribute('aria-label');quick.append(btn);
+  }
+ }
+ quick.addEventListener('click',e=>{const btn=e.target.closest('[data-pair]');if(!btn)return;[a.value,b.value]=btn.dataset.pair.split('-');mode='auto';show();});
  const choices=()=>{
   const opts=[...document.querySelectorAll('#gov-range-from option,#gov-range-to option')].map(o=>Number(o.textContent)).filter(v=>Number.isInteger(v)&&v>=1&&v<=38);
-  return opts.includes(34)&&opts.includes(38)?[...new Set(opts)].sort((x,y)=>x-y):[34,35,37,38];
+  return opts.includes(34)&&opts.includes(38)?[...new Set(opts)].sort((x,y)=>x-y):[34,35,36,37,38];
  };
- function populate(){const old=[a.value,b.value];picks.forEach((s,i)=>{s.replaceChildren(...choices().map(n=>new Option(`${t('ממשלה','Government')} ${n}`,n)));s.value=old[i]||[37,38][i];});}
- function addPortraits(){
+ function populate(){const old=[a.value,b.value];picks.forEach((s,i)=>{s.replaceChildren(...choices().map(n=>new Option(`${t('ממשלה','Gov.')} ${n}`,n)));s.value=old[i]||defaultPair[i];});}
+ function addPortraits(fullTerm=false){
   for(const th of result.querySelectorAll('thead th[data-gov]')){
-   const g=D.g.find(item=>item.n===Number(th.dataset.gov)), id=g?.pm[0], ph=D.p[id];if(!ph?.[2])continue;
-   const name=en?(EN_NAMES[id]||''):ph[0]; if(!name)continue;
-   const figure=document.createElement('span');figure.className='compare-pm';figure.style.setProperty('--pm-ring',B2[g.b]||'var(--line)');
-   const img=document.createElement('img');img.src=`/govs-timeline/pm-grid/${ph[2]}.webp`;img.alt='';img.width=48;img.height=48;
-   const label=document.createElement('small');label.textContent=name;figure.title=`${name} · ${B2N[g.b]}`;
-   img.addEventListener('error',()=>{img.remove();},{once:true});figure.append(img,label);th.querySelector('b').after(figure);
+   const g=govByNumber(Number(th.dataset.gov));if(!g)continue;
+   const people=fullTerm?g.pm.slice(0,2):g.pm.slice(0,1), group=document.createElement('span');group.className='compare-pm-group';
+   for(const id of people){const name=pmName(id);if(!name)continue;const figure=document.createElement('span');figure.className='compare-pm';figure.style.setProperty('--pm-ring',B2[g.b]||'var(--line)');
+    const img=image(id,48);if(img)figure.append(img);const label=document.createElement('small');label.textContent=name;figure.title=`${name} · ${B2N[g.b]}`;figure.append(label);group.append(figure);
+   }
+   if(group.childElementCount)th.querySelector('b')?.after(group);
   }
  }
  function show(){
@@ -32,15 +52,15 @@
   picks.forEach((s,i)=>{for(const option of s.options)option.disabled=option.value===picks[1-i].value;});
   for(const btn of panel.querySelectorAll('[data-pair]'))btn.setAttribute('aria-pressed',String(btn.dataset.pair===key));
   const version=++request, ids=key.split('-').map(Number), gs=ids.map(n=>D.g.find(g=>g.n===n)), completed=gs.length===2&&gs.every(g=>g?.e)&&ids[0]!==ids[1];
-  const preset=key==='34-35'||key==='37-38', drivenByCompleted=completed&&(!preset||mode==='completed');
+  const preset=presetKeys.has(key), drivenByCompleted=completed&&(!preset||mode==='completed');
   views.hidden=!(preset&&completed);
   for(const btn of views.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',String(btn.dataset.view===(drivenByCompleted?'completed':'matched')));
   if(drivenByCompleted){
    status.textContent=t('כהונות שהסתיימו · תקופות מלאות בתוך כל כהונה','Completed terms · full data periods inside each term');
    result.innerHTML=`<p class="empty">${t('טוען נתוני כהונה…','Loading term data…')}</p>`;
-   globalThis.govCompletedComparison.load().then(data=>{if(request!==version)return; result.innerHTML=globalThis.govCompletedComparison.render(gs,data);addPortraits();}).catch(err=>{if(request!==version)return;console.error(err);result.innerHTML=`<p class="empty">${t('נתוני הכהונה לא נטענו. בחרו ממשלה מחדש כדי לנסות שוב.','Term data did not load. Choose a government again to retry.')}</p>`;});return;
+   globalThis.govCompletedComparison.load().then(data=>{if(request!==version)return; result.innerHTML=globalThis.govCompletedComparison.render(gs,data);addPortraits(true);}).catch(err=>{if(request!==version)return;console.error(err);result.innerHTML=`<p class="empty">${t('נתוני הכהונה לא נטענו. בחרו ממשלה מחדש כדי לנסות שוב.','Term data did not load. Choose a government again to retry.')}</p>`;});return;
   }
-  status.textContent=key==='34-35'?t('365 הימים הראשונים מההשבעה · עם מדדי ייחוס בין־לאומיים','First 365 days from swearing-in · with international benchmarks'):key==='37-38'?t('שנה ראשונה של ממשלה 37 · השוואה בין הממשלות לשבוע הראשון','Government 37 first year · first-week comparison of both governments'):t('אין השוואת כהונה מלאה לממשלה מכהנת','No completed-term comparison for a sitting government');
+  status.textContent=key==='36-37'?t('365 הימים הראשונים מההשבעה','First 365 days from swearing-in'):key==='34-35'?t('365 הימים הראשונים מההשבעה · עם מדדי ייחוס בין־לאומיים','First 365 days from swearing-in · with international benchmarks'):key==='37-38'?t('שנה ראשונה של ממשלה 37 · השוואה בין הממשלות לשבוע הראשון','Government 37 first year · first-week comparison of both governments'):t('אין השוואת כהונה מלאה לממשלה מכהנת','No completed-term comparison for a sitting government');
   if(!preset){result.innerHTML=`<p class="empty">${t('להשוואת כהונות בחרו שתי ממשלות שסיימו כהונה (1–37). להשוואה עם ממשלה 38, השתמשו בצמד 37 ו־38 לשבוע הראשון.','Choose any two completed governments (1–37) for a term comparison. For Government 38, use the 37 vs 38 first-week preset.')}</p>`;return;}
   if(payload){
    result.innerHTML=payload[key];addPortraits();
@@ -51,14 +71,13 @@
    }
    return;
   }
-  result.innerHTML=`<p class="empty">${t('טוען נתוני השוואה…','Loading comparison data…')}</p>`;
-  if(!loading)loading=fetch(new URL('popup-data.json?v=20261218d',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;const fallback=document.createElement('a');fallback.href=new URL(key==='37-38'?(en?'en/':'./'):(en?'../../govs-outcomes-example/en/':'../../govs-outcomes-example/'),base);fallback.textContent=t('טבלת ההשוואה לא נטענה. לפתיחת הגרסה הנפרדת','The comparison did not load. Open the standalone table');const active=[+a.value,+b.value].sort((x,y)=>x-y).join('-');if(active!==key){show();return;}if(active===key){const message=document.createElement('p');message.className='empty';message.append(fallback);result.replaceChildren(message);}});
+  result.innerHTML=`<p class="empty" data-preset-loading>${t('טוען נתוני השוואה…','Loading comparison data…')}</p>`;
+  if(!loading)loading=fetch(new URL('popup-data.json?v=gov-presets-20261218',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;if(!result.querySelector('[data-preset-loading]'))return;const retry=document.createElement('button');retry.type='button';retry.className='weekly-jump';retry.textContent=t('נתוני ההשוואה לא נטענו. ניסיון נוסף','Comparison data did not load. Try again');retry.addEventListener('click',show,{once:true});const message=document.createElement('p');message.className='empty';message.append(retry);result.replaceChildren(message);});
  }
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});});
  for(const sel of picks)sel.addEventListener('change',()=>{mode='auto';show();});
  for(const btn of views.querySelectorAll('[data-view]'))btn.addEventListener('click',()=>{mode=btn.dataset.view;show();});
  result.addEventListener('click',e=>{const btn=e.target.closest('[data-term-jump]');if(!btn)return;const block=result.querySelector(`#term-block-${btn.dataset.termJump}`);block?.focus({preventScroll:true});block?.scrollIntoView({block:'start'});});
- for(const btn of panel.querySelectorAll('[data-pair]'))btn.addEventListener('click',()=>{[a.value,b.value]=btn.dataset.pair.split('-');mode='auto';show();});
- document.addEventListener('click',e=>{const button=e.target.closest('.term-compare-entry');if(!button||dialog.open)return;opener=button;populate();show();dialog.showModal();dialog.scrollTop=0;});
+ document.addEventListener('click',e=>{const button=e.target.closest('.term-compare-entry');if(!button||dialog.open)return;opener=button;buildPresets();populate();show();dialog.showModal();dialog.scrollTop=0;});
 })();
