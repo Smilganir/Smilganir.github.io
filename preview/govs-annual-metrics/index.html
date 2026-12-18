@@ -266,11 +266,12 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 @media(max-width:700px){.page-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta actions" "heading heading";gap:5px 6px;padding:5px 4px 6px;margin-bottom:8px}.page-hero .page-meta{gap:1px 7px}.page-hero .draft,.page-hero .page-updated{font-size:10px}.hero-title-row{gap:5px}.page-hero h1{font-size:clamp(19px,5.15vw,25px);letter-spacing:-.028em}.page-hero #intro-q{width:22px;height:22px;flex:none;margin-inline-start:1px}}
 
 /* Decorative flag wash. The heading and controls retain their own contrast and layout. */
-.page-hero{position:relative;isolation:isolate;--hero-flag:#336ba2;--hero-flag-opacity:.14}
-.page-hero::before{content:"";position:absolute;z-index:-1;inset:1px 0;pointer-events:none;opacity:var(--hero-flag-opacity);background:var(--hero-flag);mask:url(flag-watermark.svg?v=flag-wash-1) center/auto 100% no-repeat}
-:root[data-theme="dark"] .page-hero{--hero-flag:#7db9e7;--hero-flag-opacity:.19}
-@media(max-width:700px){.page-hero::before{inset-block-start:23px;mask-size:auto 100%;}}
-@media(forced-colors:active){.page-hero::before{display:none}}
+.page-hero{position:relative;isolation:isolate;--hero-flag:#336ba2;--hero-flag-opacity:.14;--flag-stripe-opacity:.10}
+.page-hero::before{content:"";position:absolute;z-index:-1;inset:1px 0;pointer-events:none;opacity:var(--hero-flag-opacity);background:var(--hero-flag);mask:url(flag-watermark.svg?v=flag-wash-2) center/auto 100% no-repeat}
+:root[data-theme="dark"] .page-hero{--hero-flag:#7db9e7;--hero-flag-opacity:.19;--flag-stripe-opacity:.14}
+.page-hero::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:var(--flag-stripe-opacity);background:linear-gradient(to bottom,transparent 11%,var(--hero-flag) 11% 22%,transparent 22% 78%,var(--hero-flag) 78% 89%,transparent 89%)}
+@media(max-width:700px){.page-hero::before{inset-block-start:23px;mask-size:auto 100%;}.page-hero::after{background:linear-gradient(to bottom,transparent 29%,var(--hero-flag) 29% 36%,transparent 36% 79%,var(--hero-flag) 79% 86%,transparent 86%)}}
+@media(forced-colors:active){.page-hero::before,.page-hero::after{display:none}}
 
 /* Keep supporting text compact without shrinking the main reading text. */
 .hist-sources{font-size:10px;line-height:1.45}
