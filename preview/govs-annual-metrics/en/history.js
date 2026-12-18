@@ -4,7 +4,9 @@ const day=s=>Date.parse(s+'T00:00:00Z'), yr=y=>day(`${y}-07-01`), date=s=>dateFm
 const firstDeathsYear=1950;for(const key of ['civilian','memorial'])data[key]=data[key].filter(([y])=>y>=firstDeathsYear);
 const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-detail'), eventList=root.querySelector('.hist-event-list');
 const lang=document.documentElement.lang, en=lang==='en';
-const requestedChart=new URLSearchParams(location.search).get('chart'); const charts=new Set(requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:['deaths']);
+const requestedChart=new URLSearchParams(location.search).get('chart');
+const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:['deaths'];
+const charts=new Set(initialCharts), hasExtraChart=()=>[...charts].some(k=>!initialCharts.includes(k));
 const chartOrder=['deaths','homicide','roads','growth','inflation','defense','vote','migration','unemployment','deficit','poverty'];
 let inflationFocus=true;
 const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,147],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
@@ -444,7 +446,7 @@ function draw(){
  after.innerHTML=chartOrder.filter(k=>charts.has(k)).map(k=>(renderChart[k]?.()??(annualLabels.includes(k)?lowerAnnualChart(k,mkSvg,x,years,L,W-R,compact):lowerEconomicChart(k,mkSvg,x,years,L,W-R,compact)))).join('');
 
  for(const button of control.querySelectorAll('[data-lower-chart]'))button.setAttribute('aria-pressed',String(charts.has(button.dataset.lowerChart)));
- control.querySelector('[data-clear-lower-charts]').setAttribute('aria-disabled',String(!charts.size));
+ control.querySelector('[data-clear-lower-charts]').hidden=!hasExtraChart();
  if(hasGovRange())applyRangeClip(L,W-R,W);
  host.scrollLeft=was;
  bounds={x,top:3,bottom:divider,eventBottom:divider};syncPeriod();updateEventHighlight();
@@ -506,7 +508,7 @@ function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
  const short=en?{vote:'Votes',defense:'Spend',inflation:'Inflation',growth:'Growth',homicide:'Murder',roads:'Roads',deaths:'Deaths',aliyah:'Aliyah',unemployment:'Unemp.',deficit:'Deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה',homicide:'רצח',roads:'דרכים',deaths:'הרוגים',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון',migration:'הגירה',poverty:'עוני'};
  const annualButtons=document.createElement('div');annualButtons.className='annual-chart-buttons';
- for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));(annualLabels.includes(k)?annualButtons:controls).append(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.setAttribute('aria-disabled',String(!charts.size));annualButtons.append(clear);controls.append(annualButtons);host.append(controls);
+ for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));(annualLabels.includes(k)?annualButtons:controls).append(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);controls.append(annualButtons);host.append(controls);
 }
 function voteOpinion(row){
  const count=row[0]+row[1],yes=Math.round(row[0]*1000/count);
@@ -643,7 +645,7 @@ function annotateRangePick(gov){
  tip.append(row);
 }
 function lowerChartClick(e){
- if(e.target.closest('[data-clear-lower-charts]')){if(charts.size){for(const k of charts)enlargedCharts.delete(k);charts.clear();clearChartHover();if(tip.dataset.kind) setTip(null);draw();}return;}
+ if(e.target.closest('[data-clear-lower-charts]')){if(hasExtraChart()){for(const k of charts)enlargedCharts.delete(k);charts.clear();clearChartHover();if(tip.dataset.kind)setTip(null);draw();host.querySelector(`[data-lower-chart="${initialCharts[0]}"]`)?.focus({preventScroll:true});}return;}
  const info=e.target.closest('[data-chart-info]');if(info){openChartInfo(info);return;}
  const mark=e.target.closest('[data-vote-index],[data-econ-key],[data-road-index],[data-annual-key],[data-addon],[data-hom-year]');
  const gov=mark?filterFromChart(e,mark):null;
