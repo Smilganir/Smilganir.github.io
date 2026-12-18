@@ -10,7 +10,7 @@
  dialog.id='term-comparison-popup';dialog.setAttribute('aria-label',t('השוואת ממשלות','Compare governments'));
  const ui=document.createElement('div');ui.dir=t('rtl','ltr');dialog.append(ui);
  const shadow=ui.attachShadow({mode:'open'});
- for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-presets-20261218']){
+ for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-headline-ellipse-20261218']){
   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base);shadow.append(link);
  }
  const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="result"></div>`;shadow.append(panel);document.body.append(dialog);
@@ -47,6 +47,23 @@
    if(group.childElementCount)th.querySelector('b')?.after(group);
   }
  }
+ const outlineRule=t('אליפסה ירוקה: הערך העדיף בין שתי הממשלות. צבע הפער: מול מדד הייחוס.','Green outline: better value of the two governments. Gap color: against the benchmark.');
+ function markPresetHeadlines(){
+  const {favoured,winnerDescription}=globalThis.govCompletedComparison;
+  for(const row of result.querySelectorAll('tr[data-metric]')){
+   const nums=[...row.querySelectorAll('td[data-gov] .gov-primary-number[data-headline-value]')];
+   if(nums.length!==2)continue;
+   const j=favoured(row.dataset.metric,...nums.map(el=>Number(el.dataset.headlineValue)),row.dataset.metric==='roads'?0:2);
+   if(j<0)continue;
+   nums[j].classList.add('is-favoured');
+   const sr=document.createElement('span');sr.className='gov-ellipse-sr';sr.textContent=` (${winnerDescription})`;nums[j].after(sr);
+  }
+ }
+ function explainOutline(){
+  const p=document.createElement('p');p.className='gov-ellipse-key';p.textContent=outlineRule;result.prepend(p);
+  const details=result.querySelector('.method');if(!details)return;
+  const method=document.createElement('p');method.className='gov-ellipse-method';method.textContent=t('הסימון משווה רק ערכים בני־השוואה. בתמ״ג ערך גבוה יותר עדיף; באבטלה, בעוני, באי־שוויון ובשיעורי התמותה ערך נמוך יותר עדיף. במדדי המחירים עלייה קטנה יותר עדיפה רק כששני הערכים חיוביים. כשיש גירעון בשתי התקופות, גירעון קטן יותר עדיף. אין סימון בתיקו, בנתון חסר, בחלונות לא תואמים של שינוי מצטבר או כשאין כיוון עדיף חד־משמעי.','The outline compares like with like. Higher is better for GDP; lower is better for unemployment, poverty, inequality and death rates. A smaller price rise is preferred only when both changes are positive. When both periods ran a deficit, the smaller deficit is marked. Ties, missing data, changes over unequal windows, and measures with no single better direction are not marked.');details.querySelector('summary')?.after(method);
+ }
  function show(){
   const key=[+a.value,+b.value].sort((x,y)=>x-y).join('-');
   picks.forEach((s,i)=>{for(const option of s.options)option.disabled=option.value===picks[1-i].value;});
@@ -58,12 +75,12 @@
   if(drivenByCompleted){
    status.textContent=t('כהונות שהסתיימו · תקופות מלאות בתוך כל כהונה','Completed terms · full data periods inside each term');
    result.innerHTML=`<p class="empty">${t('טוען נתוני כהונה…','Loading term data…')}</p>`;
-   globalThis.govCompletedComparison.load().then(data=>{if(request!==version)return; result.innerHTML=globalThis.govCompletedComparison.render(gs,data);addPortraits(true);}).catch(err=>{if(request!==version)return;console.error(err);result.innerHTML=`<p class="empty">${t('נתוני הכהונה לא נטענו. בחרו ממשלה מחדש כדי לנסות שוב.','Term data did not load. Choose a government again to retry.')}</p>`;});return;
+   globalThis.govCompletedComparison.load().then(data=>{if(request!==version)return; result.innerHTML=globalThis.govCompletedComparison.render(gs,data);addPortraits(true);explainOutline();}).catch(err=>{if(request!==version)return;console.error(err);result.innerHTML=`<p class="empty">${t('נתוני הכהונה לא נטענו. בחרו ממשלה מחדש כדי לנסות שוב.','Term data did not load. Choose a government again to retry.')}</p>`;});return;
   }
   status.textContent=key==='36-37'?t('365 הימים הראשונים מההשבעה','First 365 days from swearing-in'):key==='34-35'?t('365 הימים הראשונים מההשבעה · עם מדדי ייחוס בין־לאומיים','First 365 days from swearing-in · with international benchmarks'):key==='37-38'?t('שנה ראשונה של ממשלה 37 · השוואה בין הממשלות לשבוע הראשון','Government 37 first year · first-week comparison of both governments'):t('אין השוואת כהונה מלאה לממשלה מכהנת','No completed-term comparison for a sitting government');
   if(!preset){result.innerHTML=`<p class="empty">${t('להשוואת כהונות בחרו שתי ממשלות שסיימו כהונה (1–37). להשוואה עם ממשלה 38, השתמשו בצמד 37 ו־38 לשבוע הראשון.','Choose any two completed governments (1–37) for a term comparison. For Government 38, use the 37 vs 38 first-week preset.')}</p>`;return;}
   if(payload){
-   result.innerHTML=payload[key];addPortraits();
+   result.innerHTML=payload[key];addPortraits();markPresetHeadlines();explainOutline();
    if(key==='37-38'){
     const heading=result.querySelector('.compare+.block-heading');const jump=document.createElement('button');jump.type='button';jump.className='weekly-jump';
     jump.textContent=t('תאונות דרכים בשבוע הראשון: 4 מול 3 ↓','First-week road deaths: 4 vs 3 ↓');
@@ -72,7 +89,7 @@
    return;
   }
   result.innerHTML=`<p class="empty" data-preset-loading>${t('טוען נתוני השוואה…','Loading comparison data…')}</p>`;
-  if(!loading)loading=fetch(new URL('popup-data.json?v=gov-presets-20261218',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;if(!result.querySelector('[data-preset-loading]'))return;const retry=document.createElement('button');retry.type='button';retry.className='weekly-jump';retry.textContent=t('נתוני ההשוואה לא נטענו. ניסיון נוסף','Comparison data did not load. Try again');retry.addEventListener('click',show,{once:true});const message=document.createElement('p');message.className='empty';message.append(retry);result.replaceChildren(message);});
+  if(!loading)loading=fetch(new URL('popup-data.json?v=gov-headline-ellipse-20261218',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;if(!result.querySelector('[data-preset-loading]'))return;const retry=document.createElement('button');retry.type='button';retry.className='weekly-jump';retry.textContent=t('נתוני ההשוואה לא נטענו. ניסיון נוסף','Comparison data did not load. Try again');retry.addEventListener('click',show,{once:true});const message=document.createElement('p');message.className='empty';message.append(retry);result.replaceChildren(message);});
  }
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});});
