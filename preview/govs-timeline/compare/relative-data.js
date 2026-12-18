@@ -7,10 +7,7 @@ window.govRelative={days:7,rows:{homicide:[[
 [4,2,'כפר קרע','Kafr Qara','https://www.ynet.co.il/news/article/rjw11lltgxl'],
 [7,1,'סכנין','Sakhnin','https://www.kan.org.il/content/kan-news/local/1131284/']
 ]],roads:[[
-[2,1,'חורה','Hura','https://www.maariv.co.il/news/israel/article-969041'],
-[6,1,'רמת גן','Ramat Gan','https://www.israelhayom.co.il/news/local/article/13535924'],
-[7,1,'כביש 25, הנגב','Route 25, Negev','https://www.israelhayom.co.il/news/local/article/13544029']
+[2,1,'חורה','Hura'],[3,1,'תאונת טרקטור','Tractor crash'],[5,1,'רמת גן','Ramat Gan'],[7,1,'תאונת דרכים','Road crash']
 ],[
-[1,1,'כביש 4, צומת לימן','Route 4, Liman junction','https://www.walla.co.il/news/israel/383965611'],
-[4,1,'ירושלים, שדרות שז״ר','Shazar Boulevard, Jerusalem','https://www.ynet.co.il/news/article/hyiw11xax7x']
-]]}};
+[1,1,'רוכב אופנוע','Motorcyclist'],[4,1,'אופניים חשמליים, חיפה','Electric bicycle, Haifa'],[4,1,'הולך רגל, ירושלים','Pedestrian, Jerusalem']
+]]},roadSource:'https://ask.ralbad.org.il/daily-report/'};
