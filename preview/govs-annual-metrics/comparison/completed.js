@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const inputUrl=new URL('term-input.json?v=gov-headline-ellipse-20261218',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
+ const inputUrl=new URL('term-input.json?v=gov-terms-default-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
  const loc=en?'en-GB':'he-IL', utc=864e5, num=(n,d=2)=>new Intl.NumberFormat(loc,{minimumFractionDigits:d,maximumFractionDigits:d}).format(n).replaceAll('-','−');
  const signed=(n,d=2)=>`${n>=.5*10**(-d)?'+':''}${num(Math.abs(n)<.5*10**(-d)?0:n,d)}`;
  const iso=d=>d.toISOString().slice(0,10), year=s=>+s.slice(0,4), date=s=>new Date(s+'T00:00:00Z'), L=s=>`<bdi dir="ltr">${s}</bdi>`;
@@ -113,7 +113,7 @@
   const ep=v.endpoints?`<small class="endpoints" dir="ltr">${v.ratio?num(v.a):rates(v.a)} → ${v.ratio?num(v.b):rates(v.b)}</small>`:'';
   const count=t(`${v.used.length} מתוך ${v.expected}`,`${v.used.length} of ${v.expected}`), freq=v.step===12?t('שנים','years'):v.step===3?t('רבעונים','quarters'):t('חודשים','months');
   const notes=[v.meta,v.one?t('תצפית יחידה, לא שינוי','Single observation, not change'):null,v.gaps?t('יש חוסרים בין התקופות','Some periods inside range are missing'):null,v.series==='gdp-madd'?t('שחזור היסטורי','Historical reconstruction'):null,v.series==='mig-old'?t('לפי שנת המעבר','By crossing year'):v.series==='mig-modern'?t('לפי שנת הקביעה','By determination year'):null].filter(Boolean);
-  return `${v.endpoints?`<span class="benchmark-israel-label">${t('ישראל','Israel')}</span>`:''}<strong class="term-value neutral">${raw}${v.lead?`<small class="term-value-label">${v.lead}</small>`:''}</strong>${ep}<span class="period">${v.period}</span><small class="term-coverage${v.complete?'':' partial'}">${count} ${freq}</small>${notes.map(n=>`<small class="period">${n}</small>`).join('')}${benchmark(v)}`;
+  return `${v.endpoints?`<span class="benchmark-israel-label">${t('ישראל','Israel')}</span>`:''}<strong class="term-value neutral">${L(raw)}${v.lead?`<small class="term-value-label">${v.lead}</small>`:''}</strong>${ep}<span class="period">${v.period}</span><small class="term-coverage${v.complete?'':' partial'}">${count} ${freq}</small>${notes.map(n=>`<small class="period">${n}</small>`).join('')}${benchmark(v)}`;
  }
  function pick(A,B){
   // Prefer a complete, same-definition observation frequency when available in both.
@@ -123,7 +123,7 @@
  const headings=(gs)=>gs.map(g=>`<th scope="col" data-gov="${g.n}"><b>${t('ממשלה','Gov.')} ${g.n}</b><span class="range">${L(span(fullDate(g.s),fullDate(iso(new Date(+date(g.e)-utc)))))}</span><small class="period">${num((+date(g.e)-+date(g.s))/utc,0)} ${t('ימים','days')}</small></th>`).join('');
  const row=(title,sub,cells,id)=>`<tr data-term-metric="${id}"><th scope="row"><span class="metric">${title}</span><span class="frequency">${sub}</span></th>${cells}</tr>`;
  const table=(title,rows,gs)=>`<section class="compare term-table" aria-label="${title}"><table><thead><tr><th scope="col">${t('מדד','Metric')}</th>${headings(gs)}</tr></thead><tbody>${rows}</tbody></table></section>`;
- const formatWhy=t('כל תא מציין את כיסוי המדד בפועל. אין אומדן לשנים חלקיות או למספרים חסרים. אלה נתוני תקופה, לא אומדן להשפעת הממשלה.','Each cell gives the periods actually covered. No estimates are used for partial periods or missing figures. These describe periods, not the effect of a government.');
+ const formatWhy=t('כל תא מציין את כיסוי המדד בפועל. אין אומדן לשנים חלקיות או למספרים חסרים. הכהונות עשויות להיות באורכים שונים. שינוי בין שתי נקודות אינו שיעור לשנה או אומדן להשפעת הממשלה.','Each cell gives the periods actually covered. No estimates are used for partial periods or missing figures. Terms can differ in length. Endpoint changes are not annualized and do not measure the government’s effect.');
  function render(gs,d){
   const index={h:JSON.parse(document.querySelector('#history-data').textContent),a:globalThis.govAnnualMetrics}, ordered=en?gs:[...gs].reverse(), results=ordered.map(g=>calc(g,index,d));
   let displayed=0, comparable=0;
@@ -133,8 +133,8 @@
     // Only mark a difference when both measured the same statistic on complete native periods.
     const align=a&&b&&a.complete&&b.complete&&a.step===b.step&&a.series===b.series&&a.unit===b.unit&&!a.endpoints&&!b.endpoints&&!a.one&&!b.one;
     if(align)comparable++;
-    // Unannualized changes need equal-length complete windows. A mean or per-year rate can span different numbers of full periods.
-    const matchedChange=a&&b&&a.endpoints&&b.endpoints&&!a.one&&!b.one&&a.complete&&b.complete&&a.step===b.step&&a.series===b.series&&a.unit===b.unit&&a.used.length===b.used.length;
+    // Compare observed endpoint changes in each completed term, even when the terms differ in length. Keep each window visible and never fill a gap.
+    const matchedChange=a&&b&&a.endpoints&&b.endpoints&&!a.one&&!b.one&&!a.gaps&&!b.gaps&&a.step===b.step&&a.series===b.series&&a.unit===b.unit;
     const highlight=align||matchedChange?favoured(id,a.v,b.v,a.unit==='coeff'?4:2):-1;
     const newer=ordered.findIndex(g=>g.n===gs.at(-1).n), diff=align?(newer===0?a.v-b.v:b.v-a.v):null;
     const cell=(v,j)=>`<td data-gov="${ordered[j].n}">${value(v,ordered[j],results[j].P,highlight===j)}${diff!==null&&newer===j?`<small class="term-gov-gap">${t('פער מול','Gap vs')} ${gs[0].n}: ${L(signed(diff,v.unit==='coeff'?4:2)+(v.unit==='pp'?t(' נק׳ אחוז',' pp'):''))}</small>`:''}</td>`;
