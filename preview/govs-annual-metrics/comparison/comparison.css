@@ -1,0 +1,6 @@
+/* Match the outcomes example; missing readings stay uncolored and explicit. */
+main{max-width:1000px}.hero p{max-width:72ch}.compare tbody td{vertical-align:middle}.range{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.historical-tag,.reference-value,.missing{display:block}.historical-tag{color:var(--muted);font-size:11px;font-weight:700}.reference-value{color:var(--neutral);font-size:clamp(17px,3vw,27px);line-height:1.3}.missing{color:var(--ink);font-size:14px;line-height:1.25}.missing+.period,.reference-value+.period{margin-top:4px}.table-key{padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:560px){.range time{display:block}.range-sep{display:none}.missing{font-size:11px}.historical-tag,.table-key{font-size:10px}.table-key{padding:7px 9px}thead th{overflow-wrap:anywhere}}
+
+.compare thead abbr{text-decoration:none}
+.reference-value small{font-size:.58em;font-weight:700}.comparison .gap{justify-self:end}
