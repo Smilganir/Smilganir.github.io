@@ -10,13 +10,80 @@
  dialog.id='term-comparison-popup';dialog.setAttribute('aria-label',t('השוואת ממשלות','Compare governments'));
  const ui=document.createElement('div');ui.dir=t('rtl','ltr');dialog.append(ui);
  const shadow=ui.attachShadow({mode:'open'});
- for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=sticky-comparison-preview-20261219']){
+ for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=comparison-picker-portraits-preview-20261219']){
   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base);shadow.append(link);
  }
- const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<div class="compare-top"><header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="term-nav"></div></div><div class="compare-head-slot" hidden></div><div class="result" tabindex="0" role="region" aria-label="${t('תוצאות ההשוואה','Comparison results')}"></div>`;shadow.append(panel);document.body.append(dialog);
+ const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<div class="compare-top"><header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><div class="picker-field"><span id="gov-picker-label-0">${t('ממשלה א׳','Government A')}</span><select data-pick="a" aria-labelledby="gov-picker-label-0"></select></div><div class="picker-field"><span id="gov-picker-label-1">${t('ממשלה ב׳','Government B')}</span><select data-pick="b" aria-labelledby="gov-picker-label-1"></select></div></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="term-nav"></div></div><div class="compare-head-slot" hidden></div><div class="result" tabindex="0" role="region" aria-label="${t('תוצאות ההשוואה','Comparison results')}"></div>`;shadow.append(panel);document.body.append(dialog);
  const close=panel.querySelector('.bar button'), picks=[...panel.querySelectorAll('select')], status=panel.querySelector('.window'), result=panel.querySelector('.result');
  const [a,b]=picks, views=panel.querySelector('.view-switch'), quick=panel.querySelector('.quick'), headerSlot=panel.querySelector('.compare-head-slot'), nav=panel.querySelector('.term-nav');
  function image(id,size){const slug=D.p[id]?.[2];if(!slug)return null;const img=document.createElement('img');img.src=`/govs-timeline/pm-grid/${slug}.webp`;img.alt='';img.width=size;img.height=size;img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});return img;}
+ function installPortraitPickers(){
+  if(typeof HTMLElement.prototype.showPopover!=='function')return ()=>{};
+  const menu=document.createElement('div');menu.className='gov-picker-menu';menu.id='gov-picker-menu';menu.popover='auto';menu.setAttribute('role','listbox');shadow.append(menu);
+  let active=-1, typed='', typedAt=0;
+  const numberLabel=n=>`${t('ממשלה','Gov.')} ${n}`;
+  function face(n){
+   const g=govByNumber(n), id=g?.pm[0], photo=image(id,22), ring=document.createElement('span');
+   ring.className='gov-picker-face';ring.setAttribute('aria-hidden','true');ring.style.setProperty('--pm-ring',B2[g?.b]||'var(--line)');
+   if(photo)ring.append(photo);return ring;
+  }
+  function item(n){const title=document.createElement('span');title.textContent=numberLabel(n);return [face(n),title];}
+  const buttons=picks.map((select,i)=>{
+   const button=document.createElement('button');button.type='button';button.className='gov-picker-trigger';button.dataset.picker=select.dataset.pick;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-controls',menu.id);button.popoverTargetElement=menu;button.setAttribute('aria-expanded','false');
+   const display=document.createElement('span');display.className='gov-picker-value';display.id=`gov-picker-value-${i}`;
+   button.setAttribute('aria-labelledby',`${select.getAttribute('aria-labelledby')} ${display.id}`);button.append(display);select.after(button);select.hidden=true;
+   button.addEventListener('click',e=>{e.preventDefault();if(active===i&&menu.matches(':popover-open'))hide(false);else openMenu(i);});
+   button.addEventListener('keydown',e=>{if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!menu.matches(':popover-open')){e.preventDefault();openMenu(i);}});
+   return button;
+  });
+  function place(){
+   if(active<0||!menu.matches(':popover-open'))return;
+   const r=buttons[active].getBoundingClientRect(),frame=dialog.getBoundingClientRect(), gap=4, inset=5;
+   const minX=Math.max(inset,frame.left+inset), maxX=Math.min(window.innerWidth-inset,frame.right-inset);
+   const minY=Math.max(inset,frame.top+inset), maxY=Math.min(window.innerHeight-inset,frame.bottom-inset);
+   const below=maxY-r.bottom-gap,above=r.top-minY-gap,up=below<140&&above>below;
+   const w=Math.min(maxX-minX,Math.max(r.width,138));menu.style.width=`${w}px`;
+   menu.style.left=`${Math.max(minX,Math.min(maxX-w,en?r.left:r.right-w))}px`;
+   menu.style.maxHeight=`${Math.min(300,Math.max(0,up?above:below))}px`;
+   menu.style.top=`${up?r.top-gap-menu.offsetHeight:r.bottom+gap}px`;
+  }
+  function hide(restore){if(active<0)return;const button=buttons[active];if(menu.matches(':popover-open'))menu.hidePopover();button.setAttribute('aria-expanded','false');active=-1;typed='';if(restore)button.focus({preventScroll:true});}
+  function focusOption(option){if(!option)return;option.focus({preventScroll:true});const a=option.getBoundingClientRect(),r=menu.getBoundingClientRect();if(a.top<r.top+4||a.bottom>r.bottom-4)menu.scrollTop+=a.top-r.top-(menu.clientHeight-option.offsetHeight)/2;}
+  function openMenu(i){
+   if(active!==-1)hide(false);
+   active=i;const select=picks[i];menu.setAttribute('aria-labelledby',select.getAttribute('aria-labelledby'));
+   menu.replaceChildren(...[...select.options].map(o=>{
+    const n=Number(o.value), option=document.createElement('div'), g=govByNumber(n), name=pmName(g?.pm[0]), bloc=B2N[g?.b];
+    option.dataset.value=o.value;option.className='gov-picker-option';option.setAttribute('role','option');option.setAttribute('aria-selected',String(o.selected));option.tabIndex=-1;
+    option.setAttribute('aria-label',[numberLabel(n),name,bloc].filter(Boolean).join(', '));if(o.disabled)option.setAttribute('aria-disabled','true');option.append(...item(n));return option;
+   }));
+   buttons[i].setAttribute('aria-expanded','true');menu.showPopover({source:buttons[i]});place();menu.scrollTop=0;focusOption(menu.querySelector('[aria-selected=true]'));
+  }
+  function choose(option){
+   if(active<0||!option||option.getAttribute('aria-disabled')==='true')return;
+   const select=picks[active],value=option.dataset.value;hide(true);
+   if(select.value!==value){select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));}
+  }
+  menu.addEventListener('click',e=>choose(e.target.closest('[role=option]')));
+  menu.addEventListener('keydown',e=>{
+   const option=e.target.closest('[role=option]');
+   if(e.key==='Tab'){hide(true);return;}
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide(true);return;}
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(option);return;}
+   const enabled=[...menu.querySelectorAll('[role=option]:not([aria-disabled=true])')];let next=null;
+   if(e.key==='Home')next=enabled[0];else if(e.key==='End')next=enabled.at(-1);
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='PageDown'||e.key==='PageUp'){
+    const step=e.key.startsWith('Page')?Math.max(1,Math.floor(menu.clientHeight/(option?.offsetHeight||32))-1):1;
+    const dir=e.key.endsWith('Down')?1:-1;next=enabled[Math.max(0,Math.min(enabled.length-1,enabled.indexOf(option)+step*dir))];
+   }else if(/^\d$/.test(e.key)){const now=performance.now();typed=(now-typedAt<650?typed:'')+e.key;typedAt=now;next=enabled.find(o=>o.dataset.value===typed)||enabled.find(o=>o.dataset.value.startsWith(typed));}
+   else return;
+   e.preventDefault();focusOption(next);
+  });
+  menu.addEventListener('toggle',()=>{if(active!==-1&&!menu.matches(':popover-open'))hide(false);});
+  window.addEventListener('resize',place);dialog.addEventListener('close',()=>hide(false));
+  return ()=>buttons.forEach((button,i)=>{const n=Number(picks[i].value), display=button.firstElementChild;if(n&&display.dataset.gov!==String(n)){display.dataset.gov=String(n);display.replaceChildren(...item(n));}});
+ }
+ const syncPortraitPickers=installPortraitPickers();
  function buildPresets(){
   if(quick.childElementCount)return;
   for(const pair of presetPairs){
@@ -127,6 +194,7 @@
   resetHeader();
   const key=[+a.value,+b.value].sort((x,y)=>x-y).join('-');
   picks.forEach((s,i)=>{for(const option of s.options)option.disabled=option.value===picks[1-i].value;});
+  syncPortraitPickers();
   for(const btn of panel.querySelectorAll('[data-pair]'))btn.setAttribute('aria-pressed',String(btn.dataset.pair===key));
   const version=++request, ids=key.split('-').map(Number), gs=ids.map(n=>D.g.find(g=>g.n===n)), completed=gs.length===2&&gs.every(g=>g?.e)&&ids[0]!==ids[1];
   const preset=presetKeys.has(key), drivenByCompleted=completed&&(!preset||mode!=='matched');
