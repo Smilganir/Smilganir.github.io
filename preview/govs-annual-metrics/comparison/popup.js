@@ -10,7 +10,7 @@
  dialog.id='term-comparison-popup';dialog.setAttribute('aria-label',t('השוואת ממשלות','Compare governments'));
  const ui=document.createElement('div');ui.dir=t('rtl','ltr');dialog.append(ui);
  const shadow=ui.attachShadow({mode:'open'});
- for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-terms-default-20261219']){
+ for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-change-arrows-20261219']){
   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base);shadow.append(link);
  }
  const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="result"></div>`;shadow.append(panel);document.body.append(dialog);
@@ -47,16 +47,29 @@
    if(group.childElementCount)th.querySelector('b')?.after(group);
   }
  }
- const outlineRule=t('אליפסה ירוקה: הערך העדיף בין שתי הממשלות. צבע הפער: מול מדד הייחוס.','Green outline: better value of the two governments. Gap color: against the benchmark.');
+ const outlineRule=t('חץ ירוק: שיפור. חץ אדום: החמרה. אליפסה: הערך העדיף בין הממשלות. צבע הפער: מול הייחוס.','Green arrow: improvement. Red arrow: worsening. Outline: better value of the two governments. Gap color: against the benchmark.');
  function markPresetHeadlines(){
-  const {favoured,winnerDescription}=globalThis.govCompletedComparison;
+  const {favoured,winnerDescription,changeKind,changeMeaning}=globalThis.govCompletedComparison;
   for(const row of result.querySelectorAll('tr[data-metric]')){
-   const nums=[...row.querySelectorAll('td[data-gov] .gov-primary-number[data-headline-value]')];
-   if(nums.length!==2)continue;
-   const j=favoured(row.dataset.metric,...nums.map(el=>Number(el.dataset.headlineValue)),row.dataset.metric==='roads'?0:2);
-   if(j<0)continue;
-   nums[j].classList.add('is-favoured');
-   const sr=document.createElement('span');sr.className='gov-ellipse-sr';sr.textContent=` (${winnerDescription})`;nums[j].after(sr);
+   const id=row.dataset.metric, nums=[...row.querySelectorAll('td[data-gov] .gov-primary-number[data-headline-value]')];
+   const j=nums.length===2?favoured(id,...nums.map(el=>Number(el.dataset.headlineValue)),id==='roads'?0:2):-1;
+   nums.forEach((num,i)=>{
+    const parent=num.parentElement, arrow=parent.querySelector('.arr'), unit=parent.querySelector('small');
+    const label=document.createElement('span');label.className='gov-headline';label.dir='ltr';parent.insertBefore(label,parent.firstChild);
+    if(arrow){const kind=changeKind(id,Number(num.dataset.headlineValue));arrow.classList.add('gov-trend-arrow');arrow.dataset.trend=kind;label.append(arrow);
+     const meaning=changeMeaning(kind), aria=parent.getAttribute('aria-label');if(meaning&&aria)parent.setAttribute('aria-label',`${aria}, ${meaning}`);
+    }
+    label.append(num);if(unit){unit.classList.add('gov-delta-unit');unit.dir='auto';label.append(unit);}
+    if(i===j){label.classList.add('is-favoured');const sr=document.createElement('span');sr.className='gov-ellipse-sr';sr.textContent=` (${winnerDescription})`;label.after(sr);}
+   });
+   for(const change of row.querySelectorAll('.ref-change')){
+    const m=change.textContent.trim().match(/^([↑↓→])\s*(.+)$/);if(!m)continue;
+    const arrow=document.createElement('span');arrow.className='gov-trend-arrow ref-arrow';arrow.dataset.trend=changeKind(id,m[1]==='↑'?1:m[1]==='↓'?-1:0);
+    arrow.textContent=m[1];
+    const unitText=m[2].match(/\s+(pp|נק׳(?: אחוז)?)$/);
+    if(unitText){const unit=document.createElement('small');unit.className='gov-delta-unit';unit.dir='auto';unit.textContent=unitText[1];change.replaceChildren(arrow,` ${m[2].slice(0,unitText.index)} `,unit);}
+    else change.replaceChildren(arrow,` ${m[2]}`);
+   }
   }
  }
  function explainOutline(){
@@ -89,7 +102,7 @@
    return;
   }
   result.innerHTML=`<p class="empty" data-preset-loading>${t('טוען נתוני השוואה…','Loading comparison data…')}</p>`;
-  if(!loading)loading=fetch(new URL('popup-data.json?v=gov-terms-default-20261219',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;if(!result.querySelector('[data-preset-loading]'))return;const retry=document.createElement('button');retry.type='button';retry.className='weekly-jump';retry.textContent=t('נתוני ההשוואה לא נטענו. ניסיון נוסף','Comparison data did not load. Try again');retry.addEventListener('click',show,{once:true});const message=document.createElement('p');message.className='empty';message.append(retry);result.replaceChildren(message);});
+  if(!loading)loading=fetch(new URL('popup-data.json?v=gov-change-arrows-20261219',base)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{payload=data[lang];show();}).catch(()=>{loading=null;if(!result.querySelector('[data-preset-loading]'))return;const retry=document.createElement('button');retry.type='button';retry.className='weekly-jump';retry.textContent=t('נתוני ההשוואה לא נטענו. ניסיון נוסף','Comparison data did not load. Try again');retry.addEventListener('click',show,{once:true});const message=document.createElement('p');message.className='empty';message.append(retry);result.replaceChildren(message);});
  }
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});});
