@@ -230,7 +230,7 @@
    const headline=`<span class="gov-headline${highlight?' is-favoured':''}" dir="ltr"><bdi class="gov-primary-number" dir="ltr">${fig(v)}</bdi></span>${highlight?`<span class="gov-ellipse-sr"> (${winnerDescription})</span>`:''}`;
    return `<div class="${v.estimateKind?'term-estimate':'term-dated'}"${v.estimateKind?` data-estimate="${v.estimateKind}"`:''}>${v.estimateKind?`<span class="term-estimate-tag">${label}</span>`:''}<strong class="term-value neutral term-estimate-value">${headline}</strong><span class="period">${L(v.shortPeriod)}</span>${detailLine(v,id)}</div>`;
   }
-  if(!v){const has=P[12].length;return `<strong class="missing">${t('אין נתון מתאים','No usable figure')}</strong>${!has?`<small class="period">${t('אין כיסוי מתאים','No matching coverage')}</small>`:''}`;}
+  if(!v){const has=P[12].length;return `<strong class="missing">${t('אין נתון להשוואה','No comparable data')}</strong>${!has?`<small class="period">${t('אין כיסוי מתאים','No matching coverage')}</small>`:''}`;}
   const magnitude=v.endpoints?(signed(v.v)+(v.ratio?'%':'')):fig(v);
   const suffix=v.endpoints&&!v.ratio?`<small class="gov-delta-unit" dir="auto">${t('נק׳ אחוז','pp')}</small>`:'';
   const meaning=v.endpoints?changeMeaning(changeKind(id,v.v)):'';
