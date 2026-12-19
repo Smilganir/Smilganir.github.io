@@ -10,7 +10,7 @@
  dialog.id='term-comparison-popup';dialog.setAttribute('aria-label',t('השוואת ממשלות','Compare governments'));
  const ui=document.createElement('div');ui.dir=t('rtl','ltr');dialog.append(ui);
  const shadow=ui.attachShadow({mode:'open'});
- for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-coverage-label-preview-20261219']){
+ for(const path of ['../../govs-outcomes-example/styles.css?v=first365-pills-ltr-1','comparison.css?v=one-click-20261218','popup.css?v=gov-normalization-preview-20261219']){
   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL(path,base);shadow.append(link);
  }
  const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<header class="bar"><h2>${t('השוואת ממשלות','Compare governments')}</h2><button type="button" autofocus>${t('סגירה','Close')}</button></header><div class="pickers" role="group" aria-label="${t('בחירת ממשלות להשוואה','Choose governments to compare')}"><label>${t('ממשלה א׳','Government A')}<select data-pick="a"></select></label><label>${t('ממשלה ב׳','Government B')}<select data-pick="b"></select></label></div><div class="quick" role="group" aria-label="${t('השוואות מוכנות מראש לפי גוש וראש ממשלה','Comparison presets by government bloc and prime minister')}"></div><div class="view-switch" hidden role="group" aria-label="${t('בסיס ההשוואה','Comparison window')}"><button type="button" data-view="matched">${t('שנה ראשונה','First year')}</button><button type="button" data-view="completed">${t('כהונות שהסתיימו','Completed terms')}</button></div><p class="window" role="status"></p><div class="result"></div>`;shadow.append(panel);document.body.append(dialog);
@@ -86,7 +86,7 @@
   views.hidden=!(preset&&completed);
   for(const btn of views.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',String(btn.dataset.view===(drivenByCompleted?'completed':'matched')));
   if(drivenByCompleted){
-   status.textContent=t('כהונות שהסתיימו · תקופות מלאות בתוך כל כהונה','Completed terms · full data periods inside each term');
+   status.textContent=key==='36-37'?t('כהונות שהסתיימו · הערכות מסומנות','Completed terms · estimates labeled'):t('כהונות שהסתיימו · תקופות מלאות בתוך כל כהונה','Completed terms · full data periods inside each term');
    result.innerHTML=`<p class="empty">${t('טוען נתוני כהונה…','Loading term data…')}</p>`;
    globalThis.govCompletedComparison.load().then(data=>{if(request!==version)return; result.innerHTML=globalThis.govCompletedComparison.render(gs,data);addPortraits(true);explainOutline();}).catch(err=>{if(request!==version)return;console.error(err);result.innerHTML=`<p class="empty">${t('נתוני הכהונה לא נטענו. בחרו ממשלה מחדש כדי לנסות שוב.','Term data did not load. Choose a government again to retry.')}</p>`;});return;
   }

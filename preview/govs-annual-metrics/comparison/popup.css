@@ -28,3 +28,5 @@
 @media(max-width:560px){.change.raw-change{font-size:16px}.gov-headline .gov-delta-unit,.raw-change .gov-headline .gov-delta-unit{font-size:9px}.gov-headline .gov-trend-arrow{font-size:.86em}.gov-headline.is-favoured:after{inset-inline:-3px}}@media(max-width:350px){.change.raw-change{font-size:13.5px}.gov-headline .gov-delta-unit,.raw-change .gov-headline .gov-delta-unit{font-size:8px}}
 
 .ref-change .gov-delta-unit{display:inline;font-size:.75em;line-height:1;font-weight:550;white-space:nowrap}
+
+.term-estimate{padding:2px 0}.term-estimate-value{display:block;margin:.15em 0}.term-estimate-tag{display:inline-block;border:1px solid #8a7049;border-radius:4px;padding:2px 4px;color:#634411;background:repeating-linear-gradient(135deg,#fff7e6 0 4px,#f2e4ca 4px 5px);font-size:10px;font-weight:750;line-height:1.2}.term-estimate .period{margin-top:3px}.term-estimate-method{display:block;color:var(--muted);font-size:10px;line-height:1.25;margin-top:2px}.term-no-estimate{color:var(--muted);font-size:12px}
