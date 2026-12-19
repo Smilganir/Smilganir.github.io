@@ -36,3 +36,15 @@
 
 .preset-meta{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}.preset-meta .preset-name{display:inline;flex:none}.preset-pipe{color:var(--muted);font-weight:500}.preset-bloc{display:inline-flex;flex:none}.preset-bloc:before{content:none}
 @media(max-width:760px){.quick{grid-template-columns:1fr;gap:4px}.quick button{min-height:40px;padding:4px 6px;column-gap:4px}.preset-face{flex-direction:row;gap:3px}.preset-side{gap:0}}
+
+/* Keep comparison readings prominent; put technical detail in Method and sources. */
+.result .compare tbody th,.result .compare tbody td{padding-block:4px}
+.term-table .term-estimate{padding:0}
+.term-table .term-estimate .period{margin-top:1px}
+.term-table .term-estimate-value{margin:0}
+.term-table .gov-headline.is-favoured{margin-block:4px}
+.term-table .term-source{margin-top:1px}
+.term-intro p{margin-block:2px 5px}
+.term-section{margin-top:9px}
+.term-calculation summary{cursor:pointer}
+.term-calculation ul{margin-block:4px 8px;padding-inline-start:1.35em}
