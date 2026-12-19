@@ -546,7 +546,7 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
- const compactLabel=en?{vote:'Votes',defense:'Spending',inflation:'Inflation',growth:'GDP per person',homicide:'Homicide',roads:'Road deaths',deaths:'Deaths',unemployment:'Unemployment',deficit:'Gov. deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה לנפש',homicide:'רצח',roads:'הרוגי דרכים',deaths:'חללים ואיבה',unemployment:'אבטלה',deficit:'גירעון הממשלה',migration:'הגירה',poverty:'עוני'};
+ const compactLabel=en?{vote:'Votes',defense:'Spending',inflation:'Inflation',growth:'GDP/person',homicide:'Homicide',roads:'Road deaths',deaths:'Deaths',unemployment:'Unemp.',deficit:'Gov. deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה לנפש',homicide:'רצח',roads:'הרוגי דרכים',deaths:'חללים ואיבה',unemployment:'אבטלה',deficit:'גירעון הממשלה',migration:'הגירה',poverty:'עוני'};
  const group=document.createElement('div');group.className='chart-group-shortcuts';group.dir=controls.dir;group.setAttribute('role','group');group.setAttribute('aria-label',en?'Charts by topic':'גרפים לפי נושא');
  const members=document.createElement('div');members.className='chart-group-members';members.dir=controls.dir;const sections={};
  for(const [key,keys] of Object.entries(chartGroups)){
