@@ -178,7 +178,7 @@
   const estimatePair=gs.length===2&&gs.some(g=>g.n===36)&&gs.some(g=>g.n===37);
   const index={h:JSON.parse(document.querySelector('#history-data').textContent),a:globalThis.govAnnualMetrics}, ordered=en?gs:[...gs].reverse(), results=ordered.map(g=>calc(g,index,d,estimatePair));
   const hasEstimate=results.some(r=>Object.values(r.out).some(list=>list.some(v=>v.estimateKind)));
-  const intro=hasEstimate?t('הערכות מסומנות בנפרד מהנתונים שנמדדו. הן מתייחסות לינואר עד 28 בדצמבר 2022 (362 ימים), לא לכל כהונת ממשלה 36. שינוי בין שתי נקודות אינו שיעור לשנה או אומדן להשפעת הממשלה.','Estimates are labeled separately from measured figures. They cover Jan 1–Dec 28, 2022 (362 days), not the entire term of Gov. 36. Endpoint changes are not annualized and do not measure the government’s effect.'):formatWhy;
+  const intro=hasEstimate?t('הערכות מסומנות בנפרד מהנתונים שנמדדו. הן מתייחסות לינואר עד 28 בדצמבר 2022 (362 ימים), לא לכל כהונת ממשלה 36. הכהונות עשויות להיות באורכים שונים. שינוי בין שתי נקודות אינו שיעור לשנה או אומדן להשפעת הממשלה.','Estimates are labeled separately from measured figures. They cover Jan 1–Dec 28, 2022 (362 days), not the entire term of Gov. 36. Terms can differ in length. Endpoint changes are not annualized and do not measure the government’s effect.'):formatWhy;
   let displayed=0, comparable=0;
   const blocks=groups.map(([title,items],i)=>{
    const rows=items.map(([id,name,sub])=>{
