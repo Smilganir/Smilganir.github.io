@@ -269,15 +269,12 @@ html:not([data-theme="dark"]) #theme-toggle,html:not([data-theme="dark"]) .lang-
 @media(max-width:700px){.page-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta actions" "heading heading";gap:5px 6px;padding:5px 4px 6px;margin-bottom:8px}.page-hero .page-meta{gap:1px 7px}.page-hero .draft,.page-hero .page-updated{font-size:10px}.hero-title-row{gap:5px}.page-hero h1{font-size:clamp(19px,5.15vw,25px);letter-spacing:-.028em}.page-hero #intro-q{width:22px;height:22px;flex:none;margin-inline-start:1px}}
 
 /* Lower chart controls and end-of-series annotation keys. */
-#historical-context .hist-chart-controls [data-clear-lower-charts],#historical-context .term-compare-entry{border:1px solid #2d4255;background:#354c61;color:#fff}
-#historical-context .hist-chart-controls [data-clear-lower-charts]:hover,#historical-context .term-compare-entry:hover{border-color:#23374a;background:#293f53;color:#fff}
 #historical-context .hist-chart-controls [data-clear-lower-charts][hidden]{display:none}
 #historical-context .term-compare-entry{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 11px;border-radius:4px;font-weight:750;text-decoration:none;white-space:nowrap}
 .term-compare-arrow{margin-inline-start:7px;font-size:1.15em;line-height:1}
 
 #term-comparison-popup{border:1px solid #aab8b9;border-radius:14px;padding:0;width:min(850px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 20px);overscroll-behavior:contain;background:#f1f1ed;color:#27313a;box-shadow:0 20px 80px #1118}
 #term-comparison-popup::backdrop{background:#17273588}
-#historical-context .term-compare-entry:hover{text-decoration:underline;text-underline-offset:2px}
 #historical-context .term-compare-entry:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #historical-context .term-compare-entry{margin-right:auto}
 #historical-context .term-compare-short{display:none}
@@ -420,8 +417,10 @@ html:has(.gov-summary[open]){overflow:hidden}
 /* Topic controls are the upper level; only opened topics show their chart buttons. */
 #shared-timeline #historical-context .hist-chart-controls:has(.chart-group-shortcuts){display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 #historical-context .chart-group-shortcuts{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,405px);gap:4px}
-#shared-timeline #historical-context .chart-group-shortcuts button{gap:5px;border-color:#3568a8;background:#fff;color:#21476f;font-weight:750}
+#shared-timeline #historical-context .chart-group-shortcuts button{gap:5px}
+#shared-timeline #historical-context :is(.chart-group-shortcuts button,.chart-standalone [data-clear-lower-charts],.chart-standalone .term-compare-entry){border:1px solid #3568a8;background:#fff;color:#21476f;font-weight:750}
 #shared-timeline #historical-context .chart-group-shortcuts button[aria-expanded=true]{background:#e3efff;color:#21476f}
+@media(hover:hover){#shared-timeline #historical-context .chart-standalone :is([data-clear-lower-charts],.term-compare-entry):hover{border-color:#3568a8;background:#e3efff;color:#21476f}}
 #historical-context .chart-group-shortcuts button span{display:inline-grid;place-items:center;inline-size:1em;font-size:1.05em}
 #historical-context .chart-group-members{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:4px}
 #historical-context .chart-group-members:has(>section:not([hidden])){padding-block:1px}
