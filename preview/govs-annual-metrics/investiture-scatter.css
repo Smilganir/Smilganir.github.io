@@ -1,5 +1,8 @@
-.metric-heading .investiture-scatter-open{display:inline-flex;align-items:center;justify-content:center;color:var(--hist-eco);isolation:isolate}
-.investiture-scatter-open svg{width:13px;height:13px;pointer-events:none;flex:none}.investiture-scatter-open:hover{background:var(--form)}
+.hist-votes-legend:has(.investiture-legend-actions){flex-wrap:nowrap;column-gap:7px}
+.investiture-legend-actions,.investiture-legend-key{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;white-space:nowrap}
+.investiture-scatter-open{appearance:none;display:inline-grid;place-items:center;position:relative;flex:none;box-sizing:border-box;inline-size:32px;block-size:32px;padding:0;border:1px solid var(--gov-outline-border);border-radius:4px;background:var(--gov-outline-paper);color:var(--gov-outline-ink);cursor:pointer}
+.investiture-scatter-open svg{inline-size:17px;block-size:17px;pointer-events:none}
+@media(hover:hover){.investiture-scatter-open:hover{background:var(--gov-outline-hover)}}
 .investiture-scatter-open:focus-visible,.scatter-side select:focus-visible,.scatter-side button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media(pointer:coarse){.investiture-scatter-open{position:relative}.investiture-scatter-open:after{content:'';position:absolute;inset-block:-6px;inset-inline:0}}
 .investiture-scatter.gov-summary{width:min(820px,calc(100% - 24px));touch-action:pan-y}
