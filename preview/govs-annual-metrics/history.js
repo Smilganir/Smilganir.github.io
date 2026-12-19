@@ -42,9 +42,10 @@ function syncChartGroups(control){
   button.firstElementChild.textContent=isOpen?(state==='mixed'?'−':state==='true'?'✓':'▾'):'▸';
   control.querySelector(`[data-chart-members="${id}"]`).hidden=!isOpen;
  }
+ control.alignChartRail?.();
 }
 let inflationFocus=true;
-const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,147],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
+const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,148],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
 const chartLabels=en?{deaths:'Deaths',homicide:'Homicide',roads:'Road deaths',vote:'Investiture votes',growth:'GDP growth per person',defense:'Public consumption',inflation:'Inflation',aliyah:'Aliyah',unemployment:'Unemployment',deficit:'General government deficit (% of GDP)',migration:'Aliyah, return and emigration',poverty:'Poverty and inequality'}:{deaths:'חללים והרוגי איבה',homicide:'רצח',roads:'הרוגים בתאונות דרכים',vote:'הצבעת כינון',growth:'צמיחה לנפש',defense:'צריכה ציבורית',inflation:'אינפלציה',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון הממשלה הרחבה (% מהתמ״ג)',migration:'עלייה, חזרה וירידה מהארץ',poverty:'עוני ואי־שוויון'};
 const annualData=globalThis.govAnnualMetrics;
 const benchmarkData=globalThis.govBenchmarkData;
@@ -565,6 +566,27 @@ function initChartControls(){
  for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.innerHTML=`<span class="chart-full" aria-hidden="true">${safe(chartLabels[k])}</span><span class="chart-short" aria-hidden="true">${safe(short[k])}</span>`;button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));const section=Object.keys(chartGroups).find(key=>chartGroups[key].includes(k));if(section)sections[section].append(button);else lower.prepend(button);}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);
  const compare=document.createElement('button');compare.type='button';compare.className='term-compare-entry';compare.dir=en?'ltr':'rtl';compare.setAttribute('aria-haspopup','dialog');compare.setAttribute('aria-controls','term-comparison-popup');const label=en?'Compare governments':'השוואת ממשלות';compare.setAttribute('aria-label',label);const full=document.createElement('span');full.className='term-compare-long';full.textContent=label;const compact=document.createElement('span');compact.className='term-compare-short';compact.textContent=en?'Compare':'השוואת ממשלות';compare.append(full,compact);const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.className='term-compare-arrow';arrow.textContent='▣';compare.append(arrow);annualButtons.append(compare);
  host.append(controls);
+ // Align physical left edges; keep the standalone actions and Metrics label where they are.
+ let alignmentFrame=0;
+ controls.alignChartRail=()=>{
+  if(alignmentFrame)return;
+  alignmentFrame=requestAnimationFrame(()=>{
+   alignmentFrame=0;
+   const open=[...members.children].filter(node=>!node.hidden),cap=fold.getBoundingClientRect(),pre=presets.getBoundingClientRect(),end=lower.getBoundingClientRect().right;
+   if(!open.length||!cap.width||!pre.width){delete controls.dataset.alignedChartRail;return;}
+   const gap=parseFloat(getComputedStyle(presets).columnGap)||0, limit=cap.left-gap;
+   const room=limit-pre.left;if(room<=0)return;
+   const chipGap=parseFloat(getComputedStyle(members).columnGap)||0;
+   const natural=open.reduce((sum,node)=>sum+node.getBoundingClientRect().width,0)+chipGap*(open.length-1);
+   const min=Math.min(room,matchMedia('(max-width:700px)').matches?184:240);
+   const anchor=Math.max(pre.left,Math.min(limit-min,end-natural-1));
+   const dims={'--group-rail-start':anchor-pre.left,'--group-rail-width':Math.min(405,limit-anchor),'--member-rail-width':end-anchor};
+   for(const [key,n] of Object.entries(dims)){const val=`${Math.max(0,n).toFixed(3)}px`;if(controls.style.getPropertyValue(key)!==val)controls.style.setProperty(key,val);}
+   controls.dataset.alignedChartRail='';
+  });
+ };
+ new ResizeObserver(controls.alignChartRail).observe(controls);
+ controls.alignChartRail();
 }
 function voteOpinion(row){
  const count=row[0]+row[1],yes=Math.round(row[0]*1000/count);

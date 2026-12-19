@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const inputUrl=new URL('term-input.json?v=term-homicide-preview-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
+ const inputUrl=new URL('term-input.json?v=homicide-148-preview-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
  const loc=en?'en-GB':'he-IL', utc=864e5, num=(n,d=2)=>new Intl.NumberFormat(loc,{minimumFractionDigits:d,maximumFractionDigits:d}).format(n).replaceAll('-','−');
  const signed=(n,d=2)=>`${n>=.5*10**(-d)?'+':''}${num(Math.abs(n)<.5*10**(-d)?0:n,d)}`;
  const iso=d=>d.toISOString().slice(0,10), year=s=>+s.slice(0,4), date=s=>new Date(s+'T00:00:00Z'), L=s=>`<bdi dir="ltr">${s}</bdi>`;
@@ -100,7 +100,7 @@
   const hMonths=sources.homicide?.months,hRevision=sources.homicide?.revision2022;
   if(g.n===36&&near2022&&hRevision?.annual===148){
    // The later Police extract reported by the Knesset reconciles 2022 to the monthly workbook.
-   // It powers this estimate only; the annual historical graph and its source series are unchanged.
+   // The historical series uses the same revised annual value; only this calculation splits boundary months.
    const hDates=yearly(g.s,g.e),hWindow=monthly(g.s,g.e),homicide=monthCount({...hMonths,2022:hRevision.months},hWindow);
    if(hDates.every(({y})=>Number.isFinite(d.pop[y])&&d.pop[y]>0)&&Number.isFinite(homicide)){
     const hExposure=sum(hDates.map(({y,f})=>d.pop[y]*f)),hPeriod=span(fullDate(g.s),fullDate(iso(new Date(+date(g.e)-utc))));
@@ -192,7 +192,7 @@
  ];
  const fig=(v)=>v.unit==='pp'?rates(v.v):v.unit==='pct'?`${signed(v.v)}%`:v.unit==='coeff'?num(v.v,4):num(v.v);
  const arr=n=>Math.abs(n)<.005?'→':n>0?'↑':'↓';
- const winnerDirections={growth:1,growthPC:1,unemployment:-1,cpi:-1,inflation:-1,deficit:1,consumption:-1,security:-1,civilians:-1,roads:-1,homicide:-1,homicideCases:-1,hostile:-1,poverty:-1,gini:-1,giniSurvey:-1};
+ const winnerDirections={growth:1,growthPC:1,unemployment:-1,cpi:-1,inflation:-1,deficit:1,consumption:-1,security:-1,civilians:-1,roads:-1,homicide:-1,homicideCases:-1,hostile:-1,aliyah:1,departures:-1,returns:1,poverty:-1,gini:-1,giniSurvey:-1};
  const winnerDescription=t('הערך העדיף בין שתי הממשלות במדד זה','More favorable value of the two governments for this indicator');
  function favoured(id,a,b,digits=2){
   if(!winnerDirections[id]||![a,b].every(Number.isFinite)||signed(a,digits)===signed(b,digits))return -1;
