@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const inputUrl=new URL('term-input.json?v=homicide-148-preview-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
+ const inputUrl=new URL('term-input.json?v=investiture-scatter-preview-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
  const loc=en?'en-GB':'he-IL', utc=864e5, num=(n,d=2)=>new Intl.NumberFormat(loc,{minimumFractionDigits:d,maximumFractionDigits:d}).format(n).replaceAll('-','−');
  const signed=(n,d=2)=>`${n>=.5*10**(-d)?'+':''}${num(Math.abs(n)<.5*10**(-d)?0:n,d)}`;
  const iso=d=>d.toISOString().slice(0,10), year=s=>+s.slice(0,4), date=s=>new Date(s+'T00:00:00Z'), L=s=>`<bdi dir="ltr">${s}</bdi>`;
@@ -167,6 +167,17 @@
   annualMean('poverty',A.poverty.filter(([y])=>y<2025),1,'poverty-admin');
   annualMean('gini',A.poverty.filter(([y])=>y<2025),2,'gini-admin',1,'coeff');
   annualMean('giniSurvey',A.giniSurvey,1,'gini-survey',1,'coeff');
+  const econ=globalThis.govEconomicSeries;
+  if(econ){
+   const house=Object.fromEntries(econ.housing.map(([period,value])=>[period,[value]]));
+   take('housing',3,house,(xs,ds)=>xs.length<2?null:{v:delta(xs[0][0],xs.at(-1)[0],true),a:xs[0][0],b:xs.at(-1)[0],endpoints:true,ratio:true,unit:'pct',series:'bis-house-real'});
+   const endYears=Array.from({length:year(g.e)-year(g.s)+1},(_,i)=>`${year(g.s)+i}-12-31`).filter(y=>y>=g.s&&y<g.e);
+   const pastYearEnd=econ.debt.filter(([y])=>endYears.includes(y));
+   if(pastYearEnd.length){
+    const [lo,a]=pastYearEnd[0],[hi,b]=pastYearEnd.at(-1),count=pastYearEnd.length;
+    out.debt=[{v:count===1?a:b-a,a,b,one:count===1,endpoints:count>=2,ratio:false,unit:'pp',series:'imf-debt',step:12,used:pastYearEnd.map(([y])=>y),expected:endYears.length,complete:count===endYears.length,period:L(span(year(lo),year(hi))),gaps:count!==year(hi)-year(lo)+1}];
+   }
+  }
   if(!P[12].length)partialEstimates(g,index,d,out);
   return {out,P};
  }
@@ -177,7 +188,9 @@
    ['unemployment',t('שיעור האבטלה','Unemployment rate'),t('חודשים מלאים או נתון שנתי','Full months or annual data')],
    ['cpi',t('מדד המחירים לצרכן','Consumer price index'),t('שינוי מצטבר · ','Cumulative change · ')+L('2015 = 100')],
    ['inflation',t('אינפלציה שנתית','Annual inflation'),t('ממוצע שינוי שנתי במדד','Mean annual CPI change')],
-   ['deficit',t('מאזן הממשלה הרחבה','General government balance'),t('% מהתמ״ג · שלילי = גירעון','% of GDP · negative = deficit')]]],
+   ['deficit',t('מאזן הממשלה הרחבה','General government balance'),t('% מהתמ״ג · שלילי = גירעון','% of GDP · negative = deficit')],
+   ['housing',t('מחירי דיור ריאליים','Real house prices'),t('שינוי מצטבר · רבעונים מלאים מ־1994','Cumulative change · full quarters since 1994')],
+   ['debt',t('חוב גולמי של הממשלה הרחבה','General government gross debt'),t('% מהתמ״ג · נתוני סוף שנה מ־2000','% of GDP · year-end readings since 2000')]]],
   [t('ביטחון ובטיחות','Security and safety'),[
    ['consumption',t('הרכב הצריכה הציבורית','Public consumption mix'),t('ביטחון מול צריכה אזרחית','Defense vs civilian share')],
    ['security',t('חללי כוחות הביטחון','Security-force deaths'),t('ל־100 אלף תושבים לשנה','Per 100,000 residents per year')],
@@ -208,7 +221,7 @@
  const changeMeaning=k=>k==='better'?t('שיפור','Improvement'):k==='worse'?t('החמרה','Worsening'):'';
  const trendArrow=(id,n,cls)=>`<span class="${cls} gov-trend-arrow" data-trend="${changeKind(id,n)}" aria-hidden="true">${arr(n)}</span>`;
  function benchmark(v,id){
-  if(!v.endpoints)return '';
+  if(!v.endpoints||id==='housing'||id==='debt')return '';
   const read=n=>v.ratio?num(n):rates(n), u=v.ratio?'%':t(' נק׳ אחוז',' pp');
   if(!v.ref)return `<div class="term-bench"><small>${t('אין ייחוס תואם','No matching benchmark')}</small></div>`;
   const [a,b,ch,gap]=v.ref,k=kind(gap,v.ratio&&Math.min(ch,v.v)>0?-1:v.grade),gapText=signed(gap)+t(' נק׳',' pp');
@@ -216,7 +229,7 @@
   return `<div class="term-bench benchmark-reading" data-reference="peer"><div class="benchmark-values"><span class="ref-name">${v.region}</span><bdi class="ref-change" dir="ltr">${trendArrow(id,ch,"ref-arrow")} ${signed(ch)}${v.ratio?u:` <small class="gov-delta-unit" dir="auto">${u.trim()}</small>`}</bdi><bdi class="ref-endpoints" dir="ltr">${read(a)} → ${read(b)}</bdi></div><div class="benchmark-verdict"><span class="gap-label">${t(`פער מול ${v.region}`,`Gap vs ${v.region}`)}:</span> <bdi dir="ltr" class="gap ${k}" data-gap-kind="${k}" aria-label="${gapText}${basis?', '+basis:''}">${gapText}</bdi></div></div>`;
  }
  const seriesSource={
-  'gdp-wb':t('הבנק העולמי','World Bank'),fiscal:t('בנק ישראל','Bank of Israel'),
+  'gdp-wb':t('הבנק העולמי','World Bank'),'bis-house-real':'BIS','imf-debt':'IMF WEO',fiscal:t('בנק ישראל','Bank of Israel'),
   'poverty-admin':t('ביטוח לאומי','National Insurance'),'gini-admin':t('ביטוח לאומי','National Insurance'),
   izkor:t('יזכור','Izkor'),hostile:t('לעד','La’ad'),'murder-victims':t('נתוני משטרה','Police data'),
   'aliya-modern':t('למ״ס','CBS'),'aliya-early':t('למ״ס','CBS'),
@@ -228,7 +241,7 @@
   if(v?.termFallback){
    const label=v.estimateKind==='linear'?t('הערכה לינארית','Linear estimate'):t('הערכה שנתית','Annual estimate');
    const headline=`<span class="gov-headline${highlight?' is-favoured':''}" dir="ltr"><bdi class="gov-primary-number" dir="ltr">${fig(v)}</bdi></span>${highlight?`<span class="gov-ellipse-sr"> (${winnerDescription})</span>`:''}`;
-   return `<div class="${v.estimateKind?'term-estimate':'term-dated'}"${v.estimateKind?` data-estimate="${v.estimateKind}"`:''}>${v.estimateKind?`<span class="term-estimate-tag">${label}</span>`:''}<strong class="term-value neutral term-estimate-value">${headline}</strong><span class="period">${L(v.shortPeriod)}</span>${detailLine(v,id)}</div>`;
+   return `<div class="${v.estimateKind?'term-estimate':'term-dated'}"${v.estimateKind?` data-estimate="${v.estimateKind}"`:''}>${v.estimateKind?`<span class="term-estimate-tag" title="${label}"><span aria-hidden="true">*</span><span class="gov-ellipse-sr">${label}</span></span>`:''}<strong class="term-value neutral term-estimate-value">${headline}</strong><span class="period">${L(v.shortPeriod)}</span>${detailLine(v,id)}</div>`;
   }
   if(!v){const has=P[12].length;return `<strong class="missing">${t('אין נתון להשוואה','No comparable data')}</strong>${!has?`<small class="period">${t('אין כיסוי מתאים','No matching coverage')}</small>`:''}`;}
   const magnitude=v.endpoints?(signed(v.v)+(v.ratio?'%':'')):fig(v);
@@ -247,15 +260,17 @@
   return [A[0],B[0]];
  }
  const headings=(gs)=>gs.map(g=>`<th scope="col" data-gov="${g.n}"><b>${t('ממשלה','Gov.')} ${g.n}</b><span class="range">${L(span(fullDate(g.s),fullDate(iso(new Date(+date(g.e)-utc)))))}</span><small class="period">${num((+date(g.e)-+date(g.s))/utc,0)} ${t('ימים','days')}</small></th>`).join('');
- const row=(title,sub,cells,id)=>`<tr data-term-metric="${id}"><th scope="row"><span class="metric">${title}</span><span class="frequency">${sub}</span></th>${cells}</tr>`;
+ const row=(title,sub,cells,id,empty=false)=>`<tr data-term-metric="${id}"${empty?' class="term-unavailable"':''}><th scope="row"><span class="metric">${title}</span><span class="frequency">${sub}</span></th>${cells}</tr>`;
  const table=(title,rows,gs)=>`<section class="compare term-table" aria-label="${title}"><table><thead><tr><th scope="col">${t('מדד','Metric')}</th>${headings(gs)}</tr></thead><tbody>${rows}</tbody></table></section>`;
  const formatWhy=t('מוצג כיסוי בפועל. הכהונות עשויות להיות באורכים שונים.','Coverage shown as observed. Terms can differ in length.');
  function render(gs,d){
   const index={h:JSON.parse(document.querySelector('#history-data').textContent),a:globalThis.govAnnualMetrics}, ordered=en?gs:[...gs].reverse(), results=ordered.map(g=>calc(g,index,d));
   const hasEstimate=results.some(r=>Object.values(r.out).some(list=>list.some(v=>v.estimateKind)));
   const partial=results.some(r=>!r.P[12].length), near=gs.some(g=>g.n===36)&&hasEstimate;
-  const intro=hasEstimate?t('הערכות מסומנות, בלי פער רשמי. הכהונות עשויות להיות באורכים שונים.','Estimates are labeled and show no official gap. Terms may differ in length.'):formatWhy;
+  const intro=hasEstimate?t('* הערכה, בלי פער רשמי. הכהונות עשויות להיות באורכים שונים.','* Estimate, no official gap. Terms may differ in length.'):formatWhy;
   const calculationNotes=[];
+  const beforeVictims=gs.every(g=>g.e<='2000-01-01'), oldPair=gs.every(g=>g.e<='1970-01-01');let unavailable=0;
+  const preciseCoverage=beforeVictims?`<p class="early-coverage-note">${t('סדרת קורבנות רצח פלילי מתחילה ב־2000. תיקי חקירה מוצגים בנפרד, כשיש כיסוי.','The criminal homicide victim series starts in 2000. Police murder files are shown separately where available.')}</p>`:'';
   const blocks=groups.map(([title,items],i)=>{
    const rows=items.map(([id,name,sub])=>{
     const [a,b]=pick(...results.map(r=>r.out[id]||[]));
@@ -265,7 +280,8 @@
      const details=[v.method,v.note,v.termFallback&&!v.estimateKind&&Number.isFinite(v.total)?t(`${num(v.total,0)} בסך הכול`,`${num(v.total,0)} total`):null,!v.termFallback?v.meta:null,v.exposure?t(`${num(v.exposure,0)} שנות־אדם`,`${num(v.exposure,0)} person-years`):null].filter(Boolean);
      if(details.length)calculationNotes.push(`<li><strong>${name} · ${t('ממשלה','Gov.')} ${ordered[j].n}</strong> · ${details.join(' · ')}</li>`);
     });
-    if(!a&&!b&&(id==='homicideCases'||id==='giniSurvey'))return '';
+    if((!a&&!b&&['homicideCases','giniSurvey','housing','debt'].includes(id))||(id==='homicide'&&beforeVictims))return '';
+    const absent=oldPair&&!a&&!b;if(absent)unavailable++;
     const measured=a&&b&&!a.estimateKind&&!b.estimateKind;
     // Only mark a difference when both measured the same statistic on complete native periods.
     const align=measured&&a.complete&&b.complete&&a.step===b.step&&a.series===b.series&&a.unit===b.unit&&!a.endpoints&&!b.endpoints&&!a.one&&!b.one;
@@ -277,15 +293,20 @@
     const comparableConsumption=sameMeasure&&id==='consumption'&&a.step===3;
     const highlight=align||matchedChange||comparableEstimate||comparableConsumption?favoured(id,a.v,b.v,a.unit==='coeff'?4:2):-1;
     const newer=ordered.findIndex(g=>g.n===gs.at(-1).n), diff=align?(newer===0?a.v-b.v:b.v-a.v):null;
-    const cell=(v,j)=>`<td data-gov="${ordered[j].n}">${value(v,results[j].P,highlight===j,id)}${diff!==null&&newer===j?`<small class="term-gov-gap">${t('פער מול','Gap vs')} ${gs[0].n}: ${L(signed(diff,v.unit==='coeff'?4:2)+(v.unit==='pp'?t(' נק׳ אחוז',' pp'):''))}</small>`:''}</td>`;
-    return row(name,sub,[a,b].map(cell).join(''),id);
+    const cell=(v,j)=>`<td data-gov="${ordered[j].n}">${!v&&ordered[j].n===35&&['poverty','gini'].includes(id)?`<strong class="missing">${t('אין נתון להשוואה','No comparable data')}</strong><small class="period">${t('אין שנת לוח מלאה בכהונה','No full calendar year in term')}</small>`:value(v,results[j].P,highlight===j,id)}${diff!==null&&newer===j?`<small class="term-gov-gap">${t('פער מול','Gap vs')} ${gs[0].n}: ${L(signed(diff,v.unit==='coeff'?4:2)+(v.unit==='pp'?t(' נק׳ אחוז',' pp'):''))}</small>`:''}</td>`;
+    return row(name,sub,[a,b].map(cell).join(''),id,absent);
    }).join('');
    return `<section id="term-block-${i}" class="term-section" tabindex="-1"><h3 class="block-heading">${title}</h3>${table(title,rows,ordered)}</section>`;
   }).join('');
+  const missingControl=unavailable?`<button class="term-missing-toggle" type="button" aria-pressed="false">${t(`הצגת מדדים ללא נתונים (${unavailable})`,`Show indicators with no data (${unavailable})`)}</button>`:'';
   const votes=ordered.map(g=>{const v=voteRows[g.n-1];if(!v||!Number.isFinite(v[0])||!Number.isFinite(v[1]))return `<td data-gov="${g.n}"><strong class="missing">${t('אין נתון מאומת','No verified figure')}</strong></td>`;const [yes,no,abs,day,src]=v;
    return `<td data-gov="${g.n}"><strong class="term-value">${L(rates(100*yes/(yes+no)))}</strong><span class="period">${t(`${yes} בעד, ${no} נגד`,`${yes} for, ${no} against`)}</span><small class="period">${abs===null?t('מספר נמנעים לא ידוע','Abstention count unknown'):t(`${abs} נמנעים`,`${abs} abstained`)} · ${L(fullDate(day))}</small>${src?`<small class="period">${link(src,t('פרוטוקול','Record'))}</small>`:''}</td>`;}).join('');
   const voteTitle=t('הצבעת כינון','Investiture vote');
   const sourceLinks=[link(popSource,t('למ״ס: אוכלוסייה','CBS population')),link(d.consSource,t('למ״ס: צריכה ציבורית','CBS public consumption')),link('https://www.cbs.gov.il/he/publications/DocLib/2026/2.ShnatonPopulation/st02_35.xlsx',t('למ״ס: עלייה','CBS aliyah')),link('https://www.cbs.gov.il/he/publications/DocLib/2026/yarhon1126/e4.xlsx',t('למ״ס: הגירה','CBS migration')),link('https://www.cbs.gov.il/he/mediarelease/DocLib/2023/293/01_23_293b.pdf',t('למ״ס: שיטות ההגירה','CBS migration definitions')),link('https://www.btl.gov.il/Publications/oni_report/Documents/luhot2024.xlsx',t('ביטוח לאומי: עוני וג׳יני','National Insurance: poverty and Gini')),link(index.h.memorialSource,t('יזכור','Izkor')),link(index.h.btl,t('לעד','La’ad')),link(countSource,t('למ״ס: תאונות, סדרה היסטורית','CBS: historical road deaths')),link(d.roadSources.at(-1),t('למ״ס: תאונות, הנתון העדכני','CBS: recent road deaths')),link('https://www.meida.org.il/wp-content/uploads/2026/12/Murder-victims.xlsx',t('נתוני משטרה: רצח','Police data: homicide')),link('https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/PS/1.0/DEF_TOTAL_R_GDP_A?format=csv',t('בנק ישראל: מאזן','Bank of Israel: balance')),link(index.h.econSources.gdp,t('הבנק העולמי: תמ״ג לנפש','World Bank: GDP per person')),link(index.h.econSources.cpi,t('הבנק העולמי: אינפלציה','World Bank: inflation')),...[['LRHUTTTTILM156S',t('אבטלה בישראל','Israel unemployment')],['OECDLRHUTTTTSTSAM',t('אבטלה ב־OECD','OECD unemployment')],['ISRGDPRQPSMEI',t('תמ״ג בישראל','Israel GDP')],['USAGDPRQPSMEI',t('תמ״ג בארה״ב','US GDP')],['ISRCPIALLMINMEI',t('מדד מחירים בישראל','Israel CPI')],['OECDCPALTT01IXOBM',t('מדד מחירים ב־OECD','OECD CPI')]].map(([id,l])=>link(`https://fred.stlouisfed.org/data/${id}`,l))];
+  const econ=globalThis.govEconomicSeries;
+  if(econ&&results.some(r=>r.out.housing?.length))sourceLinks.push(link(econ.sources.housing,t('BIS: מחירי דיור ריאליים','BIS: real house prices')),link(econ.sources.housingMirror,'FRED'));
+  if(econ&&results.some(r=>r.out.debt?.length))sourceLinks.push(link(econ.sources.debt,t('קרן המטבע: חוב לתוצר','IMF: debt to GDP')));
+  const econMethod=econ&&results.some(r=>r.out.debt?.length||r.out.housing?.length)?`<p>${t('דיור: שינוי מצטבר בין שני רבעונים מלאים לפחות בתוך הכהונה, מדד BIS (בסיס 2010 = 100). חוב: הפרש בנקודות אחוז בין קריאות סוף השנה של קרן המטבע בתוך הכהונה. בקריאה יחידה מוצגת הרמה בלבד. אומדן 2026 ותחזיות לא נכללים.','Housing: cumulative change between at least two full quarters in the term, from the BIS index (2010 = 100). Debt: percentage-point change between IMF year-end readings in the term. With only one reading, we show the level, not a change. The 2026 estimate and later projections are excluded.')}</p>`:'';
   const estimateMethod=hasEstimate?`<p>${t('נשתמש תחילה בנתונים חודשיים מתאימים. בחודש חלקי משקללים לפי חלקו בימים. האינפלציה משווה את ממוצע המדד באותם חודשים שנה קודם. כשאין ספירות חודשיות ובכהונה יש לפחות 270 ימים, בחלק מסדרות הספירה אפשר לחלק כל שנת מקור לפי ימי הכהונה בה, בתנאי שהכיסוי מלא וההגדרה לא השתנתה. מחלקים את הספירה בסך שנות־האדם: האוכלוסייה הממוצעת בכל שנה כפול חלק השנה בכהונה. אין חלוקה לינארית של ספירות שנתיות של רצח או של חללים. נתוני רצח לפי חודש נכללים רק אם סכומי השנה תואמים לסדרה.','Compatible monthly data come first. Partial months are weighted by their share of days. Inflation compares the mean index with the same months one year earlier. With no monthly counts, some count series use a proportional split of each source year for terms of at least 270 days, only when the source covers every year and the definition is unchanged. Counts are divided by person-years: each year’s mean resident population multiplied by the fraction of that year in office. Annual homicide and other fatality register counts are not prorated. Monthly homicide data are used only when the annual totals match the series.')}</p>${near?`<p>${t('ההערכות לממשלה 36 משתמשות בחלון 1 בינואר עד 28 בדצמבר 2022 (362 ימים), למעט אומדן הרצח שמכסה את כל הכהונה. בתמ״ג לנפש, במאזן, בעוני ובג׳יני הנתון השנתי משמש קירוב בלבד.','Gov. 36 estimates use Jan 1 to Dec 28, 2022 (362 days), except the homicide estimate, which covers the full term. Full-year GDP growth per person, fiscal balance, poverty and Gini are proxies only.')}</p>`:''}`:'';
   if(partial){
    for(const [k,label] of [['aliyah',t('למ״ס: עלייה חודשית','CBS: monthly aliyah')],['cpiEarly',t('למ״ס: מדד מחירים היסטורי','CBS: historical consumer prices')],['roads',t('למ״ס: הרוגי דרכים לפי חודש','CBS: monthly road deaths')],['homicide',t('משטרה: קורבנות רצח לפי חודש','Police: monthly homicide victims')]]){
@@ -296,7 +317,7 @@
     const url=d.normalization?.datedSources?.[id];if(url&&gs.some(g=>d.normalization?.dated?.[g.n]?.[id]))for(const href of [].concat(url))sourceLinks.push(link(href,label));
    }
   }
-  return `<div class="term-intro"><p>${intro}</p><div class="term-links" role="group" aria-label="${t('ניווט למדדים','Jump to indicators')}">${[...groups.map(x=>x[0]),voteTitle].map((s,i)=>`<button type="button" data-term-jump="${i}">${s}</button>`).join('')}</div></div>${blocks}<section id="term-block-3" class="term-section" tabindex="-1"><h3 class="block-heading">${voteTitle}</h3>${table(voteTitle,row(t('שיעור בעד','Vote share in favor'),t('מתוך בעד ונגד · לא מדד תוצאה','Of votes for or against · not a term outcome'),votes,'votes'),ordered)}</section><details class="method term-method"><summary>${t('שיטה ומקורות','Method and sources')}</summary><p>${t('ספירות מחולקות בסך שנות־האדם לפי אומדן האוכלוסייה הישראלית הממוצעת בלמ״ס (ללא זרים). לא מחברים חללי כוחות ביטחון והרוגי איבה: הרשומות עשויות לחפוף. תיקי רצח ונרצחים מוצגים בנפרד, ולנתוני היציאה והחזרה מוצגת שיטת הספירה. שיעור ההרוגים בכביש לנפש אינו סיכון לנסיעה.','Counts are divided by the sum of annual CBS Israeli resident populations (excluding foreigners) over the observed years. The two death registers may overlap and must not be added. Police cases and victims are separate, and the migration counting method is stated. Road deaths per resident are not risk per trip.')}</p><p>${t('מלבד ההערכות המסומנות, שנים שבהן הוחלפה ממשלה אינן מחולקות. שיעורים שנתיים מוצגים כממוצע תצפיות; כשיש נתוני צריכה רבעוניים, מוצג יחס הסכומים במחירים שוטפים, אחרת ממוצע שיעורי השנים. ב־2025 סדרת העוני ואי־השוויון היא אומדן ראשוני ואינה נכללת. כשאין כיסוי מלא על בסיס זהה, לא מוצג פער בין הממשלות.','Apart from labeled estimates, transition years are not split. Annual rates are averaged across observations. For consumption, quarterly shares use the ratio of current-price sums; the yearly fallback averages annual shares. Preliminary 2025 poverty and inequality figures are excluded. No government gap is calculated without complete data on the same basis.')}</p><p>${t('צבע הפער מבוסס על פער השינוי מול הייחוס, לא על כיוון השינוי בישראל. תמ״ג שעלה יותר או ירד פחות מהייחוס מקבל ירוק; באבטלה ירידה גדולה יותר, או עלייה קטנה יותר, מקבלת ירוק. כשמדדי המחירים עולים בשני הצדדים, עלייה קטנה יותר בישראל מסומנת בירוק. כשאחד מהם יורד או לא משתנה, הפער נשאר אפור. שינויי מחיר מחושבים ביחס לבסיס של כל סדרת מדדים, ולא כהפרש בין רמות המדד.','Gap color reflects the change gap vs the benchmark, not the sign of Israel’s change. For GDP, growing more or falling less is green. For unemployment, falling more or rising less is green. When prices rise in both places, a smaller rise in Israel is green. When either side falls or stays flat, the gap is gray. CPI changes use the ratio within each index, not the difference between index levels.')}</p><p>${t('שינוי בין שתי נקודות אינו שיעור שנתי. ההשוואה אינה מודדת את השפעת הממשלה.','Endpoint changes are not annualized. The comparison does not measure the government’s effect.')}</p>${estimateMethod}${calculationNotes.length?`<details class="term-calculation"><summary>${t('פירוט חישובים לפי מדד','Calculations by indicator')}</summary><ul>${calculationNotes.join('')}</ul></details>`:''}<p>${sourceLinks.join(' · ')}</p></details>`;
+  return `<div class="term-intro"><p>${intro}</p>${preciseCoverage}${missingControl}<div class="term-links" role="group" aria-label="${t('ניווט למדדים','Jump to indicators')}">${[...groups.map(x=>x[0]),voteTitle].map((s,i)=>`<button type="button" data-term-jump="${i}">${s}</button>`).join('')}</div></div>${blocks}<section id="term-block-3" class="term-section" tabindex="-1"><h3 class="block-heading">${voteTitle}</h3>${table(voteTitle,row(t('שיעור בעד','Vote share in favor'),t('מתוך בעד ונגד · לא מדד תוצאה','Of votes for or against · not a term outcome'),votes,'votes'),ordered)}</section><details class="method term-method"><summary>${t('שיטה ומקורות','Method and sources')}</summary><p>${t('ספירות מחולקות בסך שנות־האדם לפי אומדן האוכלוסייה הישראלית הממוצעת בלמ״ס (ללא זרים). לא מחברים חללי כוחות ביטחון והרוגי איבה: הרשומות עשויות לחפוף. תיקי רצח ונרצחים מוצגים בנפרד, ולנתוני היציאה והחזרה מוצגת שיטת הספירה. שיעור ההרוגים בכביש לנפש אינו סיכון לנסיעה.','Counts are divided by the sum of annual CBS Israeli resident populations (excluding foreigners) over the observed years. The two death registers may overlap and must not be added. Police cases and victims are separate, and the migration counting method is stated. Road deaths per resident are not risk per trip.')}</p><p>${t('מלבד ההערכות המסומנות, שנים שבהן הוחלפה ממשלה אינן מחולקות. שיעורים שנתיים מוצגים כממוצע תצפיות; כשיש נתוני צריכה רבעוניים, מוצג יחס הסכומים במחירים שוטפים, אחרת ממוצע שיעורי השנים. ב־2025 סדרת העוני ואי־השוויון היא אומדן ראשוני ואינה נכללת. כשאין כיסוי מלא על בסיס זהה, לא מוצג פער בין הממשלות.','Apart from labeled estimates, transition years are not split. Annual rates are averaged across observations. For consumption, quarterly shares use the ratio of current-price sums; the yearly fallback averages annual shares. Preliminary 2025 poverty and inequality figures are excluded. No government gap is calculated without complete data on the same basis.')}</p><p>${t('צבע הפער מבוסס על פער השינוי מול הייחוס, לא על כיוון השינוי בישראל. תמ״ג שעלה יותר או ירד פחות מהייחוס מקבל ירוק; באבטלה ירידה גדולה יותר, או עלייה קטנה יותר, מקבלת ירוק. כשמדדי המחירים עולים בשני הצדדים, עלייה קטנה יותר בישראל מסומנת בירוק. כשאחד מהם יורד או לא משתנה, הפער נשאר אפור. שינויי מחיר מחושבים ביחס לבסיס של כל סדרת מדדים, ולא כהפרש בין רמות המדד.','Gap color reflects the change gap vs the benchmark, not the sign of Israel’s change. For GDP, growing more or falling less is green. For unemployment, falling more or rising less is green. When prices rise in both places, a smaller rise in Israel is green. When either side falls or stays flat, the gap is gray. CPI changes use the ratio within each index, not the difference between index levels.')}</p><p>${t('שינוי בין שתי נקודות אינו שיעור שנתי. ההשוואה אינה מודדת את השפעת הממשלה.','Endpoint changes are not annualized. The comparison does not measure the government’s effect.')}</p>${estimateMethod}${econMethod}${calculationNotes.length?`<details class="term-calculation"><summary>${t('פירוט חישובים לפי מדד','Calculations by indicator')}</summary><ul>${calculationNotes.join('')}</ul></details>`:''}<p>${sourceLinks.join(' · ')}</p></details>`;
  }
  let data;
  globalThis.govCompletedComparison={load:()=>data??=(fetch(inputUrl).then(r=>{if(!r.ok)throw new Error('term data');return r.json();}).catch(e=>{data=null;throw e;})),render,favoured,winnerDescription,changeKind,changeMeaning};

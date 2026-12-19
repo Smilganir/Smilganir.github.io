@@ -28,11 +28,11 @@ const eventsToggle=root.querySelector('.hist-card-toggle'),eventTools=root.query
 const expanded=button=>button.getAttribute('aria-expanded')==='true';
 let metricsOpen=true;
 const requestedChart=new URLSearchParams(location.search).get('chart');
-const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:['deaths'];
+const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:requestedChart==='vote'?['vote']:['deaths'];
 const charts=new Set(initialCharts), hasExtraChart=()=>[...charts].some(k=>!initialCharts.includes(k));
-const chartOrder=['deaths','homicide','roads','growth','inflation','defense','vote','migration','unemployment','deficit','poverty'];
+const chartOrder=['vote','deaths','homicide','roads','growth','inflation','defense','migration','unemployment','deficit','housing','debt','poverty'];
 const openChartGroups=new Set();
-const chartGroups={security:['deaths','defense'],society:['homicide','roads','migration','poverty'],economy:['growth','inflation','unemployment','deficit']};
+const chartGroups={security:['deaths','defense'],society:['homicide','roads','migration','poverty'],economy:['growth','inflation','unemployment','deficit','housing','debt']};
 const groupNames=en?{security:'Security',society:'Society',economy:'Economy'}:{security:'ביטחון',society:'חברה',economy:'כלכלה'};
 function syncChartGroups(control){
  for(const button of control.querySelectorAll('[data-chart-group]')){
@@ -44,9 +44,9 @@ function syncChartGroups(control){
  }
 }
 let inflationFocus=true;
-const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,148],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
-const chartLabels=en?{deaths:'Deaths',homicide:'Homicide',roads:'Road deaths',vote:'Investiture votes',growth:'GDP growth per person',defense:'Public consumption',inflation:'Inflation',aliyah:'Aliyah',unemployment:'Unemployment',deficit:'General government deficit (% of GDP)',migration:'Aliyah, return and emigration',poverty:'Poverty and inequality'}:{deaths:'חללים והרוגי איבה',homicide:'רצח',roads:'הרוגים בתאונות דרכים',vote:'הצבעת כינון',growth:'צמיחה לנפש',defense:'צריכה ציבורית',inflation:'אינפלציה',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון הממשלה הרחבה (% מהתמ״ג)',migration:'עלייה, חזרה וירידה מהארץ',poverty:'עוני ואי־שוויון'};
-const annualData=globalThis.govAnnualMetrics;
+const homicideRows={"files":[[1970,46],[1971,31],[1972,49],[1973,27],[1974,49],[1975,44],[1976,55],[1977,55],[1978,59],[1979,58],[1980,80],[1981,84],[1982,74],[1983,75],[1984,77],[1985,86],[1986,73],[1987,58],[1988,70],[1989,122],[1990,107],[1991,100],[1992,91],[1993,96],[1994,114],[1995,112],[1996,117],[1997,156],[1998,147],[1999,137]],"vict":[[2000,154],[2001,193],[2002,208],[2003,171],[2004,159],[2005,169],[2006,153],[2007,135],[2008,120],[2009,144],[2010,150],[2011,147],[2012,128],[2013,131],[2014,129],[2015,120],[2016,110],[2017,136],[2018,124],[2019,142],[2020,147],[2021,173],[2022,148],[2023,300],[2024,282],[2025,308]],"partial":[2026,193]};
+const chartLabels=en?{deaths:'Deaths',homicide:'Homicide',roads:'Road deaths',vote:'Investiture votes',growth:'GDP growth per person',defense:'Public consumption',inflation:'Inflation',aliyah:'Aliyah',unemployment:'Unemployment',deficit:'General government deficit (% of GDP)',housing:'Real house prices',debt:'General government gross debt (% of GDP)',migration:'Aliyah, return and emigration',poverty:'Poverty and inequality'}:{deaths:'חללים והרוגי איבה',homicide:'רצח',roads:'הרוגים בתאונות דרכים',vote:'הצבעת כינון',growth:'צמיחה לנפש',defense:'צריכה ציבורית',inflation:'אינפלציה',aliyah:'עלייה',unemployment:'אבטלה',deficit:'גירעון הממשלה הרחבה (% מהתמ״ג)',housing:'מחירי דיור ריאליים',debt:'החוב הגולמי של הממשלה הרחבה (% מהתמ״ג)',migration:'עלייה, חזרה וירידה מהארץ',poverty:'עוני ואי־שוויון'};
+const annualData=globalThis.govAnnualMetrics, publishedEconomy=globalThis.govEconomicSeries;
 const benchmarkData=globalThis.govBenchmarkData;
 const benchmarkColor='var(--hist-neutral)',decColor='var(--hist-eco)';
 const benchmarkSources={labor:'https://fred.stlouisfed.org/data/OECDLRHUTTTTSTSAM',dec:'https://fred.stlouisfed.org/data/CPALTT01ILM659N',dec25:'https://www.cbs.gov.il/he/mediarelease/Madad/DocLib/2026/017/10_26_017b.pdf',target:'https://boi.org.il/en/communication-and-publications/press-releases/6-11-24/'};
@@ -94,6 +94,26 @@ function lineWindow(rows,value,connect){
  }
  return vals;
 }
+function lowerPublishedEconomy(k,mkSvg,x,years,left,right,compact){
+ const housing=k==='housing',rows=publishedEconomy[k],title=chartLabels[k],top=10,bottom=chartTall(k,compact?96:115,compact?174:210),H=bottom+21;
+ const plotDate=s=>housing?new Date(day(s)+44*86400000).toISOString().slice(0,10):s;
+ const px=s=>x(day(plotDate(s))),tone=housing?'var(--hist-eco)':'var(--hist-neutral)';
+ const view=rows.filter(([s])=>day(plotDate(s))>=rangeStart()&&day(plotDate(s))<rangeEnd());
+ const c=chartDomain(housing?[50,210]:[45,105],housing?[50,100,150,200]:[50,65,80,95],view.map(([,v])=>v),{floor:4,limits:[0,Infinity]});
+ const y=scaleY(top,bottom,c),unit=housing?'':'%',f=v=>`${axisNumber(v)}${unit}`;
+ let svg=scaleMeta(c,top,bottom)+extraGrid(x,left,right,top,bottom,c.ticks,y,f)+extraAxis(x,years,H);
+ svg+=`<path d="${extraLine(rows,px,y)}" fill="none" stroke="${tone}" stroke-width="1.8"/>`;
+ for(const [s,v] of view){
+  const X=px(s),Y=y(v),q=1+Math.floor((+s.slice(5,7)-1)/3),year=s.slice(0,4),name=housing?(en?`Q${q} ${year}`:`רבעון ${q}, ${year}`):year;
+  const reading=housing?v.toFixed(2):v.toFixed(1);
+  svg+=`<g class="annual-mark" data-addon="${k}" data-addon-year="${year}" data-observation-date="${plotDate(s)}" data-native-period="${s}" data-period-label="${safe(name)}" data-series-value="${reading}" data-chart-tip="${safe(`${name} · ${reading}${unit}`)}" role="button" tabindex="0" aria-label="${safe(`${name} · ${reading}${unit}`)}"><circle cx="${X}" cy="${Y}" r="5" fill="transparent"/><circle cx="${X}" cy="${Y}" r="2.05" fill="${tone}"/></g>`;
+ }
+ if(c.empty)svg+=`<text x="${(left+right)/2}" y="${top+24}" text-anchor="middle">${en?'No observations in this range':'אין תצפיות בטווח הזה'}</text>`;
+ const period=housing?(en?'Q1 1994–Q2 2026 · 2010 = 100':'רבעון 1, 1994 עד רבעון 2, 2026 · בסיס 2010 = 100'):(en?'2000–2025 · year-end ratios':'2000–2025 · נתוני סוף שנה');
+ const method=housing?(en?'Each point is a published quarterly real price index. Quarter points are placed in the middle of their quarter. No earlier points are inferred.':'כל נקודה היא מדד מחירים ריאלי רבעוני שפורסם ומוצגת באמצע הרבעון. לא משלימים רבעונים מוקדמים יותר.'):(en?`IMF WEO October 2026. Annual readings through 2025 only. The 2026 estimate (${publishedEconomy.debtProjection[1].toFixed(1)}%) and later projections are excluded from the line and term comparisons.`:`תחזית קרן המטבע, אוקטובר 2026. מוצגים נתונים שנתיים עד 2025. אומדן 2026 (${publishedEconomy.debtProjection[1].toFixed(1)}%) ותחזיות להמשך אינם כלולים בקו ובהשוואת הכהונות.`);
+ const source=`<a href="${publishedEconomy.sources[k]}" target="_blank" rel="noopener noreferrer">${housing?'BIS':'IMF WEO'}</a>`;
+ return `<div class="hist-votes-legend annual-legend" dir="${en?'ltr':'rtl'}">${resizeChartButton(k,title)}${chartHeading(k,title)}<span><i style="--swatch:${tone}"></i>${period}</span></div>`+mkSvg(`hist-econ-svg hist-${k}-svg annual-svg`,H,title,svg)+extraCaption(period,source,method,k);
+}
 function lowerAnnualChart(k,mkSvg,x,years,left,right,compact){
  const c=annualCfg[k],rows=annualData[k],top=10,bottom=chartTall(k,compact?96:115,compact?174:210),H=bottom+19,px=a=>x(yr(a));
  const values=rows.filter(([a])=>annualInView(a,k)).map(([,v])=>v);
@@ -135,6 +155,8 @@ const chartInfoCopy=en?{
  migration:'The black mark is immigrants plus returning Israelis minus departing Israelis. Above zero means more arrivals than departures in these counts; below zero means the reverse. Neither is inherently good or bad.',
  unemployment:'The number unemployed divided by the labour force (employed plus unemployed). Higher means more of the labour force is seeking work without a job; lower is generally better but can also reflect people leaving the labour force.',
  deficit:'General-government revenue minus expenditure, divided by GDP. A more negative value means a larger deficit relative to GDP. A value closer to zero means a smaller deficit, not necessarily better policy.',
+ housing:'The BIS residential property-price index for Israel, adjusted for inflation. 2010 = 100. These are price changes in real terms, not housing affordability or prices in shekels.',
+ debt:'Gross general government debt divided by annual GDP, from the IMF World Economic Outlook. This is the stock of outstanding debt, not the annual deficit.',
  poverty:'The share of people whose household income after taxes and transfers, adjusted for household size, is below half the median. Higher means more people below this relative poverty line.',
  gini:'Gini measures how unevenly net income is shared. It is twice the area between the cumulative income curve and the line of perfect equality. 0 means equal incomes; 1 is maximum inequality. Higher means less equality, not more poverty.',
  aliyah:'The CBS counts people granted immigrant status in each year under its published definitions. Higher means more immigrants recorded, not a judgment about outcomes.'
@@ -149,6 +171,8 @@ const chartInfoCopy=en?{
  migration:'הפס השחור הוא מספר העולים והישראלים שחזרו, פחות הישראלים שיצאו. מעל אפס נרשמו יותר נכנסים מיוצאים, ומתחת לאפס להפך. אין כאן ציון טוב או רע.',
  unemployment:'מספר הבלתי מועסקים חלקי כוח העבודה (מועסקים ובלתי מועסקים). ערך גבוה פירושו ששיעור גדול יותר מכוח העבודה מחפש עבודה. ערך נמוך בדרך כלל עדיף, אבל יכול לשקף גם יציאה מכוח העבודה.',
  deficit:'הכנסות הממשלה הרחבה פחות הוצאותיה, חלקי התמ״ג. ככל שהערך שלילי יותר, הגירעון גדול יותר ביחס לתוצר. קרוב לאפס פירושו גירעון קטן יותר, לא בהכרח מדיניות טובה יותר.',
+ housing:'מדד מחירי נכסי מגורים בישראל של הבנק להסדרי סליקה בין־לאומיים (BIS), בניכוי אינפלציה. בסיס 2010 = 100. המדד אינו מחיר בשקלים או מדד ליכולת לרכוש דירה.',
+ debt:'החוב הגולמי של הממשלה הרחבה חלקי התמ״ג השנתי, לפי תחזית הכלכלה העולמית של קרן המטבע. זהו מלאי חוב, לא גירעון שנתי.',
  poverty:'שיעור האנשים שהכנסת משק הבית שלהם אחרי מסים וקצבאות, בהתאמה לגודל המשפחה, נמוכה ממחצית ההכנסה החציונית. שיעור גבוה פירושו יותר אנשים מתחת לקו העוני היחסי.',
  gini:'מדד ג׳יני מודד אי־שוויון בהכנסה נטו. הוא שווה לפעמיים השטח שבין עקומת חלוקת ההכנסות לקו השוויון המלא. 0 פירושו הכנסות שוות; 1 הוא אי־שוויון מרבי. ערך גבוה פירושו פחות שוויון, לא בהכרח יותר עוני.',
  aliyah:'הלמ״ס סופרת עולים בכל שנה לפי הגדרות הסדרה שלה. ערך גבוה פירושו יותר עולים שנרשמו, לא ציון לתוצאה.'
@@ -156,7 +180,8 @@ const chartInfoCopy=en?{
 const chartInfoNotes=new Map();
 const chartInfoButton=(k,title)=>`<button type="button" class="hom-info chart-info-inline" data-chart-info="${k}" data-chart-info-title="${safe(title)}" aria-haspopup="dialog" aria-controls="metric-method" aria-expanded="false" aria-label="${safe((en?'About ': 'על המדד: ')+title)}"><span aria-hidden="true">i</span></button>`;
 const metricTitle=(title,color='')=>`<span class="metric-title-pair" dir="${en?'ltr':'rtl'}"><b${color?` style="color:${color}"`:''}>${safe(title)}</b></span>`;
-const chartHeading=(k,title,color='')=>`<span class="metric-heading">${metricTitle(title,color)}${chartInfoButton(k,title)}</span>`;
+const investitureScatterButton=()=>`<button type="button" class="investiture-scatter-open hom-info chart-info-inline" data-investiture-scatter aria-haspopup="dialog" aria-controls="investiture-scatter" aria-expanded="false" aria-label="${en?'Open scatter plot: investiture support and time in office':'פתיחת גרף פיזור: תמיכה בהשבעה ומשך כהונה'}" title="${en?'Scatter plot':'גרף פיזור'}"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 3.5v11h11.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><circle cx="6.6" cy="11.1" r="1.1"/><circle cx="9.1" cy="7.1" r="1.1"/><circle cx="11.1" cy="10" r="1.1"/><circle cx="14.1" cy="5.2" r="1.1"/></g></svg></button>`;
+const chartHeading=(k,title,color='')=>`<span class="metric-heading">${metricTitle(title,color)}${chartInfoButton(k,title)}${k==='vote'?investitureScatterButton():''}</span>`;
 const countHeading=(k,title)=>`<span class="hist-count-heading">${chartHeading(k,title)}${modeSwitch(k)}</span>`;
 function openChartInfo(button){
  const k=button.dataset.chartInfo,dialog=document.getElementById('metric-method'),body=dialog.querySelector('.gov-summary-body');
@@ -215,6 +240,7 @@ function partialUnemploymentMark(x,y,top,bottom,right,color){
  return mark+`<g class="hist-value-annotation" data-unemployment-note aria-hidden="true" style="--annual-tone:${color}"><line class="annual-label-leader unemployment-leader" x1="${X+4}" y1="${Y}" x2="${xx-4}" y2="${yy+1}"/><text class="annual-period-label" x="${xx}" y="${yy}" text-anchor="start">${safe(additiveTexts.partialUn)}<tspan x="${xx}" dy="11">2.95%</tspan></text></g>`;
 }
 function showAddon(e){const t=e.target.closest('[data-addon]');if(!t)return false;const k=t.dataset.addon,a=+t.dataset.addonYear;let body,urls;
+ if(k==='housing'||k==='debt'){setEventExpanded(null);clearChartHover();tip.dataset.kind=k;setTip(chartLabels[k],t.dataset.periodLabel,t.dataset.seriesValue+(k==='debt'?'%':''),publishedEconomy.sources[k]);tip.scrollIntoView({block:'nearest'});return true;}
  if(showPlusAddon(k,t))return true; if(k==='migration'){body=flowNote(flowYears.find(f=>f.year===a));urls=a===2026?[migrationExtraSources.aliyahPartial,addSources.new]:a<1990?[annualSources.aliyah]:a<2010?[annualSources.aliyah,addSources.oldMethod]:[annualSources.aliyah,addSources.new];}
  else if(k==='poverty'){const r=annualData.poverty.find(row=>row[0]===a),h=annualData.giniSurvey.find(row=>row[0]===a);const gini=t.dataset.povertyMetric==='2';body=gini?[r?`${giniModified.admin}: ${povertyText(a,r[2],2)}`:'',h?`${giniModified.survey}: ${h[1].toFixed(4)} (${giniModified.excl})`:''].filter(Boolean).join(' · '):`${additiveTexts.po}: ${povertyText(a,r[1],1)}`;urls=[r?(a<=2011?addSources.early:addSources.poverty):null,h&&gini?giniSource:null].filter(Boolean);}
 
@@ -482,7 +508,7 @@ function draw(){
  const eventsPanel=host.querySelector('.hist-events-svg');eventsPanel.id='hist-events-panel';eventsPanel.toggleAttribute('hidden',!expanded(eventsToggle));
  const control=host.querySelector('.hist-chart-controls');
  let after=host.querySelector('.hist-chart-rows');if(!after){after=document.createElement('div');after.className='hist-chart-rows';after.id='hist-metrics-charts';after.dataset.foldMetrics='';host.append(after);}after.hidden=!metricsOpen;
- const renderChart={migration:()=>lowerCombinedMigration(mkSvg,x,years,L,W-R,compact),poverty:()=>lowerPovertyChart(mkSvg,x,years,L,W-R,compact),deaths:()=>deathsHeading+annual+extraCaption(en?'2026 partial. Yizkor: 157 year to date, checked December 18. Civilians: 38 in the existing La’ad snapshot; its cutoff is unverified.':'2026 חלקית. יזכור: 157 מתחילת השנה, נבדק ב־18 בדצמבר. אזרחים: 38 בתצלום המצב הקיים של לעד, שמועד החיתוך שלו לא אומת.','','','deaths'),homicide:()=>lowerHomicideChart(mkSvg,x,years,L,W-R,compact),roads:()=>lowerRoadChart(mkSvg,x,years,L,W-R,compact),vote:()=>lowerVoteChart(mkSvg,x,years,L,W-R,compact)};
+ const renderChart={housing:()=>lowerPublishedEconomy('housing',mkSvg,x,years,L,W-R,compact),debt:()=>lowerPublishedEconomy('debt',mkSvg,x,years,L,W-R,compact),migration:()=>lowerCombinedMigration(mkSvg,x,years,L,W-R,compact),poverty:()=>lowerPovertyChart(mkSvg,x,years,L,W-R,compact),deaths:()=>deathsHeading+annual+extraCaption(en?'2026 partial. Yizkor: 157 year to date, checked December 18. Civilians: 38 in the existing La’ad snapshot; its cutoff is unverified.':'2026 חלקית. יזכור: 157 מתחילת השנה, נבדק ב־18 בדצמבר. אזרחים: 38 בתצלום המצב הקיים של לעד, שמועד החיתוך שלו לא אומת.','','','deaths'),homicide:()=>lowerHomicideChart(mkSvg,x,years,L,W-R,compact),roads:()=>lowerRoadChart(mkSvg,x,years,L,W-R,compact),vote:()=>lowerVoteChart(mkSvg,x,years,L,W-R,compact)};
  after.innerHTML=chartOrder.filter(k=>charts.has(k)).map(k=>(renderChart[k]?.()??(annualLabels.includes(k)?lowerAnnualChart(k,mkSvg,x,years,L,W-R,compact):lowerEconomicChart(k,mkSvg,x,years,L,W-R,compact)))).join('');
 
  for(const button of control.querySelectorAll('[data-lower-chart]'))button.setAttribute('aria-pressed',String(charts.has(button.dataset.lowerChart)));
@@ -547,7 +573,7 @@ function lowerEconomicChart(k,mkSvg,x,years,left,right,compact){
 
 function initChartControls(){
  const controls=document.createElement('div');controls.className='hist-chart-controls';controls.dir=en?'ltr':'rtl';controls.setAttribute('role','group');controls.setAttribute('aria-label',en?'Timeline charts':'תרשימים בציר');
- const compactLabel=en?{vote:'Votes',defense:'Spending',inflation:'Inflation',growth:'GDP per person',homicide:'Homicide',roads:'Road deaths',deaths:'Deaths',unemployment:'Unemployment',deficit:'Gov. deficit',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה לנפש',homicide:'רצח',roads:'הרוגי דרכים',deaths:'חללים ואיבה',unemployment:'אבטלה',deficit:'גירעון הממשלה',migration:'הגירה',poverty:'עוני'};
+ const compactLabel=en?{vote:'Votes',defense:'Spending',inflation:'Inflation',growth:'GDP per person',homicide:'Homicide',roads:'Road deaths',deaths:'Deaths',unemployment:'Unemployment',deficit:'Deficit',housing:'Housing',debt:'Debt',migration:'Migration',poverty:'Poverty'}:{vote:'כינון',defense:'צריכה',inflation:'אינפלציה',growth:'צמיחה לנפש',homicide:'רצח',roads:'הרוגי דרכים',deaths:'חללים ואיבה',unemployment:'אבטלה',deficit:'גירעון',housing:'דיור',debt:'חוב',migration:'הגירה',poverty:'עוני'};
  const group=document.createElement('div');group.className='chart-group-shortcuts';group.dir=controls.dir;group.setAttribute('role','group');group.setAttribute('aria-label',en?'Charts by topic':'גרפים לפי נושא');
  const members=document.createElement('div');members.className='chart-group-members';members.dir=controls.dir;const sections={};
  for(const [key,keys] of Object.entries(chartGroups)){
@@ -567,6 +593,10 @@ function initChartControls(){
  const vote=upper.querySelector('[data-lower-chart=vote]'), smallControls=matchMedia('(max-width: 750px)');vote.id='hist-metrics-votes';
  const placeVote=()=>{const active=document.activeElement===vote;(smallControls.matches?members:upper).append(vote);if(active)vote.focus({preventScroll:true});};
  placeVote();smallControls.addEventListener('change',placeVote);
+ const toolbar=document.createElement('div');toolbar.className='early-compare-toolbar';toolbar.hidden=true;
+ document.querySelector('#shared-timeline .tl').before(toolbar);
+ const placeCompare=()=>{const active=document.activeElement===compare;toolbar.hidden=!smallControls.matches;(smallControls.matches?toolbar:annualButtons).append(compare);if(active)compare.focus({preventScroll:true});};
+ placeCompare();smallControls.addEventListener('change',placeCompare);
  host.append(controls);
 
 }
@@ -652,14 +682,13 @@ function lowerHomicideChart(mkSvg,x,years,left,right,compact){
  const axes=scaleMeta(d,top,bottom)+d.ticks.map(n=>`<line class="hist-rule${n?'':' zero'}" x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}"/><text x="${left-4}" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
  const ticks=hasGovRange()?extraAxis(x,years,bottom+18):[...years,2026].map(a=>`<text x="${a===2026?px(a):x(day(`${a}-01-01`))}" y="${bottom+13}" text-anchor="middle">${a}</text>`).join('');
  const pth=(list,color,dash='',name='')=>`<path data-hom-line="${name}" d="${list.map(([a,n],i)=>`${i?'L':'M'}${px(a)} ${y(plot([a,n]))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.05" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
- const split=files.findIndex(([a])=>a>1994),methods=`<line class="hom-boundary" x1="${cut}" x2="${cut}" y1="${top-6}" y2="${bottom}"/>`;
- const missing=`<line class="hom-boundary" x1="${px(1994)}" x2="${px(1994)}" y1="${bottom}" y2="${bottom+24}"/><text class="hom-annotation" data-hom-missing="1994" x="${px(1994)-4}" y="${bottom+27}" text-anchor="end">${en?'1994: no data':'1994: אין נתון'}</text>`;
- const series=pth(files.slice(0,split),older,'','cases-before')+pth(files.slice(split),older,'','cases-after')+pth(files.slice(split-1,split+1),older,'3 4','missing-bridge')+pth([files.at(-1),vict[0]],connector,'2 4','definition-bridge')+pth(vict,newer,'','victims');
+ const methods=`<line class="hom-boundary" x1="${cut}" x2="${cut}" y1="${top-6}" y2="${bottom}"/>`;
+ const series=pth(files,older,'','cases')+pth([files.at(-1),vict[0]],connector,'2 4','definition-bridge')+pth(vict,newer,'','victims');
  const dots=(rows,name,color)=>rows.map(([a,n])=>`<circle data-hom-year="${a}" data-hom-value="${n}" data-plot-count="${plot([a,n])}" data-chart-tip="${safe(`${a} · ${name}: ${countLabel(k,a,n)}`)}" cx="${px(a)}" cy="${y(plot([a,n]))}" r="2.6" fill="${color}"><title>${safe(`${a} · ${name}: ${countLabel(k,a,n)}`)}</title></circle>`).join('');
  const marker=chartPartialMark('homicide',x,y,top,bottom,[newer],[plot([2026,partial])],countPartial.homicide.note+(rate?` · ${countLabel(k,2026,partial)}`:''));
  const numbers=hasGovRange()?chartValueLabels([[files,older,filesName],[vict,newer,victimsName]].map(([group,color,name])=>({name,color,points:group.map(([a,v])=>({date:a,v:plot([a,v]),x:px(a),y:y(plot([a,v])),text:countValue(k,a,v)}))})),left,right,bottom):'';
 
- return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}">${resizeChartButton('homicide',title)}${countHeading('homicide',title)}<span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>)</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span></div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${numbers}${ticks}${missing}`);
+ return `<div class="hist-votes-legend hom-legend" dir="${en?'ltr':'rtl'}">${resizeChartButton('homicide',title)}${countHeading('homicide',title)}<span><i style="--swatch:${older}"></i>${filesName} (<bdi>1970–1999</bdi>)</span><span><i style="--swatch:${newer}"></i>${victimsName} (${en?'since 2000':'מ־2000'})</span></div>`+mkSvg('hist-econ-svg hist-homicide-svg',H,title,`<rect class="hist-selected-period" aria-hidden="true"/>${axes}${methods}${series}${dots(files,filesName,older)}${dots(vict,victimsName,newer)}${pth([vict.at(-1),homicideRows.partial],newer,'3 4','partial')}${marker}${numbers}${ticks}`);
 }
 const rangeYearOverlaps=a=>!hasGovRange()||(day(`${a}-01-01`)<rangeEnd()&&rangeStart()<day(`${a+1}-01-01`));
 function chartMarkYear(mark){const d=mark.dataset;if(d.addonYear)return +d.addonYear;if(d.deathsYear)return +d.deathsYear;if(d.annualYear)return +d.annualYear;if(d.annualKey)return annualData[d.annualKey][+d.annualIndex][0];if(d.econKey)return econConfig[d.econKey].rows[+d.econIndex][0];if(d.roadYear)return +d.roadYear;if(d.homYear)return +d.homYear;return null;}
@@ -672,7 +701,7 @@ function applyRangeClip(left,right,width){
   const scale=svg.querySelector('.plot-scale'),plotClip=clip.cloneNode(true);plotClip.id=id+'-plot';
   if(scale?.dataset.yScaled==='true'){const re=plotClip.firstChild;re.setAttribute('y',+scale.dataset.plotTop-1);re.setAttribute('height',+scale.dataset.plotBottom-+scale.dataset.plotTop+2);d.append(plotClip);}
   const clipData=el=>el.setAttribute('clip-path',`url(#${scale?.dataset.yScaled==='true'&&el.matches('path.annual-line,path.vote-line,path.road-series,path[data-hom-line],.benchmark-series,.benchmark-band')?plotClip.id:id})`);
-  for(const el of svg.querySelectorAll(marks)){const year=chartMarkYear(el),end=year===2026?partialEnd[el.dataset.addon||(el.dataset.deathsYear?'deaths':'')]:null;if(year&&(!rangeYearOverlaps(year)||(end&&rangeStart()>=day(end)))){(el.closest('.hist-year-stack')||el).remove();continue;}clipData(el.closest('.hist-year-stack')||el);}
+  for(const el of svg.querySelectorAll(marks)){const year=chartMarkYear(el),end=year===2026?partialEnd[el.dataset.addon||(el.dataset.deathsYear?'deaths':'')]:null;if(el.dataset.observationDate&&(day(el.dataset.observationDate)<rangeStart()||day(el.dataset.observationDate)>=rangeEnd())){el.remove();continue;}if(year&&(!rangeYearOverlaps(year)||(end&&rangeStart()>=day(end)))){(el.closest('.hist-year-stack')||el).remove();continue;}clipData(el.closest('.hist-year-stack')||el);}
   for(const el of svg.querySelectorAll('path:not(.hist-mark path):not(.hist-event-highlight path),line:not(.hist-value-annotation line),circle:not(.hist-mark circle):not(.hist-event-highlight circle),.hist-selected-period,.benchmark-band'))clipData(el);
   for(const el of svg.querySelectorAll('text[x]:not(.hist-mark text):not(.hist-value-annotation text):not(.lower-vote-bar text)')){const x=Number(el.getAttribute('x'));if(x<left-16||x>right+2)el.remove();}
  }
@@ -684,7 +713,7 @@ function selectChartGovernment(i){
  chooseGov(i);panTimeline(i);return true;
 }
 function selectGovernmentFromChart(e,mark){
- let dateBasis=mark.dataset.voteDate||null;
+ let dateBasis=mark.dataset.voteDate||mark.dataset.observationDate||null;
  const year=chartMarkYear(mark),coverageEnd=year===2026?partialEnd[mark.dataset.addon||(mark.dataset.deathsYear?'deaths':'')]:null; const svg=mark.ownerSVGElement;
  if(!dateBasis&&year){
   let ms=yr(year);
