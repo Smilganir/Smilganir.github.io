@@ -116,8 +116,10 @@
   const raw=`<span class="gov-headline${highlight?' is-favoured':''}" dir="ltr">${v.endpoints?trendArrow(id,v.v,'term-headline-arrow'):''}<bdi dir="ltr" class="gov-primary-number">${magnitude}</bdi>${suffix}</span>${meaning?`<span class="gov-ellipse-sr"> (${meaning})</span>`:''}${highlight?`<span class="gov-ellipse-sr"> (${winnerDescription})</span>`:''}`;
   const ep=v.endpoints?`<small class="endpoints" dir="ltr">${v.ratio?num(v.a):rates(v.a)} → ${v.ratio?num(v.b):rates(v.b)}</small>`:'';
   const count=t(`${v.used.length} מתוך ${v.expected}`,`${v.used.length} of ${v.expected}`), freq=v.step===12?t('שנים','years'):v.step===3?t('רבעונים','quarters'):t('חודשים','months');
+  const coverageText=v.complete?`${count} ${freq}`:t(`${v.used.length} ${v.step===12?'שנות':v.step===3?'רבעוני':'חודשי'} נתונים`,`Data: ${v.used.length} ${freq}`);
+  const coverageDetails=v.complete?'':` title="${t(`${count} ${freq} מלאים בכהונה`,`${count} complete ${freq} in office`)}"`;
   const notes=[v.meta,v.one?t('תצפית יחידה, לא שינוי','Single observation, not change'):null,v.gaps?t('יש חוסרים בין התקופות','Some periods inside range are missing'):null,v.series==='gdp-madd'?t('שחזור היסטורי','Historical reconstruction'):null,v.series==='mig-old'?t('לפי שנת המעבר','By crossing year'):v.series==='mig-modern'?t('לפי שנת הקביעה','By determination year'):null].filter(Boolean);
-  return `${v.endpoints?`<span class="benchmark-israel-label">${t('ישראל','Israel')}</span>`:''}<strong class="term-value neutral">${L(raw)}${v.lead?`<small class="term-value-label">${v.lead}</small>`:''}</strong>${ep}<span class="period">${v.period}</span><small class="term-coverage${v.complete?'':' partial'}">${count} ${freq}</small>${notes.map(n=>`<small class="period">${n}</small>`).join('')}${benchmark(v,id)}`;
+  return `${v.endpoints?`<span class="benchmark-israel-label">${t('ישראל','Israel')}</span>`:''}<strong class="term-value neutral">${L(raw)}${v.lead?`<small class="term-value-label">${v.lead}</small>`:''}</strong>${ep}<span class="period">${v.period}</span><small class="term-coverage${v.complete?'':' partial'}"${coverageDetails}>${coverageText}</small>${notes.map(n=>`<small class="period">${n}</small>`).join('')}${benchmark(v,id)}`;
  }
  function pick(A,B){
   // Prefer a complete, same-definition observation frequency when available in both.
