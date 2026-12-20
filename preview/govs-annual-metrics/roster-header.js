@@ -27,7 +27,11 @@
   return referencePair(termAverage,observed(v.ref.avg),gap,readableTone(gap,dir));
  };
  const missingValue=`<span aria-hidden="true">–</span><span class="gov-chip-sr">${noWindow}</span>`;
- const chip=(id,label,value,ref='')=>`<div class="gov-header-chip" data-header-metric="${id}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<div class="gov-chip-reference">${ref}</div>`:''}</div>`;
+ const chartDest={growth:['growth',t('צמיחת תמ״ג לנפש','GDP growth per person')],unemployment:['unemployment',t('אבטלה','Unemployment')],cpi:['inflation',t('אינפלציה','Inflation')],civil:['deaths',t('חללים והרוגי איבה','Security-force and civilian deaths')],homicide:['homicide',t('רצח','Homicide')],net:['migration',t('עלייה, חזרה ויציאה','Aliyah, return and emigration')]};
+ const chip=(id,label,value,ref='')=>{
+  const [chart,chartLabel]=chartDest[id];
+  return `<button type="button" class="gov-header-chip" data-header-metric="${id}" data-roster-chart="${chart}" aria-controls="hist-metrics-charts" title="${t('לגרף: ','Open chart: ')}${chartLabel}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<span class="gov-chip-reference">${ref}</span>`:''}<span class="gov-chip-sr">${t('לגרף: ','Open chart: ')}${chartLabel}</span></button>`;
+ };
  function refDetail(v,per){
   return v.ref?`<br>${termAverage}: ${observed(v.ref.avg)} ${longUnit(per)} · ${v.ref.members.length} ${t('ממשלות','governments')} (${v.ref.members.join(', ')})`:'';
  }
@@ -70,6 +74,7 @@
    rows.push([label,`${v.period}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${frequency}`:''}${area?`<br>${area}`:''}<br>${v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}`:t('ללא ייחוס תואם','No matching benchmark')}`]);
    return chip(id,label,value,v.ref?referencePair(v.region,v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} <span>${unitPP}</span>`,v.ref[3],benchmarkTone,unitPP):'');
   }).join('');
+  target.onclick=e=>{const chip=e.target.closest('[data-roster-chart]');if(chip)globalThis.openGovMetricChart?.(chip.dataset.rosterChart);};
   target.setAttribute('aria-busy','false');
   const root=target.parentElement;
   const info=root.querySelector('[data-header-info]');if(info){info.hidden=false;info.onclick=()=>openInfo(g,info,rows);}
