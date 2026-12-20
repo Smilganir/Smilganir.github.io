@@ -16,9 +16,14 @@
  const partial=(value)=>value?`<span class="gov-chip-partial" aria-label="${t('כיסוי חלקי. פרטים בכפתור המידע','Partial coverage. See the information button for details')}">*</span>`:'';
  const isAnnualPartial=g=>!(g.s.endsWith('-01-01')&&g.e?.endsWith('-01-01'));
  const readableTone=(delta,dir)=>!dir||Math.abs(delta)<.005?'neutral':delta*dir>0?'better':'worse';
- const badge=(gap,label,tone,measure,relative=true)=>{
-  const meaning=tone==='better'?t('עדיף מהייחוס','Better than reference'):tone==='worse'?t('פחות טוב מהייחוס','Worse than reference'):'';
-  return `<span class="gov-gap-badge" data-gap-kind="${tone}"${meaning?` title="${meaning}"`:''}><span>${relative?t('מול','vs')+' ':''}${label}</span> <bdi dir="ltr">${signed(gap)}</bdi>${measure?` <small>${measure}</small>`:''}${meaning?`<span class="gov-chip-sr">${meaning}</span>`:''}</span>`;
+ const badge=(gap,label,tone,measure)=>{
+  const meaning=tone==='neutral'?'':gap>0?t('מעל הייחוס','Above reference'):t('מתחת לייחוס','Below reference');
+  return `<span class="gov-gap-badge" data-gap-kind="${tone}"${meaning?` title="${meaning}"`:''}><span>${t('מול','vs')} ${label}</span> <bdi dir="ltr">${signed(gap)}</bdi>${measure?` <small>${measure}</small>`:''}${meaning?`<span class="gov-chip-sr">${meaning}</span>`:''}</span>`;
+ };
+ const rateBadge=(v,dir)=>{
+  if(!v.ref)return '';
+  const gap=v.rate-v.ref.avg;
+  return badge(gap,termAverage,readableTone(gap,dir),'');
  };
  const chip=(id,label,value,ref='')=>`<div class="gov-header-chip" data-header-metric="${id}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<div class="gov-chip-reference">${ref}</div>`:''}</div>`;
  function refDetail(v,per){
@@ -28,7 +33,7 @@
   const d=document.getElementById('gov-header-info-dialog')??Object.assign(document.createElement('dialog'),{id:'gov-header-info-dialog',className:'gov-summary gov-header-info-dialog'});
   if(!d.isConnected){d.setAttribute('aria-labelledby','gov-header-info-heading');d.setAttribute('dir',en?'ltr':'rtl');document.body.append(d);}
   if(d.open)return;
-  d.innerHTML=`<header class="gov-summary-bar"><h2 id="gov-header-info-heading">${t(`נתוני הכהונה · ממשלה ${g.n}`,`Term figures · Government ${g.n}`)}</h2><form method="dialog"><button class="gov-summary-close" autofocus>${t('סגירה','Close')}</button></form></header><div class="gov-summary-body"><p>${t('* הנתון אינו מכסה את כל הכהונה. פער = השינוי בישראל פחות השינוי בייחוס, או השיעור לנפש פחות ממוצע הממשלות.','* The figure does not cover the full term. Gap = Israel’s change minus the reference change, or the per-capita rate minus the government average.')}</p><dl>${rows.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl><p>${t('ממוצע הממשלות נותן משקל שווה לכל ממשלה עם שנים קלנדריות מלאות ונתונים תואמים. שיעור שנתי לנפש מחושב מהספירה בחלון חלקי סך שנות־האדם באותו חלון. אין כאן דירוג של השפעת הממשלה.','The average gives equal weight to each completed government with full calendar years on a comparable series. Annual rates divide observed counts by person-years in those same years. These comparisons do not measure a government’s effect.')}</p></div>`;
+  d.innerHTML=`<header class="gov-summary-bar"><h2 id="gov-header-info-heading">${t(`נתוני הכהונה · ממשלה ${g.n}`,`Term figures · Government ${g.n}`)}</h2><form method="dialog"><button class="gov-summary-close" autofocus>${t('סגירה','Close')}</button></form></header><div class="gov-summary-body"><p>${t('* הנתון אינו מכסה את כל הכהונה. פער = השינוי בישראל פחות השינוי בייחוס, או השיעור לנפש פחות ממוצע הממשלות.','* The figure does not cover the full term. Gap = Israel’s change minus the reference change, or the per-capita rate minus the government average.')}</p><dl>${rows.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl><p>${t('ממוצע הממשלות נותן משקל שווה לכל ממשלה עם שנים קלנדריות מלאות ונתונים תואמים. שיעור שנתי לנפש מחושב מהספירה בחלון חלקי סך שנות־האדם באותו חלון. במדדי הפגיעה, שיעור גבוה מהייחוס מסומן באדום; במאזן השבים פחות היוצאים, מאזן נמוך מהייחוס מסומן באדום. הצבע מתאר את הפער שנמדד, לא את השפעת הממשלה.','The average gives equal weight to each completed government with full calendar years on a comparable series. Annual rates divide observed counts by person-years in those same years. For deaths and homicide, a higher rate than the reference is red. For net returnees less departures, a lower balance than the reference is red. The colors describe observed gaps; they do not measure a government’s effect.')}</p></div>`;
   d.addEventListener('close',()=>button.focus({preventScroll:true}),{once:true});d.showModal();
  }
  function draw(g,target,data){
@@ -38,7 +43,7 @@
    if(id==='net'&&data.net){
     const m=data.net, method=m.series==='modern'?t('לפי שנת קביעה','by determination year'):t('לפי שנת מעבר','by crossing year');
     rows.push([label,`<bdi dir="ltr">${m.period}</bdi> · ${method}. ${fmt(m.returned,0)} ${t('שבים פחות','returnees less')} ${fmt(m.depart,0)} ${t('יוצאים. ללא עלייה.','departures. Excludes aliyah.')}<br>${t('השיעור','Rate')}: ${nval(m.rate)} ${longUnit(1000)}; ${fmt(m.exposure,0)} ${t('שנות־אדם','person-years')}.${refDetail(m,1000)}`]);
-    return chip(id,label,nval(m.total,0)+partial(m.used<m.expected||isAnnualPartial(g)),`${nval(m.rate)} ${unit(1000)}${m.ref?badge(m.rate-m.ref.avg,termAverage,'neutral',''):''}`);
+    return chip(id,label,nval(m.total,0)+partial(m.used<m.expected||isAnnualPartial(g)),`${nval(m.rate)} ${unit(1000)}${rateBadge(m,1)}`);
    }
    if(!v){rows.push([label,noWindow]);return chip(id,label,`<span aria-hidden="true">–</span><span class="gov-chip-sr">${noWindow}</span>`);}
    const tone=(id==='growth'||id==='unemployment')?globalThis.govCompletedComparison.changeKind(id,v.v):'neutral';
@@ -53,12 +58,12 @@
   const root=target.parentElement, civil=root.querySelector('[data-header-civil-rate]'), hom=root.querySelector('[data-header-homicide]');
   if(civil&&data.civil){
    const v=data.civil;
-   civil.innerHTML=`${observed(v.rate)} ${unit(100000)}${partial(v.used<v.expected||isAnnualPartial(g))}${v.ref?badge(v.rate-v.ref.avg,termAverage,'neutral',''):''}`;
+   civil.innerHTML=`${observed(v.rate)} ${unit(100000)}${partial(v.used<v.expected||isAnnualPartial(g))}${rateBadge(v,-1)}`;
    rows.push([t('חללים אזרחיים בפעולות איבה','Civilian deaths from hostile acts'),`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('השיעור אינו בהכרח על אותה תקופה כמו הספירה בכותרת.','The rate may cover a different window than the headline count.')}${refDetail(v,100000)}`]);
   }
   if(hom&&data.homicide){
    const v=data.homicide,label=t('נרצחים בפלילים','Criminal homicide victims');
-   hom.innerHTML=`<span>${label}</span>${observed(v.total,0)}${partial(v.used<v.expected||isAnnualPartial(g))}<small>${observed(v.rate)} ${unit(100000)}${v.ref?badge(v.rate-v.ref.avg,termAverage,readableTone(v.rate-v.ref.avg,-1),''):''}</small>`;hom.hidden=false;
+   hom.innerHTML=`<span>${label}</span>${observed(v.total,0)}${partial(v.used<v.expected||isAnnualPartial(g))}<small>${observed(v.rate)} ${unit(100000)}${rateBadge(v,-1)}</small>`;hom.hidden=false;
    rows.push([label,`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('ספירת קורבנות משטרה, לא תיקי חקירה.','Police victim counts, not investigation files.')}${refDetail(v,100000)}`]);
   }
   const info=root.querySelector('[data-header-info]');if(info){info.hidden=false;info.onclick=()=>openInfo(g,info,rows);}
