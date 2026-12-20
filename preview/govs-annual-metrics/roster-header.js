@@ -59,12 +59,12 @@
   const root=target.parentElement, civil=root.querySelector('[data-header-civil-rate]'), hom=root.querySelector('[data-header-homicide]');
   if(civil&&data.civil){
    const v=data.civil;
-   civil.innerHTML=`${observed(v.rate)} ${unit(100000)}${partial(v.used<v.expected||isAnnualPartial(g))}${rateComparison(v,-1)}`;
+   civil.innerHTML=`<span class="gov-context-rate">${observed(v.rate)} ${unit(100000)}${partial(v.used<v.expected||isAnnualPartial(g))}</span>${rateComparison(v,-1)}`;
    rows.push([t('חללים אזרחיים בפעולות איבה','Civilian deaths from hostile acts'),`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('השיעור אינו בהכרח על אותה תקופה כמו הספירה בכותרת.','The rate may cover a different window than the headline count.')}${refDetail(v,100000)}`]);
   }
   if(hom&&data.homicide){
    const v=data.homicide,label=t('נרצחים בפלילים','Criminal homicide victims');
-   hom.innerHTML=`<span>${label}</span>${observed(v.total,0)}${partial(v.used<v.expected||isAnnualPartial(g))}<small>${observed(v.rate)} ${unit(100000)}${rateComparison(v,-1)}</small>`;hom.hidden=false;
+   hom.innerHTML=`<span class="gov-context-headline"><span>${label}</span> ${observed(v.total,0)}${partial(v.used<v.expected||isAnnualPartial(g))}</span><small class="gov-context-secondary"><span class="gov-context-rate">${observed(v.rate)} ${unit(100000)}</span>${rateComparison(v,-1)}</small>`;hom.hidden=false;
    rows.push([label,`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('ספירת קורבנות משטרה, לא תיקי חקירה.','Police victim counts, not investigation files.')}${refDetail(v,100000)}`]);
   }
   const info=root.querySelector('[data-header-info]');if(info){info.hidden=false;info.onclick=()=>openInfo(g,info,rows);}
