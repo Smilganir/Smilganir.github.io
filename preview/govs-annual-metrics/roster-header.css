@@ -33,3 +33,8 @@ button.gov-header-chip:hover .gov-chip-label{text-decoration:underline;text-unde
 button.gov-header-chip:focus-visible,.hist-votes-legend[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 #shared-timeline #historical-context #hist-heading .hist-card-toggle[aria-expanded="false"]{color:var(--link);background:var(--form);border:1px solid var(--link);border-radius:5px;font-weight:800}
 #shared-timeline #historical-context #hist-heading .hist-card-toggle[aria-expanded="false"]:hover{background:var(--hover)}
+
+button.gov-header-chip[data-chart-open]{border-color:var(--link);background:color-mix(in srgb,var(--link) 7%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--link) 24%,transparent)}
+button.gov-header-chip:active{background:color-mix(in srgb,var(--link) 12%,var(--card))}
+
+.gov-identity-nav{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}.gov-identity-nav b{padding-inline:3px}.gov-identity-nav button{inline-size:30px;block-size:29px;display:grid;place-items:center;padding:0;border:1px solid var(--button-border);border-radius:5px;background:var(--form);color:var(--link);cursor:pointer}.gov-identity-nav button>svg{width:15px;height:15px}.gov-identity-nav button:hover:not(:disabled){background:var(--hover)}.gov-identity-nav button:disabled{opacity:.38;cursor:default}.gov-identity-nav:focus-visible,.gov-identity-nav button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}

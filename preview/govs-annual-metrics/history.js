@@ -30,6 +30,7 @@ const requestedChart=new URLSearchParams(location.search).get('chart');
 const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:requestedChart==='vote'?['vote']:requestedChart==='deaths'?['deaths']:[];
 let metricsOpen=initialCharts.length>0;
 const charts=new Set(initialCharts), hasExtraChart=()=>[...charts].some(k=>!initialCharts.includes(k));
+globalThis.isGovMetricChartOpen=key=>metricsOpen&&charts.has(key);
 const chartOrder=['vote','deaths','homicide','roads','growth','inflation','defense','migration','unemployment','deficit','housing','debt','poverty'];
 const openChartGroups=new Set();
 const chartGroups={security:['deaths','defense'],society:['homicide','roads','migration','poverty'],economy:['growth','inflation','unemployment','deficit','housing','debt']};
@@ -517,6 +518,7 @@ function draw(){
  if(hasGovRange())applyRangeClip(L,W-R,W);
  host.scrollLeft=was;
  bounds={x,top:3,bottom:divider,eventBottom:divider};syncPeriod();updateEventHighlight();
+ document.dispatchEvent(new Event('gov-metric-charts-change'));
 }
 const econConfig={growth:{title:en?'Real GDP per person growth':'צמיחת התמ״ג הריאלי לנפש',sub:en?'Annual change · Israel and United States · 1951–2025':'שינוי שנתי · ישראל וארה״ב · 1951–2025',cap:en?'1961 onward: World Bank. 1951–1960: Maddison Project historical reconstruction (dotted).':'מ־1961: הבנק העולמי. 1951–1960: שחזור היסטורי של פרויקט Maddison (קו מנוקד).',rows:data.gdp,range:[-10,18],ticks:[-10,0,10],color:'var(--hist-eco)'},defense:{title:en?'Civilian and defense public consumption':'צריכה ציבורית: אזרחית וביטחונית',sub:en?'Share of public consumption, current prices · 1950–2025':'חלק מהצריכה הציבורית, במחירים שוטפים · 1950–2025',cap:en?'Denominator: total public consumption, not the state budget. Source: Israel Central Bureau of Statistics; pre-2006 totals come from the original publication.':'מכנה: סך הצריכה הציבורית, לא כלל תקציב המדינה. מקור: הלמ״ס; עד 2005 הסך נלקח מחוברת המקור.',rows:data.spend,range:[0,100],ticks:[0,50,100],color:'var(--hist-eco)'},inflation:{title:en?'Inflation':'אינפלציה',sub:en?'Annual average CPI change · Israel and United States · 1952–2025':'שינוי בממוצע השנתי של מדד המחירים לצרכן · ישראל וארה״ב · 1952–2025',cap:en?'1960 onward: World Bank. Earlier: Bank of Israel and BLS. The US 2025 average covers 11 months (October missing).':'מ־1960: הבנק העולמי. לפני כן: בנק ישראל ו־BLS. ממוצע ארה״ב ב־2025 כולל 11 חודשים בלבד (אוקטובר חסר).',rows:data.inflation,range:[-30,480],ticks:[0,200,400],color:'var(--hist-infl)'}};
 function econLabels(k){return k==='defense'?(en?['Civilian','Defense']:['אזרחית','ביטחון']):(en?['Israel','United States']:['ישראל','ארצות הברית']);}

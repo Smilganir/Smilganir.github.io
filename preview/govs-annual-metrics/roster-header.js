@@ -28,9 +28,17 @@
  };
  const missingValue=`<span aria-hidden="true">–</span><span class="gov-chip-sr">${noWindow}</span>`;
  const chartDest={growth:['growth',t('צמיחת תמ״ג לנפש','GDP growth per person')],unemployment:['unemployment',t('אבטלה','Unemployment')],cpi:['inflation',t('אינפלציה','Inflation')],civil:['deaths',t('חללים והרוגי איבה','Security-force and civilian deaths')],homicide:['homicide',t('רצח','Homicide')],net:['migration',t('עלייה, חזרה ויציאה','Aliyah, return and emigration')]};
+ const syncChartCards=(root=document)=>{
+  for(const card of root.querySelectorAll('[data-roster-chart]')){
+   const open=Boolean(globalThis.isGovMetricChartOpen?.(card.dataset.rosterChart));
+   card.toggleAttribute('data-chart-open',open);
+   card.querySelector('[data-roster-chart-state]').hidden=!open;
+  }
+ };
+ document.addEventListener('gov-metric-charts-change',()=>syncChartCards());
  const chip=(id,label,value,ref='')=>{
   const [chart,chartLabel]=chartDest[id];
-  return `<button type="button" class="gov-header-chip" data-header-metric="${id}" data-roster-chart="${chart}" aria-controls="hist-metrics-charts" title="${t('לגרף: ','Open chart: ')}${chartLabel}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<span class="gov-chip-reference">${ref}</span>`:''}<span class="gov-chip-sr">${t('לגרף: ','Open chart: ')}${chartLabel}</span></button>`;
+  return `<button type="button" class="gov-header-chip" data-header-metric="${id}" data-roster-chart="${chart}" aria-controls="hist-metrics-charts" title="${t('לגרף: ','Open chart: ')}${chartLabel}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<span class="gov-chip-reference">${ref}</span>`:''}<span class="gov-chip-sr">${t('לגרף: ','Open chart: ')}${chartLabel}</span><span class="gov-chip-sr" data-roster-chart-state hidden> ${t('הגרף מוצג','Chart shown')}</span></button>`;
  };
  function refDetail(v,per){
   return v.ref?`<br>${termAverage}: ${observed(v.ref.avg)} ${longUnit(per)} · ${v.ref.members.length} ${t('ממשלות','governments')} (${v.ref.members.join(', ')})`:'';
@@ -74,6 +82,7 @@
    rows.push([label,`${v.period}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${frequency}`:''}${area?`<br>${area}`:''}<br>${v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}`:t('ללא ייחוס תואם','No matching benchmark')}`]);
    return chip(id,label,value,v.ref?referencePair(v.region,v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} <span>${unitPP}</span>`,v.ref[3],benchmarkTone,unitPP):'');
   }).join('');
+  syncChartCards(target);
   target.onclick=e=>{const chip=e.target.closest('[data-roster-chart]');if(chip)globalThis.openGovMetricChart?.(chip.dataset.rosterChart);};
   target.setAttribute('aria-busy','false');
   const root=target.parentElement;
@@ -88,5 +97,16 @@
    target.textContent=t('מדדי הכהונה לא נטענו. בחרו מחדש את הממשלה לניסיון נוסף.','Term metrics did not load. Select the government again to retry.');target.setAttribute('aria-busy','false');
   });
  };
- if(typeof selG==='number'&&D.g[selG])globalThis.renderRosterMetricHeader(D.g[selG],document.getElementById('info'));
+ const cardHeader=document.getElementById('info');
+ function stepGovernment(step){
+  const next=rosterNavTarget(step);
+  if(next<0)return;
+  statSelection=null;clearStackTip();hideTip();
+  chooseGov(next);panTimeline(next);
+  trackGovTimeline('gov_timeline_select',{government_number:D.g[next].n,control:'card_arrows'});
+  (cardHeader.querySelector(`[data-roster-step="${step}"]:not(:disabled)`)??cardHeader.querySelector('.gov-identity-nav'))?.focus({preventScroll:true});
+ }
+ cardHeader.addEventListener('click',e=>{const button=e.target.closest('[data-roster-step]');if(button)stepGovernment(+button.dataset.rosterStep);});
+ cardHeader.addEventListener('keydown',e=>{if(e.target.closest('.gov-identity-nav')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stepGovernment(e.key==='ArrowLeft'?-1:1);}});
+ if(typeof selG==='number'&&D.g[selG])globalThis.renderRosterMetricHeader(D.g[selG],cardHeader);
 })();
