@@ -4,47 +4,69 @@
  const fmt=(n,d=2)=>new Intl.NumberFormat(en?'en-GB':'he-IL',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n).replaceAll('-','−');
  const signed=(n,d=2)=>`${n>=.5*10**(-d)?'+':''}${fmt(Math.abs(n)<.5*10**(-d)?0:n,d)}`;
  const nval=(n,d=2)=>`<bdi dir="ltr">${signed(n,d)}</bdi>`;
+ const observed=(n,d=2)=>`<bdi dir="ltr">${fmt(n,d)}</bdi>`;
  const arrow=n=>Math.abs(n)<.005?'→':n>0?'↑':'↓';
  const entries=[
   ['growth',t('קצב צמיחה ריאלית','Real GDP growth rate')],['unemployment',t('אבטלה','Unemployment')],['cpi',t('מחירים לצרכן','Consumer prices')],
   ['housing',t('מחירי דיור ריאליים','Real house prices')],['debt',t('חוב ממשלתי / תוצר','Gov. debt / GDP')],['net',t('נטו שבים פחות יוצאים','Net returnees less departures')]
  ];
- const unitPP=t('נק׳ אחוז','pp'),noWindow=t('אין כיסוי מתאים','No matching data');
- const chip=(id,label,value,bench,coverage='',hint='')=>`<div class="gov-header-chip" data-header-metric="${id}"${hint?` title="${safe(hint)}"`:''}><span class="gov-chip-label">${label}</span><strong>${value}</strong><small class="gov-chip-reference">${bench}</small>${coverage?`<small class="gov-chip-period">${coverage}</small>`:''}</div>`;
-  const shortPeriod=v=>{
-  const native=d=>v.step===12?d.slice(0,4):v.step===3?`Q${1+Math.floor((+d.slice(5,7)-1)/3)} ${d.slice(0,4)}`:`${d.slice(5,7)}/${d.slice(0,4)}`;
-  const first=native(v.used[0]),last=native(v.used.at(-1));
-  return `<bdi dir="ltr">${first}${first===last?'':`–${last}`}</bdi>`;
+ const unitPP=t('נק׳ אחוז','pp'),noWindow=t('אין כיסוי מתאים','No matching data'),termAverage=t('ממוצע ממשלות','Government average');
+ const unit=(per)=>per===1000?t('ל־1,000 לשנה','per 1,000/year'):t('ל־100 אלף לשנה','per 100,000/year');
+ const longUnit=(per)=>per===1000?t('ל־1,000 תושבים לשנה','per 1,000 residents/year'):t('ל־100 אלף תושבים לשנה','per 100,000 residents/year');
+ const partial=(value)=>value?`<span class="gov-chip-partial" aria-label="${t('כיסוי חלקי. פרטים בכפתור המידע','Partial coverage. See the information button for details')}">*</span>`:'';
+ const isAnnualPartial=g=>!(g.s.endsWith('-01-01')&&g.e?.endsWith('-01-01'));
+ const readableTone=(delta,dir)=>!dir||Math.abs(delta)<.005?'neutral':delta*dir>0?'better':'worse';
+ const badge=(gap,label,tone,measure,relative=true)=>{
+  const meaning=tone==='better'?t('עדיף מהייחוס','Better than reference'):tone==='worse'?t('פחות טוב מהייחוס','Worse than reference'):'';
+  return `<span class="gov-gap-badge" data-gap-kind="${tone}"${meaning?` title="${meaning}"`:''}><span>${relative?t('מול','vs')+' ':''}${label}</span> <bdi dir="ltr">${signed(gap)}</bdi>${measure?` <small>${measure}</small>`:''}${meaning?`<span class="gov-chip-sr">${meaning}</span>`:''}</span>`;
  };
- function rateText(n,per){const amount=per===1000?nval(n):`<bdi dir="ltr">${fmt(n)}</bdi>`;return `${amount} ${per===1000?t('ל־1,000 תושבים לשנה','per 1,000 residents/year'):t('ל־100 אלף תושבים לשנה','per 100,000 residents/year')}`;}
+ const chip=(id,label,value,ref='')=>`<div class="gov-header-chip" data-header-metric="${id}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<div class="gov-chip-reference">${ref}</div>`:''}</div>`;
+ function refDetail(v,per){
+  return v.ref?`<br>${termAverage}: ${observed(v.ref.avg)} ${longUnit(per)} · ${v.ref.members.length} ${t('ממשלות','governments')} (${v.ref.members.join(', ')})`:'';
+ }
+ function openInfo(g,button,rows){
+  const d=document.getElementById('gov-header-info-dialog')??Object.assign(document.createElement('dialog'),{id:'gov-header-info-dialog',className:'gov-summary gov-header-info-dialog'});
+  if(!d.isConnected){d.setAttribute('aria-labelledby','gov-header-info-heading');d.setAttribute('dir',en?'ltr':'rtl');document.body.append(d);}
+  if(d.open)return;
+  d.innerHTML=`<header class="gov-summary-bar"><h2 id="gov-header-info-heading">${t(`נתוני הכהונה · ממשלה ${g.n}`,`Term figures · Government ${g.n}`)}</h2><form method="dialog"><button class="gov-summary-close" autofocus>${t('סגירה','Close')}</button></form></header><div class="gov-summary-body"><p>${t('* הנתון אינו מכסה את כל הכהונה. פער = השינוי בישראל פחות השינוי בייחוס, או השיעור לנפש פחות ממוצע הממשלות.','* The figure does not cover the full term. Gap = Israel’s change minus the reference change, or the per-capita rate minus the government average.')}</p><dl>${rows.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl><p>${t('ממוצע הממשלות נותן משקל שווה לכל ממשלה עם שנים קלנדריות מלאות ונתונים תואמים. שיעור שנתי לנפש מחושב מהספירה בחלון חלקי סך שנות־האדם באותו חלון. אין כאן דירוג של השפעת הממשלה.','The average gives equal weight to each completed government with full calendar years on a comparable series. Annual rates divide observed counts by person-years in those same years. These comparisons do not measure a government’s effect.')}</p></div>`;
+  d.addEventListener('close',()=>button.focus({preventScroll:true}),{once:true});d.showModal();
+ }
  function draw(g,target,data){
+  const rows=[];
   target.innerHTML=entries.map(([id,label])=>{
    const v=data.metrics[id];
    if(id==='net'&&data.net){
     const m=data.net, method=m.series==='modern'?t('לפי שנת קביעה','by determination year'):t('לפי שנת מעבר','by crossing year');
-    return chip(id,label,nval(m.total,0),rateText(m.rate,1000),`<bdi dir="ltr">${m.period}</bdi> · ${method}`,t(`${fmt(m.returned,0)} שבים פחות ${fmt(m.depart,0)} יוצאים. מתוך ${fmt(m.exposure,0)} שנות־אדם. ללא עלייה.`,` ${fmt(m.returned,0)} returning Israelis less ${fmt(m.depart,0)} departing. ${fmt(m.exposure,0)} person-years. Excludes aliyah.`).trim());
+    rows.push([label,`<bdi dir="ltr">${m.period}</bdi> · ${method}. ${fmt(m.returned,0)} ${t('שבים פחות','returnees less')} ${fmt(m.depart,0)} ${t('יוצאים. ללא עלייה.','departures. Excludes aliyah.')}<br>${t('השיעור','Rate')}: ${nval(m.rate)} ${longUnit(1000)}; ${fmt(m.exposure,0)} ${t('שנות־אדם','person-years')}.${refDetail(m,1000)}`]);
+    return chip(id,label,nval(m.total,0)+partial(m.used<m.expected||isAnnualPartial(g)),`${nval(m.rate)} ${unit(1000)}${m.ref?badge(m.rate-m.ref.avg,termAverage,'neutral',''):''}`);
    }
-   if(!v)return chip(id,label,'<span aria-hidden="true">–</span>',noWindow);
+   if(!v){rows.push([label,noWindow]);return chip(id,label,`<span aria-hidden="true">–</span><span class="gov-chip-sr">${noWindow}</span>`);}
    const tone=(id==='growth'||id==='unemployment')?globalThis.govCompletedComparison.changeKind(id,v.v):'neutral';
-   const meaning=globalThis.govCompletedComparison.changeMeaning(tone);
-   const value=`<span class="gov-chip-reading" dir="ltr"><span class="gov-chip-arrow" data-trend="${tone}" aria-hidden="true">${arrow(v.v)}</span><bdi>${signed(v.v)}${v.ratio?'%':''}</bdi>${v.ratio?'':`<small dir="auto">${unitPP}</small>`}</span>${meaning?`<span class="gov-chip-sr">${meaning}</span>`:''}`;
-   const ref=v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}<br>${t('פער','Gap')}: ${nval(v.ref[3])} ${unitPP}`:t('ללא ייחוס','No benchmark');
+   const meaning=globalThis.govCompletedComparison.changeMeaning(tone), value=`<span class="gov-chip-reading" dir="ltr"><span class="gov-chip-arrow" data-trend="${tone}" aria-hidden="true">${arrow(v.v)}</span><bdi>${signed(v.v)}${v.ratio?'%':''}</bdi>${v.ratio?'':`<small dir="auto">${unitPP}</small>`}</span>${partial(!v.complete)}${meaning?`<span class="gov-chip-sr">${meaning}</span>`:''}`;
+   const benchmarkTone=v.ref?readableTone(v.ref[3],id==='growth'?1:id==='unemployment'?-1:id==='cpi'&&Math.min(v.v,v.ref[2])>0?-1:0):'neutral';
+   const frequency=v.step===3?t('רבעונים','quarters'):v.step===1?t('חודשים','months'):t('שנים','years');
    const area=id==='growth'?t('שינוי בקצב השנתי בין שתי קריאות רבעוניות','Change in the YoY rate between quarterly readings'):id==='cpi'?t('שינוי מצטבר, לא ממוצע אינפלציה שנתית','Cumulative change, not mean annual inflation'):'';
-   const unit=v.step===3?t('רבעונים','quarters'):v.step===1?t('חודשים','months'):t('שנים','years');
-   return chip(id,label,value,ref,`${shortPeriod(v)}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${unit}`:''}`,[area,v.period].filter(Boolean).join(' · '));
+   rows.push([label,`${v.period}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${frequency}`:''}${area?`<br>${area}`:''}<br>${v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}`:t('ללא ייחוס תואם','No matching benchmark')}`]);
+   return chip(id,label,value,v.ref?badge(v.ref[3],v.region,benchmarkTone,unitPP):'');
   }).join('');
   target.setAttribute('aria-busy','false');
-  const rate=target.parentElement.querySelector('[data-header-civil-rate]');
-  if(rate){
+  const root=target.parentElement, civil=root.querySelector('[data-header-civil-rate]'), hom=root.querySelector('[data-header-homicide]');
+  if(civil&&data.civil){
    const v=data.civil;
-   rate.innerHTML=v?`${rateText(v.v,100000)} · ${v.period}`:t('אין שיעור לנפש בכיסוי מתאים','No comparable per-capita rate');
-   if(v)rate.title=t('השיעור מחושב בחלון המצוין, לא בהכרח על אותה תקופה כמו הספירה לעיל.','This rate covers the shown window, which may differ from the headline count.');
+   civil.innerHTML=`${observed(v.rate)} ${unit(100000)}${partial(v.used<v.expected||isAnnualPartial(g))}${v.ref?badge(v.rate-v.ref.avg,termAverage,'neutral',''):''}`;
+   rows.push([t('חללים אזרחיים בפעולות איבה','Civilian deaths from hostile acts'),`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('השיעור אינו בהכרח על אותה תקופה כמו הספירה בכותרת.','The rate may cover a different window than the headline count.')}${refDetail(v,100000)}`]);
   }
+  if(hom&&data.homicide){
+   const v=data.homicide,label=t('נרצחים בפלילים','Criminal homicide victims');
+   hom.innerHTML=`<span>${label}</span>${observed(v.total,0)}${partial(v.used<v.expected||isAnnualPartial(g))}<small>${observed(v.rate)} ${unit(100000)}${v.ref?badge(v.rate-v.ref.avg,termAverage,readableTone(v.rate-v.ref.avg,-1),''):''}</small>`;hom.hidden=false;
+   rows.push([label,`${v.period} · ${observed(v.rate)} ${longUnit(100000)}. ${t('ספירת קורבנות משטרה, לא תיקי חקירה.','Police victim counts, not investigation files.')}${refDetail(v,100000)}`]);
+  }
+  const info=root.querySelector('[data-header-info]');if(info){info.hidden=false;info.onclick=()=>openInfo(g,info,rows);}
  }
  globalThis.renderRosterMetricHeader=(g,root)=>{
   const target=root.querySelector('.gov-header-chips');if(!target)return;
   const api=globalThis.govCompletedComparison;
-  if(!g.e){draw(g,target,{metrics:{},net:null,civil:null});return;}
+  if(!g.e||g.prov){draw(g,target,{metrics:{},net:null,civil:null,homicide:null});return;}
   api.load().then(data=>{if(target.isConnected)draw(g,target,api.headerData(g,data));}).catch(()=>{
    if(!target.isConnected)return;
    target.textContent=t('מדדי הכהונה לא נטענו. בחרו מחדש את הממשלה לניסיון נוסף.','Term metrics did not load. Select the government again to retry.');target.setAttribute('aria-busy','false');

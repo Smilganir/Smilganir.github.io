@@ -319,24 +319,42 @@
   }
   return `<div class="term-intro"><p>${intro}</p>${preciseCoverage}${missingControl}<div class="term-links" role="group" aria-label="${t('ניווט למדדים','Jump to indicators')}">${[...groups.map(x=>x[0]),voteTitle].map((s,i)=>`<button type="button" data-term-jump="${i}">${s}</button>`).join('')}</div></div>${blocks}<section id="term-block-3" class="term-section" tabindex="-1"><h3 class="block-heading">${voteTitle}</h3>${table(voteTitle,row(t('שיעור בעד','Vote share in favor'),t('מתוך בעד ונגד · לא מדד תוצאה','Of votes for or against · not a term outcome'),votes,'votes'),ordered)}</section><details class="method term-method"><summary>${t('שיטה ומקורות','Method and sources')}</summary><p>${t('ספירות מחולקות בסך שנות־האדם לפי אומדן האוכלוסייה הישראלית הממוצעת בלמ״ס (ללא זרים). לא מחברים חללי כוחות ביטחון והרוגי איבה: הרשומות עשויות לחפוף. תיקי רצח ונרצחים מוצגים בנפרד, ולנתוני היציאה והחזרה מוצגת שיטת הספירה. שיעור ההרוגים בכביש לנפש אינו סיכון לנסיעה.','Counts are divided by the sum of annual CBS Israeli resident populations (excluding foreigners) over the observed years. The two death registers may overlap and must not be added. Police cases and victims are separate, and the migration counting method is stated. Road deaths per resident are not risk per trip.')}</p><p>${t('מלבד ההערכות המסומנות, שנים שבהן הוחלפה ממשלה אינן מחולקות. שיעורים שנתיים מוצגים כממוצע תצפיות; כשיש נתוני צריכה רבעוניים, מוצג יחס הסכומים במחירים שוטפים, אחרת ממוצע שיעורי השנים. ב־2025 סדרת העוני ואי־השוויון היא אומדן ראשוני ואינה נכללת. כשאין כיסוי מלא על בסיס זהה, לא מוצג פער בין הממשלות.','Apart from labeled estimates, transition years are not split. Annual rates are averaged across observations. For consumption, quarterly shares use the ratio of current-price sums; the yearly fallback averages annual shares. Preliminary 2025 poverty and inequality figures are excluded. No government gap is calculated without complete data on the same basis.')}</p><p>${t('צבע הפער מבוסס על פער השינוי מול הייחוס, לא על כיוון השינוי בישראל. תמ״ג שעלה יותר או ירד פחות מהייחוס מקבל ירוק; באבטלה ירידה גדולה יותר, או עלייה קטנה יותר, מקבלת ירוק. כשמדדי המחירים עולים בשני הצדדים, עלייה קטנה יותר בישראל מסומנת בירוק. כשאחד מהם יורד או לא משתנה, הפער נשאר אפור. שינויי מחיר מחושבים ביחס לבסיס של כל סדרת מדדים, ולא כהפרש בין רמות המדד.','Gap color reflects the change gap vs the benchmark, not the sign of Israel’s change. For GDP, growing more or falling less is green. For unemployment, falling more or rising less is green. When prices rise in both places, a smaller rise in Israel is green. When either side falls or stays flat, the gap is gray. CPI changes use the ratio within each index, not the difference between index levels.')}</p><p>${t('שינוי בין שתי נקודות אינו שיעור שנתי. ההשוואה אינה מודדת את השפעת הממשלה.','Endpoint changes are not annualized. The comparison does not measure the government’s effect.')}</p>${estimateMethod}${econMethod}${calculationNotes.length?`<details class="term-calculation"><summary>${t('פירוט חישובים לפי מדד','Calculations by indicator')}</summary><ul>${calculationNotes.join('')}</ul></details>`:''}<p>${sourceLinks.join(' · ')}</p></details>`;
  }
- function headerData(g,d){
-  if(!g.e)return {metrics:{},net:null,civil:null};
+ const headerModels=new WeakMap();
+ function headerModel(d){
+  if(headerModels.has(d))return headerModels.get(d);
   const index={h:JSON.parse(document.querySelector('#history-data').textContent),a:globalThis.govAnnualMetrics};
-  const {out,P}=calc(g,index,d);
-  const metrics=Object.fromEntries(['growth','unemployment','cpi','housing','debt'].map(k=>[k,out[k]?.find(v=>v.endpoints&&!v.gaps&&!v.estimateKind)??null]));
-  const observed=P[12], spanYears=ds=>ds.length?span(year(ds[0]),year(ds.at(-1))):'';
-  const netOptions=[['modern',index.a.migrationNew],['old',index.a.migrationOld]].map(([series,rows])=>{
-   // Match published calendar-year definitions on both legs; do not bridge the 2010 method change.
-   const pairs=rows.filter(([y,depart,returned])=>(series==='modern'?y>=2010:y<2010)&&observed.includes(`${y}-01-01`)&&[depart,returned,d.pop[y]].every(Number.isFinite)&&depart>=0&&returned>=0&&d.pop[y]>0);
-   if(!pairs.length)return null;
-   const ds=pairs.map(([y])=>`${y}-01-01`),depart=sum(pairs.map(([,n])=>n)),returned=sum(pairs.map(([, ,n])=>n));
-   if(pairs.at(-1)[0]-pairs[0][0]+1!==pairs.length)return null;
-   const exposure=sum(pairs.map(([y])=>d.pop[y]));
-   return {series,depart,returned,total:returned-depart,rate:1000*(returned-depart)/exposure,exposure,period:spanYears(ds),used:ds.length,expected:observed.length};
-  }).filter(Boolean).sort((a,b)=>b.used-a.used);
-  const civil=out.civilians?.find(v=>v.unit==='100k'&&!v.estimateKind&&!v.gaps)??null;
-  return {metrics,net:netOptions[0]??null,civil};
+  const cohorts={modern:[],old:[],civil:[],homicide:[]},observed=new Map();
+  const series={
+   modern:index.a.migrationNew.filter(([y])=>y>=2010).map(([y,depart,returned])=>[y,returned-depart,depart,returned]),
+   old:index.a.migrationOld.filter(([y])=>y<2010).map(([y,depart,returned])=>[y,returned-depart,depart,returned]),
+   civil:index.h.civilian.filter(([y])=>y>=1950),homicide:d.homicide.vict.filter(([y])=>y>=2000)
+  };
+  const one=(g,ys,key)=>{
+   const rows=series[key].filter(([y,n,dep,ret])=>y<=2025&&ys.has(y)&&Number.isFinite(n)&&Number.isFinite(d.pop[y])&&d.pop[y]>0&&(key==='civil'||key==='homicide'?n>=0:Number.isFinite(dep)&&Number.isFinite(ret)&&dep>=0&&ret>=0));
+   if(!rows.length||rows.at(-1)[0]-rows[0][0]+1!==rows.length)return null;
+   const exposure=sum(rows.map(([y])=>d.pop[y])),total=sum(rows.map(([,n])=>n)),isNet=key==='modern'||key==='old';
+   return {series:key,gov:g.n,rate:(isNet?1000:100000)*total/exposure,exposure,total,period:span(rows[0][0],rows.at(-1)[0]),used:rows.length,expected:ys.size,
+    ...(isNet?{depart:sum(rows.map(([, ,n])=>n)),returned:sum(rows.map(([, , ,n])=>n))}:{})};
+  };
+  for(const g of D.g.filter(g=>g.e&&!g.prov)){
+   const ys=new Set(bounds(g,12).map(year)), data={};
+   for(const key of Object.keys(cohorts)){const v=one(g,ys,key);if(v){data[key]=v;cohorts[key].push(v);}}
+   observed.set(g.n,data);
+  }
+  const refs=Object.fromEntries(Object.entries(cohorts).map(([key,rows])=>[key,rows.length>=2?{avg:avg(rows.map(r=>r.rate)),members:rows.map(r=>r.gov)}:null]));
+  const model={index,observed,refs};headerModels.set(d,model);return model;
  }
+ function headerData(g,d){
+  if(!g.e||g.prov)return {metrics:{},net:null,civil:null,homicide:null};
+  const {index,observed,refs}=headerModel(d), {out}=calc(g,index,d), raw=observed.get(g.n)??{};
+  const metrics=Object.fromEntries(['growth','unemployment','cpi','housing','debt'].map(k=>[k,out[k]?.find(v=>v.endpoints&&!v.gaps&&!v.estimateKind)??null]));
+  const ref=v=>v?{...v,ref:refs[v.series]}:null;
+  const net=ref([raw.modern,raw.old].filter(Boolean).sort((a,b)=>b.used-a.used)[0]);
+  const exactCivil=out.civilians?.find(v=>v.unit==='100k'&&!v.estimateKind&&!v.gaps&&v.methodKey==='dated');
+  const civil=ref(raw.civil)??(exactCivil?{...exactCivil,rate:exactCivil.v,ref:null}:null);
+  return {metrics,net,civil,homicide:ref(raw.homicide)};
+ }
+
  let data;
  globalThis.govCompletedComparison={load:()=>data??=(fetch(inputUrl).then(r=>{if(!r.ok)throw new Error('term data');return r.json();}).catch(e=>{data=null;throw e;})),render,headerData,favoured,winnerDescription,changeKind,changeMeaning};
 })();
