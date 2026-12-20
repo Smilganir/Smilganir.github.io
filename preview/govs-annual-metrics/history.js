@@ -24,7 +24,8 @@ function rateDomain(range,ticks,values,floor){
 }
 const firstDeathsYear=1950;for(const key of ['civilian','memorial'])data[key]=data[key].filter(([y])=>y>=firstDeathsYear);
 const host=root.querySelector('.hist-panels'), tip=root.querySelector('.hist-detail'), eventList=root.querySelector('.hist-event-list');
-const eventsToggle=root.querySelector('.hist-card-toggle'),eventTools=root.querySelector('#hist-event-tools'),eventLegend=root.querySelector('#hist-legend');
+const toolbar=root.querySelector('.hist-toolbar'),openContext=root.querySelector('#hist-open-context');
+const eventsToggle=root.querySelector('#hist-heading .hist-card-toggle'),eventTools=root.querySelector('#hist-event-tools'),eventLegend=root.querySelector('#hist-legend');
 const expanded=button=>button.getAttribute('aria-expanded')==='true';
 const requestedChart=new URLSearchParams(location.search).get('chart');
 const initialCharts=requestedChart==='annual'?['migration','unemployment','deficit','poverty']:requestedChart==='roads'?['roads']:requestedChart==='vote'?['vote']:requestedChart==='deaths'?['deaths']:[];
@@ -585,26 +586,24 @@ function initChartControls(){
  const upper=document.createElement('div');upper.className='chart-controls-top';
  const lower=document.createElement('div');lower.className='chart-controls-bottom';lower.id='hist-metrics-chip-row';lower.dataset.foldMetrics='';
  group.id='hist-metrics-presets';group.dataset.foldMetrics='';
- const fold=document.createElement('button');fold.type='button';fold.className='hist-card-toggle hist-metrics-toggle';fold.dir=controls.dir;fold.setAttribute('aria-controls','hist-metrics-presets hist-metrics-chip-row hist-metrics-votes hist-metrics-charts');fold.setAttribute('aria-expanded',String(metricsOpen));
+ const fold=document.createElement('button');fold.type='button';fold.className='hist-card-toggle hist-metrics-toggle';fold.dir=controls.dir;fold.setAttribute('aria-controls','hist-open-context hist-metrics-presets hist-metrics-chip-row hist-metrics-votes hist-metrics-charts');fold.setAttribute('aria-expanded',String(metricsOpen));
  fold.innerHTML=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg><span>${en?'Metrics':'מדדים'}</span>`;
  fold.addEventListener('click',()=>setMetricsOpen(!metricsOpen));
  const annualButtons=document.createElement('div');annualButtons.className='chart-standalone';annualButtons.dir='ltr';
- controls.append(upper,lower,annualButtons);upper.append(fold,group);lower.append(members);syncChartGroups(controls);
+ controls.append(upper,lower,annualButtons);toolbar.prepend(fold);upper.append(group);lower.append(members);syncChartGroups(controls);
  for(const k of chartOrder){const button=document.createElement('button');button.type='button';button.dir=en?'ltr':'rtl';button.dataset.lowerChart=k;button.textContent=compactLabel[k]||chartLabels[k];button.title=chartLabels[k];button.setAttribute('aria-label',chartLabels[k]);button.setAttribute('aria-pressed',String(charts.has(k)));const section=Object.keys(chartGroups).find(key=>chartGroups[key].includes(k));if(section)sections[section].append(button);else {button.dataset.foldMetrics='';upper.append(button);}}const clear=document.createElement('button');clear.type='button';clear.dataset.clearLowerCharts='';clear.textContent=en?'Clear':'נקה';clear.setAttribute('aria-label',en?'Clear selected charts':'נקה את בחירת הגרפים');clear.hidden=!hasExtraChart();annualButtons.append(clear);
- const compare=document.createElement('button');compare.type='button';compare.className='term-compare-entry';compare.dir=en?'ltr':'rtl';compare.setAttribute('aria-haspopup','dialog');compare.setAttribute('aria-controls','term-comparison-popup');const label=en?'Compare governments':'השוואת ממשלות';compare.setAttribute('aria-label',label);const full=document.createElement('span');full.className='term-compare-long';full.textContent=label;const compact=document.createElement('span');compact.className='term-compare-short';compact.textContent=en?'Compare':'השוואת ממשלות';compare.append(full,compact);const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.className='term-compare-arrow';arrow.textContent='▣';compare.append(arrow);annualButtons.append(compare);
+ const compare=document.createElement('button');compare.type='button';compare.className='term-compare-entry';compare.dir=en?'ltr':'rtl';compare.setAttribute('aria-haspopup','dialog');compare.setAttribute('aria-controls','term-comparison-popup');const label=en?'Compare governments':'השוואת ממשלות';compare.setAttribute('aria-label',label);const full=document.createElement('span');full.className='term-compare-long';full.textContent=label;const compact=document.createElement('span');compact.className='term-compare-short';compact.textContent=en?'Compare':'השוואת ממשלות';compare.append(full,compact);const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.className='term-compare-arrow';arrow.textContent='▣';compare.append(arrow);toolbar.append(compare);
  const vote=upper.querySelector('[data-lower-chart=vote]'), smallControls=matchMedia('(max-width: 750px)');vote.id='hist-metrics-votes';
  const placeVote=()=>{const active=document.activeElement===vote;(smallControls.matches?members:upper).append(vote);if(active)vote.focus({preventScroll:true});};
  placeVote();smallControls.addEventListener('change',placeVote);
- const toolbar=document.createElement('div');toolbar.className='early-compare-toolbar';toolbar.hidden=true;
- document.querySelector('#shared-timeline .tl').before(toolbar);
- const placeCompare=()=>{const active=document.activeElement===compare;toolbar.hidden=!smallControls.matches;(smallControls.matches?toolbar:annualButtons).append(compare);if(active)compare.focus({preventScroll:true});};
- placeCompare();smallControls.addEventListener('change',placeCompare);
  host.append(controls);
  syncMetricsDisclosure();
 }
 function syncMetricsDisclosure(){
- host.querySelector('.hist-metrics-toggle')?.setAttribute('aria-expanded',String(metricsOpen));
+ toolbar.querySelector('.hist-metrics-toggle')?.setAttribute('aria-expanded',String(metricsOpen));
  for(const node of host.querySelectorAll('[data-fold-metrics]'))node.hidden=!metricsOpen;
+ openContext.hidden=!metricsOpen&&!expanded(eventsToggle);
+ host.querySelector('.hist-chart-controls').hidden=!metricsOpen;
 }
 function setMetricsOpen(open){
  metricsOpen=open;
@@ -839,6 +838,7 @@ document.addEventListener('gov-range-change',()=>{setEventExpanded(null);setTip(
 eventsToggle.addEventListener('click',()=>{
  const opening=!expanded(eventsToggle);eventsToggle.setAttribute('aria-expanded',String(opening));
  eventLegend.hidden=eventTools.hidden=eventExpandSlot.hidden=!opening;
+ openContext.hidden=!opening&&!metricsOpen;
  if(!opening){if(tip.dataset.kind==='event')setTip(null);clearChartHover();}
  draw();if(opening)syncListTerm(true);
 });
