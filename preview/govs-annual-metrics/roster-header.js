@@ -32,13 +32,13 @@
   for(const card of root.querySelectorAll('[data-roster-chart]')){
    const open=Boolean(globalThis.isGovMetricChartOpen?.(card.dataset.rosterChart));
    card.toggleAttribute('data-chart-open',open);
-   card.querySelector('[data-roster-chart-state]').hidden=!open;
+   card.setAttribute('aria-pressed',String(open));
   }
  };
  document.addEventListener('gov-metric-charts-change',()=>syncChartCards());
  const chip=(id,label,value,ref='')=>{
   const [chart,chartLabel]=chartDest[id];
-  return `<button type="button" class="gov-header-chip" data-header-metric="${id}" data-roster-chart="${chart}" aria-controls="hist-metrics-charts" title="${t('לגרף: ','Open chart: ')}${chartLabel}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<span class="gov-chip-reference">${ref}</span>`:''}<span class="gov-chip-sr">${t('לגרף: ','Open chart: ')}${chartLabel}</span><span class="gov-chip-sr" data-roster-chart-state hidden> ${t('הגרף מוצג','Chart shown')}</span></button>`;
+  return `<button type="button" class="gov-header-chip" data-header-metric="${id}" data-roster-chart="${chart}" aria-controls="hist-metrics-charts" aria-pressed="false" title="${t('הצגה או הסתרה: ','Show or hide: ')}${chartLabel}"><span class="gov-chip-label">${label}</span><strong>${value}</strong>${ref?`<span class="gov-chip-reference">${ref}</span>`:''}<span class="gov-chip-sr"> ${t('גרף: ','Chart: ')}${chartLabel}</span></button>`;
  };
  function refDetail(v,per){
   return v.ref?`<br>${termAverage}: ${observed(v.ref.avg)} ${longUnit(per)} · ${v.ref.members.length} ${t('ממשלות','governments')} (${v.ref.members.join(', ')})`:'';
@@ -83,7 +83,7 @@
    return chip(id,label,value,v.ref?referencePair(v.region,v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} <span>${unitPP}</span>`,v.ref[3],benchmarkTone,unitPP):'');
   }).join('');
   syncChartCards(target);
-  target.onclick=e=>{const chip=e.target.closest('[data-roster-chart]');if(chip)globalThis.openGovMetricChart?.(chip.dataset.rosterChart);};
+  target.onclick=e=>{const chip=e.target.closest('[data-roster-chart]');if(chip)globalThis.toggleGovMetricChart?.(chip.dataset.rosterChart);};
   target.setAttribute('aria-busy','false');
   const root=target.parentElement;
   const info=root.querySelector('[data-header-info]');if(info){info.hidden=false;info.onclick=()=>openInfo(g,info,rows);}

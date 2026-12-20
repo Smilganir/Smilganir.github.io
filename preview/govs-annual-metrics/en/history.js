@@ -612,12 +612,20 @@ function setMetricsOpen(open){
  if(!open&&tip.dataset.kind&&tip.dataset.kind!=='event')setTip(null);
  clearChartHover();draw();
 }
-globalThis.openGovMetricChart=key=>{
+globalThis.toggleGovMetricChart=key=>{
  if(!chartOrder.includes(key))return;
+ if(globalThis.isGovMetricChartOpen(key)){
+  charts.delete(key);
+  if(tip.dataset.kind===key)setTip(null);
+  clearChartHover();
+  trackGovTimeline('gov_timeline_filter',{filter_kind:'lower_chart',filter_value:key,filter_state:'off'});
+  draw();
+  return;
+ }
  const added=!charts.has(key);
  charts.add(key);
  if(added)trackGovTimeline('gov_timeline_filter',{filter_kind:'lower_chart',filter_value:key,filter_state:'on'});
- if(!metricsOpen||added)setMetricsOpen(true);
+ setMetricsOpen(true);
  const heading=host.querySelector(`[data-chart-enlarge="${key}"]`)?.closest('.hist-votes-legend');
  if(!heading)return;
  heading.tabIndex=-1;
