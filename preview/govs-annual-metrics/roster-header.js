@@ -79,7 +79,8 @@
    const benchmarkTone=v.ref?readableTone(v.ref[3],id==='growth'?1:id==='unemployment'?-1:id==='cpi'&&Math.min(v.v,v.ref[2])>0?-1:0):'neutral';
    const frequency=v.step===3?t('רבעונים','quarters'):v.step===1?t('חודשים','months'):t('שנים','years');
    const area=id==='growth'?t('שינוי בקצב השנתי בין שתי קריאות רבעוניות','Change in the YoY rate between quarterly readings'):id==='cpi'?t('שינוי מצטבר, לא ממוצע אינפלציה שנתית','Cumulative change, not mean annual inflation'):'';
-   rows.push([label,`${v.period}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${frequency}`:''}${area?`<br>${area}`:''}<br>${v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}`:t('ללא ייחוס תואם','No matching benchmark')}`]);
+   const growthSource=id==='growth'&&v.ref?`<br><bdi dir="ltr">${fmt(v.ref[0],2)}% → ${fmt(v.ref[1],2)}%</bdi> · <a href="https://fred.stlouisfed.org/data/USAGDPRQPSMEI" target="_blank" rel="noopener noreferrer">OECD / FRED</a>${v.used.at(-1)==='2026-07-01'?` · ${t('נתון רבעון 3 2026 לפי עדכון 16.11.2026','Q3 2026 reading from the November 16, 2026 release')}`:''}`:'';
+   rows.push([label,`${v.period}${!v.complete?` · <bdi dir="ltr">${v.used.length}/${v.expected}</bdi> ${frequency}`:''}${area?`<br>${area}`:''}<br>${v.ref?`${v.region}: ${v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} ${unitPP}`}`:t('ללא ייחוס תואם','No matching benchmark')}${growthSource}`]);
    return chip(id,label,value,v.ref?referencePair(v.region,v.ratio?`<bdi dir="ltr">${signed(v.ref[2])}%</bdi>`:`${nval(v.ref[2])} <span>${unitPP}</span>`,v.ref[3],benchmarkTone,unitPP):'');
   }).join('');
   syncChartCards(target);

@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const inputUrl=new URL('term-input.json?v=investiture-scatter-preview-20261219',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
+ const inputUrl=new URL('term-input.json?v=us-growth-benchmark-preview-20261221',document.currentScript.src), en=document.documentElement.lang==='en', t=(h,e)=>en?e:h;
  const loc=en?'en-GB':'he-IL', utc=864e5, num=(n,d=2)=>new Intl.NumberFormat(loc,{minimumFractionDigits:d,maximumFractionDigits:d}).format(n).replaceAll('-','−');
  const signed=(n,d=2)=>`${n>=.5*10**(-d)?'+':''}${num(Math.abs(n)<.5*10**(-d)?0:n,d)}`;
  const iso=d=>d.toISOString().slice(0,10), year=s=>+s.slice(0,4), date=s=>new Date(s+'T00:00:00Z'), L=s=>`<bdi dir="ltr">${s}</bdi>`;
